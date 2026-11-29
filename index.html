@@ -8,207 +8,220 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
+      --panel-dark: #0b1220;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #22c55e;
       --accent-hover: #16a34a;
       --border: #334155;
-      --danger: #f87171;
+      --danger: #ef4444;
       --active-tab: #2563eb;
+      --gold: #f59e0b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      padding: 20px;
-      background: var(--bg);
-      color: var(--text);
-    }
-    .container { max-width: 1140px; margin: 0 auto; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+    .container { max-width: 1280px; margin: 0 auto; }
     .login-box {
-      max-width: 450px;
-      margin: 50px auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
+      max-width: 440px; margin: 50px auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; padding: 24px;
     }
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .tab-btn {
-      width: auto;
-      margin-top: 0;
-      padding: 9px 16px;
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      font-weight: 700;
+      width: auto; margin-top: 0; padding: 8px 14px; background: var(--card);
+      color: var(--muted); border: 1px solid var(--border); font-weight: 700;
     }
-    .tab-btn.active {
-      background: var(--active-tab);
-      color: #ffffff;
-      border-color: var(--active-tab);
-    }
+    .tab-btn.active { background: var(--active-tab); color: #ffffff; border-color: var(--active-tab); }
     .badge {
-      display: inline-block;
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
+      display: inline-block; background: rgba(34, 197, 94, 0.15); color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35); padding: 4px 10px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700;
     }
-    h1 { margin: 0 0 6px; font-size: 1.5rem; }
-    .sub { color: var(--muted); margin: 0 0 14px; font-size: 0.92rem; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
-    }
+    h1 { margin: 0 0 4px; font-size: 1.35rem; }
+    .sub { color: var(--muted); margin: 0 0 12px; font-size: 0.88rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-bottom: 14px;
     }
-    .card h2 { margin: 0 0 10px; font-size: 1.1rem; color: #e2e8f0; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; color: #e2e8f0; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 8px; margin-bottom: 4px; }
     input, select, button {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--text);
-      font-size: 0.95rem;
+      width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.92rem;
     }
     input[readonly] { opacity: 0.75; cursor: not-allowed; }
     button {
-      margin-top: 14px;
-      background: var(--accent);
-      color: #052e16;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
+      margin-top: 12px; background: var(--accent); color: #052e16; font-weight: 700;
+      border: none; cursor: pointer;
     }
     button:hover { background: var(--accent-hover); }
-    .btn-secondary {
-      background: #334155;
-      color: var(--text);
-      margin-top: 8px;
-    }
+    .btn-secondary { background: #334155; color: var(--text); margin-top: 8px; }
+    .btn-secondary:hover { background: #475569; }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); margin-top: 0; padding: 4px 8px; width: auto; font-size: 0.78rem; }
     .btn-link {
-      width: auto;
-      margin-top: 0;
-      padding: 5px 10px;
-      background: rgba(37, 99, 235, 0.2);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      font-size: 0.82rem;
-      font-weight: 700;
+      width: auto; margin-top: 0; padding: 5px 10px; background: rgba(37, 99, 235, 0.2);
+      color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.82rem; font-weight: 700;
     }
-    .btn-small {
-      width: auto;
-      margin-top: 0;
-      padding: 7px 12px;
-      font-size: 0.85rem;
-    }
+    .btn-small { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.84rem; }
     .summary {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-top: 12px;
-      font-size: 0.92rem;
-      line-height: 1.55;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; margin-top: 10px; font-size: 0.88rem; line-height: 1.5;
     }
-    .figuras-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .figura-btn {
-      margin-top: 0;
-      padding: 8px 6px;
-      background: #0f172a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      line-height: 1.25;
-      text-align: center;
-    }
-    .figura-btn.selected {
-      background: rgba(34, 197, 94, 0.22);
-      border-color: #22c55e;
-      color: #86efac;
-    }
-    ul { margin: 0; padding-left: 18px; line-height: 1.65; color: #cbd5e1; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 8px 6px;
-      text-align: left;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
     th { color: var(--muted); font-weight: 600; }
     .warn { color: #fbbf24; font-weight: 600; }
     .ok { color: #4ade80; font-weight: 600; }
-    .error { color: var(--danger); font-size: 0.88rem; margin-top: 10px; min-height: 18px; }
-    .hidden { display: none; }
-    .ruta-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
-      color: var(--muted);
+    .error { color: var(--danger); font-size: 0.86rem; margin-top: 8px; min-height: 18px; }
+    .hidden { display: none !important; }
+    .ruta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 0.86rem; color: var(--muted); }
+
+    /* ESTILOS POS DE TAQUILLA (TIPO PREMIERPLUSS) */
+    .pos-header {
+      display: grid; grid-template-columns: 1.2fr 1.6fr auto; gap: 12px; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 12px;
+    }
+    .pos-clock { font-size: 1.15rem; font-weight: 800; color: #e2e8f0; }
+    .pos-date { font-size: 0.8rem; color: var(--muted); }
+    .pos-kpi-row { display: flex; gap: 18px; flex-wrap: wrap; }
+    .pos-kpi-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .pos-kpi-val { font-size: 1.35rem; font-weight: 800; color: #4ade80; }
+    .pos-kpi-val.neutral { color: #f8fafc; }
+
+    .pos-entry-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 12px;
+    }
+    .pos-field { display: flex; flex-direction: column; }
+    .pos-field label { margin: 0 0 4px; font-size: 0.78rem; font-weight: 700; }
+    .pos-field input, .pos-field select { margin: 0; font-weight: 700; font-size: 1rem; height: 38px; }
+    .pos-num-input { width: 130px; text-transform: uppercase; }
+    .pos-monto-input { width: 130px; }
+    .pos-btn-add {
+      height: 38px; margin: 0; padding: 0 16px; width: auto;
+      background: #22c55e; color: #052e16; font-size: 1.05rem;
+    }
+    .pos-btn-clear {
+      height: 38px; margin: 0; padding: 0 14px; width: auto;
+      background: #dc2626; color: #ffffff; font-size: 0.85rem;
+    }
+
+    .pos-workspace {
+      display: grid; grid-template-columns: 340px 1fr; gap: 12px; align-items: start;
+    }
+    @media (max-width: 860px) {
+      .pos-workspace { grid-template-columns: 1fr; }
+      .pos-header { grid-template-columns: 1fr; }
+    }
+
+    .pos-left-panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+    }
+    .sorteos-cards {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+    }
+    .sorteo-card-btn {
+      margin: 0; padding: 10px 8px; border-radius: 8px; border: 2px solid var(--border);
+      background: #0f172a; color: #e2e8f0; text-align: center; font-weight: 800; font-size: 0.85rem;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .sorteo-card-btn.active {
+      border-color: #22c55e; background: rgba(34, 197, 94, 0.16); color: #86efac;
+    }
+    .sorteo-card-btn.tripleta.active {
+      border-color: #f59e0b; background: rgba(245, 158, 11, 0.18); color: #fde68a;
+    }
+    .sorteo-tag { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+
+    /* CUADRÍCULA DE ANIMALES EN 2 COLUMNAS EXACTAS */
+    .animales-2col-box {
+      max-height: 440px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--panel-dark); padding: 6px;
+    }
+    .animales-2col-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    }
+    .animal-item {
+      margin: 0; padding: 6px 8px; border-radius: 6px; border: 1px solid #1e293b;
+      background: #131c31; color: #e2e8f0; font-size: 0.8rem; font-weight: 600;
+      text-align: left; display: flex; align-items: center; gap: 6px;
+    }
+    .animal-item:hover { border-color: #475569; background: #1e293b; }
+    .animal-item.selected {
+      background: rgba(34, 197, 94, 0.25); border-color: #22c55e; color: #86efac;
+    }
+    .animal-check {
+      width: 14px; height: 14px; border-radius: 3px; border: 1px solid #64748b;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; flex-shrink: 0;
+    }
+    .animal-item.selected .animal-check { background: #22c55e; border-color: #22c55e; color: #052e16; font-weight: 900; }
+
+    /* PANEL DERECHO: TABLA DE TICKET EN CURSO */
+    .pos-right-panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; display: flex; flex-direction: column; min-height: 540px;
+    }
+    .pos-ticket-table-wrap {
+      flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--panel-dark); min-height: 360px;
+    }
+    .pos-ticket-table th { background: #162033; position: sticky; top: 0; z-index: 1; }
+    .pos-footer-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .pos-actions-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-print {
+      margin: 0; width: auto; padding: 10px 16px; background: #22c55e; color: #052e16; font-size: 0.92rem;
+    }
+    .btn-wa {
+      margin: 0; width: auto; padding: 10px 16px; background: #16a34a; color: #ffffff; font-size: 0.92rem;
+    }
+    .ticket-modal {
+      margin-top: 12px; background: #ffffff; color: #0f172a; border-radius: 8px;
+      padding: 14px; font-family: monospace; font-size: 0.85rem;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #comprobanteImpresion, #comprobanteImpresion * { visibility: visible; }
+      #comprobanteImpresion { position: absolute; left: 0; top: 0; width: 100%; }
     }
   </style>
 </head>
 <body>
+  <!-- LOGIN -->
   <div id="vistaLogin" class="login-box">
-    <h1>Acceso Administrativo</h1>
-    <p class="sub">Ingresa tu clave para abrir el panel en este enlace.</p>
+    <h1>Acceso al Sistema</h1>
+    <p class="sub">Ingresa tu clave para abrir tu sesión.</p>
     <label for="claveInput">Clave de acceso</label>
     <input id="claveInput" type="password" placeholder="Escribe tu clave" autocomplete="current-password" />
     <div id="errorClave" class="error"></div>
-    <button id="btnEntrar" type="button">Entrar al Panel</button>
-    <div class="summary" style="font-size: 0.82rem;">
-      <strong>Claves iniciales de prueba:</strong><br/>
+    <button id="btnEntrar" type="button">Entrar</button>
+
+    <div class="summary" style="font-size: 0.8rem;">
+      <strong>Claves de prueba:</strong><br/>
       • Superadministrativo: <strong>SUPER2026</strong><br/>
       • Administrativo 1: <strong>ADMIN1</strong><br/>
       • Subadministrativo 1: <strong>SUB1</strong><br/>
-      • Taquilla 1: <strong>TAQ1</strong> (y las claves creadas para nuevos usuarios/taquillas)
+      • Taquilla 1: <strong>TAQ1</strong>
     </div>
   </div>
 
+  <!-- PANEL PRINCIPAL -->
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
-        <h1>Panel Administrativo</h1>
+        <h1>Sorteos Venezuela</h1>
         <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
       </div>
       <div style="display: flex; align-items: center; gap: 10px;">
-        <span id="rolBadge" class="badge">SUPERADMINISTRATIVO</span>
+        <span id="rolBadge" class="badge">TAQUILLA</span>
         <button id="btnSalir" class="btn-secondary btn-small" type="button">Salir</button>
       </div>
     </div>
@@ -216,10 +229,10 @@
     <div id="barraTabs" class="tabs">
       <button id="tabJerarquia" class="tab-btn active" type="button">Administrativo</button>
       <button id="tabUsuarios" class="tab-btn" type="button">Taquillas y Usuarios</button>
-      <button id="tabJugadas" class="tab-btn" type="button">Hacer Jugadas (Prueba)</button>
+      <button id="tabJugadas" class="tab-btn" type="button">Taquilla / Venta POS</button>
     </div>
 
-    <!-- PESTAÑA 1: NAVEGACIÓN POR NIVELES -> TAQUILLA -> TICKET -> JUGADAS -->
+    <!-- PESTAÑA 1: JERARQUÍA -->
     <div id="seccionJerarquia">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -255,7 +268,7 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 2: CREAR ADMINISTRATIVOS, SUBADMINISTRATIVOS Y TAQUILLAS + LÍMITES -->
+    <!-- PESTAÑA 2: USUARIOS Y TOPES -->
     <div id="seccionUsuarios" class="hidden">
       <div class="grid">
         <div class="card">
@@ -300,18 +313,19 @@
               <input id="limiteApuestaNuevo" type="number" step="0.01" min="0" value="5000" />
             </div>
             <div>
-              <label for="multPagoNuevo">Multiplicador Pago (solo Superadmin)</label>
+              <label for="multPagoNuevo">Pago Animalitos (solo Superadmin)</label>
               <input id="multPagoNuevo" type="number" step="0.01" min="0" value="30" />
             </div>
           </div>
 
           <button id="btnGuardarUsuario" type="button">Guardar Usuario</button>
-          <div id="estadoUsuario" class="summary">Crea administrativos, subadministrativos o taquillas con su clave.</div>
+          <div id="estadoUsuario" class="summary">Crea administrativos, subadministrativos o taquillas.</div>
         </div>
 
         <div id="cardLimitesSuper" class="card hidden">
           <h2>Topes Globales del Superadministrativo</h2>
-          <p class="sub">Limita los porcentajes y cupos máximos que pueden configurarse hacia abajo.</p>
+          <p class="sub">Animalitos paga según multiplicador base; Tripletas (3 animales) paga fijo 50x.</p>
+
           <label for="topeComision">Tope Máximo % Comisión</label>
           <input id="topeComision" type="number" step="0.01" min="0" value="30" />
 
@@ -321,7 +335,7 @@
           <label for="topeLimiteApuesta">Tope Máximo Límite por Apuesta</label>
           <input id="topeLimiteApuesta" type="number" step="0.01" min="0" value="50000" />
 
-          <label for="multGlobalSuper">Multiplicador de Pago Base (exclusivo Superadmin)</label>
+          <label for="multGlobalSuper">Multiplicador Pago Animalitos (exclusivo Superadmin)</label>
           <input id="multGlobalSuper" type="number" step="0.01" min="0" value="30" />
 
           <button id="btnGuardarTopes" type="button">Guardar Topes Globales</button>
@@ -348,70 +362,114 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 3: HACER JUGADAS / VENTA (PURA VENTA EN TAQUILLA O PRUEBA) -->
+    <!-- PESTAÑA 3: VENTA POS TIPO PREMIERPLUSS -->
     <div id="seccionJugadas" class="hidden">
-      <div class="grid">
-        <div class="card">
-          <h2>Venta / Registro de Jugada</h2>
-          <div id="bloqueTaquillaOrigen">
-            <label for="taquillaOrigen">Taquilla de Origen</label>
-            <select id="taquillaOrigen"></select>
+      <!-- ENCABEZADO POS -->
+      <div class="pos-header">
+        <div>
+          <div id="posReloj" class="pos-clock">12:00:00 p. m.</div>
+          <div id="posFecha" class="pos-date">29/11/2026 · Taquilla Activa</div>
+        </div>
+        <div class="pos-kpi-row">
+          <div>
+            <div class="pos-kpi-label">Jugadas</div>
+            <div id="posKpiJugadas" class="pos-kpi-val neutral">0</div>
           </div>
+          <div>
+            <div class="pos-kpi-label">Total a Pagar (Bs.)</div>
+            <div id="posKpiTotal" class="pos-kpi-val">0.00</div>
+          </div>
+        </div>
+        <div id="bloqueTaquillaOrigen" style="min-width: 170px;">
+          <label for="taquillaOrigen" style="margin-top:0;">Taquilla de Venta</label>
+          <select id="taquillaOrigen"></select>
+        </div>
+      </div>
 
-          <label for="codigoTicketInput">Número / Código de Ticket</label>
-          <input id="codigoTicketInput" type="text" placeholder="Ej: TCK-1001 (opcional)" />
-
-          <label for="modalidad">Modalidad</label>
-          <select id="modalidad">
-            <option value="Animalitos">Animalitos</option>
-            <option value="Triples / Loterías">Triples / Loterías</option>
-            <option value="Terminales">Terminales</option>
-            <option value="Tripletas">Tripletas</option>
+      <!-- BARRA RÁPIDA DE TECLADO (NÚMERO -> ENTER -> MONTO -> ENTER) -->
+      <div class="pos-entry-bar">
+        <div class="pos-field">
+          <label for="modalidad">Modalidad Activa</label>
+          <select id="modalidad" style="width: 195px;">
+            <option value="Animalitos">Animalitos (Lotto Activo)</option>
+            <option value="Tripletas">Tripleta (3 Animales · 50x)</option>
           </select>
+        </div>
+        <div class="pos-field">
+          <label for="jugada">Número / Selección (Enter)</label>
+          <input id="jugada" class="pos-num-input" type="text" placeholder="Ej: 0, 00, 15" />
+        </div>
+        <div class="pos-field">
+          <label for="monto">Monto Bs. (Enter)</label>
+          <input id="monto" class="pos-monto-input" type="number" step="0.01" min="0" value="100" />
+        </div>
+        <button id="btnAgregarLinea" class="pos-btn-add" type="button" title="Agregar al ticket (+)">+ Agregar</button>
+        <button id="btnLimpiarSeleccion" class="pos-btn-clear" type="button">Limpiar Selección</button>
+      </div>
 
-          <label for="sorteo">Sorteo / Referencia</label>
-          <input id="sorteo" type="text" value="Lotto Activo" />
-
-          <label>Selección Rápida por Figura / Animal (38 opciones: 0, 00 y 1 a 36)</label>
-          <div id="figurasGrid" class="figuras-grid"></div>
-
-          <label for="jugada">Jugada (Número / Animal / Selección)</label>
-          <input id="jugada" type="text" placeholder="Ej: 07 o 30 o 0, 00, 1" />
-
-          <label for="monto">Monto Jugado (Bs.)</label>
-          <input id="monto" type="number" step="0.01" min="0" value="100" />
-
-          <div id="bloqueConfigAdminJugada">
-            <label for="limite">Límite Máximo de Referencia</label>
-            <input id="limite" type="number" step="0.01" min="0" value="5000" />
-
-            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0;">
-              <div>
-                <label for="comision">% Comisión</label>
-                <input id="comision" type="number" step="0.01" min="0" value="16" />
-              </div>
-              <div>
-                <label for="participa">% Participación</label>
-                <input id="participa" type="number" step="0.01" min="0" value="0" />
-              </div>
-            </div>
-
-            <label for="multiplicador">Multiplicador de Pago</label>
-            <input id="multiplicador" type="number" step="0.01" min="0" value="30" />
+      <!-- ÁREA PRINCIPAL DIVIDIDA EN 2 PANELES -->
+      <div class="pos-workspace">
+        <!-- IZQUIERDA: SORTEOS + LISTA DE ANIMALES EN 2 FILAS/COLUMNAS -->
+        <div class="pos-left-panel">
+          <div class="sorteos-cards">
+            <button id="cardSorteoLotto" type="button" class="sorteo-card-btn active">
+              <span>LOTTO ACTIVO</span>
+              <span class="sorteo-tag">Animalitos · Prueba</span>
+            </button>
+            <button id="cardSorteoTripleta" type="button" class="sorteo-card-btn tripleta">
+              <span>TRIPLETA</span>
+              <span class="sorteo-tag">3 Animales · Paga 50x</span>
+            </button>
           </div>
 
-          <button id="btnAgregar" type="button">Vender / Registrar Jugada</button>
-          <button id="btnLimpiar" class="btn-secondary" type="button">Limpiar Selección</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:0.78rem; font-weight:700; color:#94a3b8;">ANIMALES (2 COLUMNAS)</span>
+            <span id="contadorSeleccion" style="font-size:0.78rem; color:#4ade80; font-weight:700;">0 sel.</span>
+          </div>
 
-          <div id="aviso" class="summary">Selecciona figuras o escribe jugada y monto para vender.</div>
+          <div class="animales-2col-box">
+            <div id="figurasGrid" class="animales-2col-grid"></div>
+          </div>
         </div>
 
-        <div id="cardGuiaJugadas" class="card">
-          <h2>Guía Rápida</h2>
-          <ul>
-            <li>En la vista de <strong>Taquilla</strong> solo se muestra la pantalla de venta, sin estructura superior ni cupos o premios.</li>
-            <li>Al vender/registrar se limpia la selección de figuras para continuar con la siguiente jugada.</li>
-          </ul>
+        <!-- DERECHA: TABLA DEL TICKET EN CURSO + GUARDAR / IMPRIMIR / WHATSAPP -->
+        <div class="pos-right-panel">
+          <div class="pos-ticket-table-wrap">
+            <table class="pos-ticket-table">
+              <thead>
+                <tr>
+                  <th>Sorteo / Modalidad</th>
+                  <th>Número / Animal</th>
+                  <th>Monto (Bs.)</th>
+                  <th style="width: 60px;">Quitar</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyCarrito">
+                <tr>
+                  <td colspan="4" style="color:#94a3b8; text-align:center; padding:24px;">
+                    Selecciona animales o escribe el número y presiona Enter para agregar jugadas al ticket.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="avisoPos" class="summary" style="margin-top:10px;">
+            Modo activo: <strong>Lotto Activo (Animalitos)</strong>. Usa teclado o haz clic en los animales.
+          </div>
+
+          <div class="pos-footer-bar">
+            <div style="font-size: 0.95rem; font-weight: 800;">
+              Total Ticket: <span id="footerTotalBs" style="color:#4ade80;">0.00 Bs.</span> · Jugadas: <span id="footerCount">0</span>
+            </div>
+            <div class="pos-actions-group">
+              <button id="btnVaciarCarrito" class="btn-secondary btn-small" type="button">Borrar Todo</button>
+              <button id="btnWhatsappTicket" class="btn-wa" type="button">Enviar por WhatsApp</button>
+              <button id="btnGuardarImprimir" class="btn-print" type="button">Guardar e Imprimir</button>
+            </div>
+          </div>
+
+          <div id="comprobanteImpresion" class="ticket-modal hidden"></div>
         </div>
       </div>
     </div>
@@ -424,44 +482,25 @@
     const SESSION_KEY = "sorteos_vzla_sesion_v5";
 
     const FIGURAS_RAPIDAS = [
-      { code: "0", label: "0 · Delfín" },
-      { code: "00", label: "00 · Ballena" },
-      { code: "1", label: "1 · Carnero" },
-      { code: "2", label: "2 · Toro" },
-      { code: "3", label: "3 · Ciempiés" },
-      { code: "4", label: "4 · Alacrán" },
-      { code: "5", label: "5 · León" },
-      { code: "6", label: "6 · Rana" },
-      { code: "7", label: "7 · Perico" },
-      { code: "8", label: "8 · Ratón" },
-      { code: "9", label: "9 · Águila" },
-      { code: "10", label: "10 · Tigre" },
-      { code: "11", label: "11 · Gato" },
-      { code: "12", label: "12 · Caballo" },
-      { code: "13", label: "13 · Mono" },
-      { code: "14", label: "14 · Paloma" },
-      { code: "15", label: "15 · Zorro" },
-      { code: "16", label: "16 · Oso" },
-      { code: "17", label: "17 · Pavo" },
-      { code: "18", label: "18 · Burro" },
-      { code: "19", label: "19 · Chivo" },
-      { code: "20", label: "20 · Cochino" },
-      { code: "21", label: "21 · Gallo" },
-      { code: "22", label: "22 · Camello" },
-      { code: "23", label: "23 · Cebra" },
-      { code: "24", label: "24 · Iguana" },
-      { code: "25", label: "25 · Gallina" },
-      { code: "26", label: "26 · Vaca" },
-      { code: "27", label: "27 · Perro" },
-      { code: "28", label: "28 · Zamuro" },
-      { code: "29", label: "29 · Elefante" },
-      { code: "30", label: "30 · Caimán" },
-      { code: "31", label: "31 · Lapa" },
-      { code: "32", label: "32 · Ardilla" },
-      { code: "33", label: "33 · Pescado" },
-      { code: "34", label: "34 · Venado" },
-      { code: "35", label: "35 · Jirafa" },
-      { code: "36", label: "36 · Culebra" }
+      { code: "0", name: "DELFIN" }, { code: "00", name: "BALLENA" },
+      { code: "1", name: "CARNERO" }, { code: "2", name: "TORO" },
+      { code: "3", name: "CIEMPIES" }, { code: "4", name: "ALACRAN" },
+      { code: "5", name: "LEON" }, { code: "6", name: "RANA" },
+      { code: "7", name: "PERICO" }, { code: "8", name: "RATON" },
+      { code: "9", name: "AGUILA" }, { code: "10", name: "TIGRE" },
+      { code: "11", name: "GATO" }, { code: "12", name: "CABALLO" },
+      { code: "13", name: "MONO" }, { code: "14", name: "PALOMA" },
+      { code: "15", name: "ZORRO" }, { code: "16", name: "OSO" },
+      { code: "17", name: "PAVO" }, { code: "18", name: "BURRO" },
+      { code: "19", name: "CHIVO" }, { code: "20", name: "COCHINO" },
+      { code: "21", name: "GALLO" }, { code: "22", name: "CAMELLO" },
+      { code: "23", name: "CEBRA" }, { code: "24", name: "IGUANA" },
+      { code: "25", name: "GALLINA" }, { code: "26", name: "VACA" },
+      { code: "27", name: "PERRO" }, { code: "28", name: "ZAMURO" },
+      { code: "29", name: "ELEFANTE" }, { code: "30", name: "CAIMAN" },
+      { code: "31", name: "LAPA" }, { code: "32", name: "ARDILLA" },
+      { code: "33", name: "PESCADO" }, { code: "34", name: "VENADO" },
+      { code: "35", name: "JIRAFA" }, { code: "36", name: "CULEBRA" }
     ];
 
     const TOPES_DEFAULT = {
@@ -480,6 +519,8 @@
 
     let perfilActual = null;
     let seleccionFiguras = new Set();
+    let carritoTicket = [];
+    let ultimoTicketEmitido = null;
     let drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
 
     const els = {
@@ -531,46 +572,256 @@
       tbodyUsuarios: document.getElementById("tbodyUsuarios"),
       bloqueTaquillaOrigen: document.getElementById("bloqueTaquillaOrigen"),
       taquillaOrigen: document.getElementById("taquillaOrigen"),
-      codigoTicketInput: document.getElementById("codigoTicketInput"),
+      posReloj: document.getElementById("posReloj"),
+      posFecha: document.getElementById("posFecha"),
+      posKpiJugadas: document.getElementById("posKpiJugadas"),
+      posKpiTotal: document.getElementById("posKpiTotal"),
       modalidad: document.getElementById("modalidad"),
-      sorteo: document.getElementById("sorteo"),
-      figurasGrid: document.getElementById("figurasGrid"),
       jugada: document.getElementById("jugada"),
       monto: document.getElementById("monto"),
-      bloqueConfigAdminJugada: document.getElementById("bloqueConfigAdminJugada"),
-      limite: document.getElementById("limite"),
-      comision: document.getElementById("comision"),
-      participa: document.getElementById("participa"),
-      multiplicador: document.getElementById("multiplicador"),
-      aviso: document.getElementById("aviso"),
-      btnAgregar: document.getElementById("btnAgregar"),
-      btnLimpiar: document.getElementById("btnLimpiar"),
-      cardGuiaJugadas: document.getElementById("cardGuiaJugadas")
+      btnAgregarLinea: document.getElementById("btnAgregarLinea"),
+      btnLimpiarSeleccion: document.getElementById("btnLimpiarSeleccion"),
+      cardSorteoLotto: document.getElementById("cardSorteoLotto"),
+      cardSorteoTripleta: document.getElementById("cardSorteoTripleta"),
+      contadorSeleccion: document.getElementById("contadorSeleccion"),
+      figurasGrid: document.getElementById("figurasGrid"),
+      tbodyCarrito: document.getElementById("tbodyCarrito"),
+      avisoPos: document.getElementById("avisoPos"),
+      footerTotalBs: document.getElementById("footerTotalBs"),
+      footerCount: document.getElementById("footerCount"),
+      btnVaciarCarrito: document.getElementById("btnVaciarCarrito"),
+      btnWhatsappTicket: document.getElementById("btnWhatsappTicket"),
+      btnGuardarImprimir: document.getElementById("btnGuardarImprimir"),
+      comprobanteImpresion: document.getElementById("comprobanteImpresion")
     };
 
+    function actualizarRelojPos() {
+      const ahora = new Date();
+      els.posReloj.textContent = ahora.toLocaleTimeString("es-VE");
+      const taqTxt = perfilActual ? (perfilActual.tipo === "TAQUILLA" ? perfilActual.codigo : els.taquillaOrigen.value) : "TAQ1";
+      els.posFecha.textContent = `${ahora.toLocaleDateString("es-VE")} · Taquilla: ${taqTxt || "TAQ1"}`;
+    }
+    setInterval(actualizarRelojPos, 1000);
+
+    function etiquetaAnimal(code) {
+      const clean = String(code).trim();
+      const found = FIGURAS_RAPIDAS.find(f => f.code === clean);
+      return found ? `${found.code} ${found.name}` : clean;
+    }
+
+    function sincronizarModalidadUI(mod) {
+      els.modalidad.value = mod;
+      const esTripleta = mod === "Tripletas";
+      els.cardSorteoLotto.classList.toggle("active", !esTripleta);
+      els.cardSorteoTripleta.classList.toggle("active", esTripleta);
+      els.avisoPos.innerHTML = esTripleta
+        ? `Modo <strong>TRIPLETA</strong>: selecciona exactamente <strong>3 animales</strong> (paga fijo <strong>50x</strong>).`
+        : `Modo <strong>LOTTO ACTIVO (Animalitos)</strong>: marca uno o varios animales o escribe el número y da Enter.`;
+    }
+
     function renderFigurasRapidas() {
-      els.figurasGrid.innerHTML = FIGURAS_RAPIDAS.map(f => `
-        <button type="button" class="figura-btn ${seleccionFiguras.has(f.code) ? "selected" : ""}" data-fig="${f.code}">
-          ${f.label}
-        </button>
-      `).join("");
+      els.contadorSeleccion.textContent = `${seleccionFiguras.size} sel.`;
+      els.figurasGrid.innerHTML = FIGURAS_RAPIDAS.map(f => {
+        const sel = seleccionFiguras.has(f.code);
+        return `
+          <button type="button" class="animal-item ${sel ? "selected" : ""}" data-fig="${f.code}">
+            <span class="animal-check">${sel ? "✓" : ""}</span>
+            <span>${f.code} ${f.name}</span>
+          </button>
+        `;
+      }).join("");
 
       els.figurasGrid.querySelectorAll("[data-fig]").forEach(btn => {
         btn.addEventListener("click", () => {
           const code = btn.dataset.fig;
-          if (seleccionFiguras.has(code)) seleccionFiguras.delete(code);
-          else seleccionFiguras.add(code);
+          if (seleccionFiguras.has(code)) {
+            seleccionFiguras.delete(code);
+          } else {
+            if (els.modalidad.value === "Tripletas" && seleccionFiguras.size >= 3) {
+              els.avisoPos.innerHTML = `<span class="warn">La Tripleta lleva máximo 3 animales. Desmarca uno o presiona + Agregar.</span>`;
+              return;
+            }
+            seleccionFiguras.add(code);
+          }
           els.jugada.value = Array.from(seleccionFiguras).join(", ");
           renderFigurasRapidas();
-          calcular();
         });
       });
     }
 
-    function resetearVentaTrasRegistrar() {
+    function limpiarSeleccionActual() {
       seleccionFiguras.clear();
       els.jugada.value = "";
       renderFigurasRapidas();
+      els.jugada.focus();
+    }
+
+    function renderCarritoTicket() {
+      const totalBs = carritoTicket.reduce((s, item) => s + item.monto, 0);
+      els.posKpiJugadas.textContent = String(carritoTicket.length);
+      els.posKpiTotal.textContent = totalBs.toFixed(2);
+      els.footerTotalBs.textContent = `${totalBs.toFixed(2)} Bs.`;
+      els.footerCount.textContent = String(carritoTicket.length);
+
+      if (!carritoTicket.length) {
+        els.tbodyCarrito.innerHTML = `
+          <tr>
+            <td colspan="4" style="color:#94a3b8; text-align:center; padding:24px;">
+              Selecciona animales o escribe el número y presiona Enter para agregar jugadas al ticket.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      els.tbodyCarrito.innerHTML = carritoTicket.map((item, idx) => `
+        <tr>
+          <td><strong>${item.sorteo}</strong><br/><span style="font-size:0.75rem; color:#94a3b8;">${item.modalidad}</span></td>
+          <td><strong>${item.jugadaVisual}</strong></td>
+          <td><strong>${item.monto.toFixed(2)}</strong></td>
+          <td><button type="button" class="btn-danger" data-del-idx="${idx}">X</button></td>
+        </tr>
+      `).join("");
+
+      els.tbodyCarrito.querySelectorAll("[data-del-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.delIdx);
+          carritoTicket.splice(idx, 1);
+          renderCarritoTicket();
+        });
+      });
+    }
+
+    function agregarJugadasAlCarrito() {
+      const topes = cargarTopes();
+      const mod = els.modalidad.value;
+      const monto = parseFloat(els.monto.value) || 0;
+      const rawTokens = els.jugada.value
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (monto <= 0) {
+        els.avisoPos.innerHTML = `<span class="warn">Ingresa un monto válido mayor a 0.</span>`;
+        els.monto.focus();
+        return;
+      }
+      if (!rawTokens.length) {
+        els.avisoPos.innerHTML = `<span class="warn">Selecciona al menos un animal o escribe el número.</span>`;
+        els.jugada.focus();
+        return;
+      }
+
+      // Validar códigos válidos (0, 00, 1..36)
+      const invalidos = rawTokens.filter(tok => !FIGURAS_RAPIDAS.some(f => f.code === tok));
+      if (invalidos.length) {
+        els.avisoPos.innerHTML = `<span class="warn">Número inválido: ${invalidos.join(", ")}. Usa 0, 00 o del 1 al 36.</span>`;
+        els.jugada.focus();
+        return;
+      }
+
+      if (mod === "Tripletas") {
+        const unicos = Array.from(new Set(rawTokens));
+        if (unicos.length !== 3) {
+          els.avisoPos.innerHTML = `<span class="warn">La Tripleta requiere exactamente 3 animales distintos (tienes ${unicos.length}).</span>`;
+          return;
+        }
+        const jugadaVisual = unicos.map(etiquetaAnimal).join(" · ");
+        carritoTicket.push({
+          modalidad: "Tripletas",
+          sorteo: "Tripleta (50x)",
+          jugada: unicos.join(", "),
+          jugadaVisual,
+          monto,
+          premio: monto * 50
+        });
+        els.avisoPos.innerHTML = `<span class="ok">Tripleta agregada: ${jugadaVisual} (${monto.toFixed(2)} Bs.)</span>`;
+      } else {
+        const mult = parseFloat(topes.multiplicadorGlobal) || 30;
+        rawTokens.forEach(code => {
+          carritoTicket.push({
+            modalidad: "Animalitos",
+            sorteo: "Lotto Activo",
+            jugada: code,
+            jugadaVisual: etiquetaAnimal(code),
+            monto,
+            premio: monto * mult
+          });
+        });
+        els.avisoPos.innerHTML = `<span class="ok">Agregadas ${rawTokens.length} jugada(s) de Lotto Activo a ${monto.toFixed(2)} Bs. c/u.</span>`;
+      }
+
+      renderCarritoTicket();
+      limpiarSeleccionActual();
+    }
+
+    function guardarTicketCompleto(imprimir) {
+      if (!carritoTicket.length) {
+        els.avisoPos.innerHTML = `<span class="warn">No hay jugadas en el ticket actual para guardar.</span>`;
+        return null;
+      }
+      const taq = perfilActual && perfilActual.tipo === "TAQUILLA" ? perfilActual.codigo : els.taquillaOrigen.value;
+      if (!taq) return null;
+
+      const codigoTicket = `TCK-${Date.now().toString().slice(-6)}`;
+      const fechaHora = new Date().toLocaleString("es-VE");
+      const tickets = cargarTickets();
+      const nuevoTicket = {
+        ticketId: codigoTicket,
+        taquilla: taq,
+        fechaHora,
+        jugadas: carritoTicket.map(j => ({
+          modalidad: j.modalidad,
+          sorteo: j.sorteo,
+          jugada: j.jugadaVisual,
+          monto: j.monto,
+          premio: j.premio
+        }))
+      };
+      tickets.unshift(nuevoTicket);
+      guardarTickets(tickets);
+      ultimoTicketEmitido = nuevoTicket;
+
+      const totalBs = nuevoTicket.jugadas.reduce((s, x) => s + x.monto, 0);
+      els.comprobanteImpresion.classList.remove("hidden");
+      els.comprobanteImpresion.innerHTML = `
+        <strong>SORTEOS VENEZUELA — COMPROBANTE</strong><br/>
+        Ticket: <strong>${nuevoTicket.ticketId}</strong> | Taquilla: ${nuevoTicket.taquilla}<br/>
+        Fecha: ${nuevoTicket.fechaHora}<br/>
+        ----------------------------------------<br/>
+        ${nuevoTicket.jugadas.map(j => `${j.sorteo}: ${j.jugada} -> ${j.monto.toFixed(2)} Bs.`).join("<br/>")}<br/>
+        ----------------------------------------<br/>
+        <strong>TOTAL PAGADO: ${totalBs.toFixed(2)} Bs.</strong>
+      `;
+
+      carritoTicket = [];
+      renderCarritoTicket();
+      limpiarSeleccionActual();
+      els.avisoPos.innerHTML = `<span class="ok">Ticket ${codigoTicket} guardado correctamente (${totalBs.toFixed(2)} Bs.).</span>`;
+
+      if (imprimir) {
+        window.print();
+      }
+      return nuevoTicket;
+    }
+
+    function enviarTicketWhatsapp() {
+      const ticket = carritoTicket.length ? guardarTicketCompleto(false) : ultimoTicketEmitido;
+      if (!ticket) {
+        els.avisoPos.innerHTML = `<span class="warn">Agrega jugadas primero para enviar el ticket por WhatsApp.</span>`;
+        return;
+      }
+      const totalBs = ticket.jugadas.reduce((s, x) => s + x.monto, 0);
+      const lineas = [
+        `*TICKET ${ticket.ticketId}* (${ticket.taquilla})`,
+        `Fecha: ${ticket.fechaHora}`,
+        `------------------------`,
+        ...ticket.jugadas.map(j => `• ${j.sorteo}: *${j.jugada}* — ${j.monto.toFixed(2)} Bs.`),
+        `------------------------`,
+        `*TOTAL: ${totalBs.toFixed(2)} Bs.*`
+      ];
+      const url = `https://wa.me/?text=${encodeURIComponent(lineas.join("\n"))}`;
+      window.open(url, "_blank");
     }
 
     function cargarTopes() {
@@ -689,17 +940,15 @@
       els.cardDetalleTicket.classList.remove("hidden");
       els.tituloDetalleTicket.textContent = `Detalle de Jugadas — Ticket ${ticketId}`;
       const jugadas = (t && t.jugadas) || [];
-      els.tbodyDetalleTicket.innerHTML = jugadas.length
-        ? jugadas.map(j => `
-            <tr>
-              <td>${j.modalidad}</td>
-              <td>${j.sorteo}</td>
-              <td><strong>${j.jugada || "-"}</strong></td>
-              <td>${Number(j.monto).toFixed(2)}</td>
-              <td>${Number(j.premio).toFixed(2)}</td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="5" style="color:#94a3b8;">Sin jugadas en este ticket.</td></tr>`;
+      els.tbodyDetalleTicket.innerHTML = jugadas.length ? jugadas.map(j => `
+        <tr>
+          <td>${j.modalidad}</td>
+          <td>${j.sorteo}</td>
+          <td><strong>${j.jugada || "-"}</strong></td>
+          <td>${Number(j.monto).toFixed(2)}</td>
+          <td>${Number(j.premio).toFixed(2)}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="5" style="color:#94a3b8;">Sin jugadas en este ticket.</td></tr>`;
     }
 
     function renderJerarquiaDrill() {
@@ -729,21 +978,19 @@
           mapaTickets[r.ticketId].totalBs += r.monto;
           mapaTickets[r.ticketId].premioEst += r.premio;
         });
-
         const listaTickets = Object.values(mapaTickets);
+
         els.tituloTablaDrill.textContent = `Tickets de ${drillEstado.taqSel} (clic para ver sus jugadas)`;
         els.theadDrill.innerHTML = `<tr><th>Ticket</th><th>Jugadas</th><th>Total Bs.</th><th>Premio Est.</th><th>Acción</th></tr>`;
-        els.tbodyDrill.innerHTML = listaTickets.length
-          ? listaTickets.map(tk => `
-              <tr>
-                <td><strong>${tk.ticketId}</strong></td>
-                <td>${tk.jugadasCount}</td>
-                <td>${tk.totalBs.toFixed(2)} Bs.</td>
-                <td>${tk.premioEst.toFixed(2)}</td>
-                <td><button class="btn-link" type="button" data-ver-ticket="${tk.ticketId}">Ver Jugadas</button></td>
-              </tr>
-            `).join("")
-          : `<tr><td colspan="5" style="color:#94a3b8;">No hay tickets registrados.</td></tr>`;
+        els.tbodyDrill.innerHTML = listaTickets.length ? listaTickets.map(tk => `
+          <tr>
+            <td><strong>${tk.ticketId}</strong></td>
+            <td>${tk.jugadasCount}</td>
+            <td>${tk.totalBs.toFixed(2)} Bs.</td>
+            <td>${tk.premioEst.toFixed(2)}</td>
+            <td><button class="btn-link" type="button" data-ver-ticket="${tk.ticketId}">Ver Jugadas</button></td>
+          </tr>
+        `).join("") : `<tr><td colspan="5" style="color:#94a3b8;">No hay tickets registrados.</td></tr>`;
 
         els.tbodyDrill.querySelectorAll("[data-ver-ticket]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -763,21 +1010,19 @@
         const taqs = usuarios.filter(u => u.tipo === "TAQUILLA" && u.superior === drillEstado.subSel);
         els.tituloTablaDrill.textContent = `Taquillas bajo ${drillEstado.subSel}`;
         els.theadDrill.innerHTML = `<tr><th>Taquilla</th><th>Venta Total</th><th>Comisión</th><th>Premio Est.</th><th>Saldo Final</th><th>Acción</th></tr>`;
-        els.tbodyDrill.innerHTML = taqs.length
-          ? taqs.map(t => {
-              const mt = metricasDeLista(jugadasSub.filter(r => r.taquilla === t.codigo));
-              return `
-                <tr>
-                  <td><strong>${t.codigo}</strong></td>
-                  <td>${mt.ventaTotal.toFixed(2)}</td>
-                  <td>${mt.comisionTotal.toFixed(2)}</td>
-                  <td>${mt.premioTotal.toFixed(2)}</td>
-                  <td>${mt.saldoFinal.toFixed(2)}</td>
-                  <td><button class="btn-link" type="button" data-ver-taq="${t.codigo}">Abrir Taquilla</button></td>
-                </tr>
-              `;
-            }).join("")
-          : `<tr><td colspan="6" style="color:#94a3b8;">No hay taquillas asignadas.</td></tr>`;
+        els.tbodyDrill.innerHTML = taqs.length ? taqs.map(t => {
+          const mt = metricasDeLista(jugadasSub.filter(r => r.taquilla === t.codigo));
+          return `
+            <tr>
+              <td><strong>${t.codigo}</strong></td>
+              <td>${mt.ventaTotal.toFixed(2)}</td>
+              <td>${mt.comisionTotal.toFixed(2)}</td>
+              <td>${mt.premioTotal.toFixed(2)}</td>
+              <td>${mt.saldoFinal.toFixed(2)}</td>
+              <td><button class="btn-link" type="button" data-ver-taq="${t.codigo}">Abrir Taquilla</button></td>
+            </tr>
+          `;
+        }).join("") : `<tr><td colspan="6" style="color:#94a3b8;">No hay taquillas asignadas.</td></tr>`;
 
         els.tbodyDrill.querySelectorAll("[data-ver-taq]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -798,23 +1043,21 @@
         const subs = usuarios.filter(u => u.tipo === "SUBADMINISTRATIVO" && u.superior === drillEstado.adminSel);
         els.tituloTablaDrill.textContent = `Subadministrativos y Taquillas bajo ${drillEstado.adminSel}`;
         els.theadDrill.innerHTML = `<tr><th>Subadministrativo</th><th>Taquillas</th><th>Venta Total</th><th>Comisión</th><th>Premio Est.</th><th>Saldo Final</th><th>Acción</th></tr>`;
-        els.tbodyDrill.innerHTML = subs.length
-          ? subs.map(s => {
-              const taqsSub = usuarios.filter(u => u.tipo === "TAQUILLA" && u.superior === s.codigo).map(x => x.codigo);
-              const ms = metricasDeLista(jugadasAdmin.filter(r => r.subadmin === s.codigo));
-              return `
-                <tr>
-                  <td><strong>${s.codigo}</strong></td>
-                  <td>${taqsSub.join(", ") || "-"}</td>
-                  <td>${ms.ventaTotal.toFixed(2)}</td>
-                  <td>${ms.comisionTotal.toFixed(2)}</td>
-                  <td>${ms.premioTotal.toFixed(2)}</td>
-                  <td>${ms.saldoFinal.toFixed(2)}</td>
-                  <td><button class="btn-link" type="button" data-ver-sub="${s.codigo}">Abrir</button></td>
-                </tr>
-              `;
-            }).join("")
-          : `<tr><td colspan="7" style="color:#94a3b8;">No hay subadministrativos asignados.</td></tr>`;
+        els.tbodyDrill.innerHTML = subs.length ? subs.map(s => {
+          const taqsSub = usuarios.filter(u => u.tipo === "TAQUILLA" && u.superior === s.codigo).map(x => x.codigo);
+          const ms = metricasDeLista(jugadasAdmin.filter(r => r.subadmin === s.codigo));
+          return `
+            <tr>
+              <td><strong>${s.codigo}</strong></td>
+              <td>${taqsSub.join(", ") || "-"}</td>
+              <td>${ms.ventaTotal.toFixed(2)}</td>
+              <td>${ms.comisionTotal.toFixed(2)}</td>
+              <td>${ms.premioTotal.toFixed(2)}</td>
+              <td>${ms.saldoFinal.toFixed(2)}</td>
+              <td><button class="btn-link" type="button" data-ver-sub="${s.codigo}">Abrir</button></td>
+            </tr>
+          `;
+        }).join("") : `<tr><td colspan="7" style="color:#94a3b8;">No hay subadministrativos asignados.</td></tr>`;
 
         els.tbodyDrill.querySelectorAll("[data-ver-sub]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -834,21 +1077,19 @@
       const admins = usuarios.filter(u => u.tipo === "ADMINISTRATIVO");
       els.tituloTablaDrill.textContent = "Administrativos";
       els.theadDrill.innerHTML = `<tr><th>Administrativo</th><th>Venta Total</th><th>Comisión</th><th>Premio Est.</th><th>Saldo Final</th><th>Acción</th></tr>`;
-      els.tbodyDrill.innerHTML = admins.length
-        ? admins.map(a => {
-            const ma = metricasDeLista(visibles.filter(r => r.admin === a.codigo));
-            return `
-              <tr>
-                <td><strong>${a.codigo}</strong></td>
-                <td>${ma.ventaTotal.toFixed(2)}</td>
-                <td>${ma.comisionTotal.toFixed(2)}</td>
-                <td>${ma.premioTotal.toFixed(2)}</td>
-                <td>${ma.saldoFinal.toFixed(2)}</td>
-                <td><button class="btn-link" type="button" data-ver-admin="${a.codigo}">Abrir</button></td>
-              </tr>
-            `;
-          }).join("")
-        : `<tr><td colspan="6" style="color:#94a3b8;">No hay administrativos creados.</td></tr>`;
+      els.tbodyDrill.innerHTML = admins.length ? admins.map(a => {
+        const ma = metricasDeLista(visibles.filter(r => r.admin === a.codigo));
+        return `
+          <tr>
+            <td><strong>${a.codigo}</strong></td>
+            <td>${ma.ventaTotal.toFixed(2)}</td>
+            <td>${ma.comisionTotal.toFixed(2)}</td>
+            <td>${ma.premioTotal.toFixed(2)}</td>
+            <td>${ma.saldoFinal.toFixed(2)}</td>
+            <td><button class="btn-link" type="button" data-ver-admin="${a.codigo}">Abrir</button></td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="6" style="color:#94a3b8;">No hay administrativos creados.</td></tr>`;
 
       els.tbodyDrill.querySelectorAll("[data-ver-admin]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -897,39 +1138,23 @@
 
       els.barraTabs.classList.toggle("hidden", esTaquilla);
       els.bloqueTaquillaOrigen.classList.toggle("hidden", esTaquilla);
-      els.bloqueConfigAdminJugada.classList.toggle("hidden", esTaquilla);
-      els.cardGuiaJugadas.classList.toggle("hidden", esTaquilla);
       els.cardLimitesSuper.classList.toggle("hidden", !esSuper);
-
       els.multPagoNuevo.readOnly = !esSuper;
-      els.multiplicador.readOnly = !esSuper;
-      els.multPagoNuevo.value = topes.multiplicadorGlobal;
-      els.multiplicador.value = topes.multiplicadorGlobal;
 
+      els.multPagoNuevo.value = topes.multiplicadorGlobal;
       els.topeComision.value = topes.maxComision;
       els.topeParticipa.value = topes.maxParticipa;
       els.topeLimiteApuesta.value = topes.maxLimiteApuesta;
       els.multGlobalSuper.value = topes.multiplicadorGlobal;
 
       actualizarCamposTipoUsuario();
-      aplicarTaquillaSeleccionada();
+      actualizarRelojPos();
     }
 
     function actualizarCamposTipoUsuario() {
       const tipo = els.tipoUsuarioNuevo.value;
       els.bloquePadreAdmin.classList.toggle("hidden", tipo !== "SUBADMINISTRATIVO");
       els.bloquePadreSub.classList.toggle("hidden", tipo !== "TAQUILLA");
-    }
-
-    function aplicarTaquillaSeleccionada() {
-      const taqCod = els.taquillaOrigen.value;
-      const u = cargarUsuarios().find(x => x.codigo === taqCod && x.tipo === "TAQUILLA");
-      if (u) {
-        els.comision.value = u.comision;
-        els.participa.value = u.participa;
-        els.limite.value = u.limite;
-      }
-      calcular();
     }
 
     function cambiarPestana(pestana) {
@@ -946,19 +1171,22 @@
 
       refrescarSelectsYTablas();
       if (pestana === "jerarquia") renderJerarquiaDrill();
+      if (pestana === "jugadas") els.jugada.focus();
     }
 
     function mostrarPanel(usuario) {
       perfilActual = usuario;
       els.rolBadge.textContent = usuario.tipo === "TAQUILLA" ? `TAQUILLA (${usuario.codigo})` : `${usuario.tipo} (${usuario.codigo})`;
       els.alcanceTexto.textContent = usuario.tipo === "TAQUILLA"
-        ? `Venta abierta en ${usuario.codigo}`
-        : `Sesión activa en ${usuario.codigo}`;
+        ? `Taquilla abierta: ${usuario.codigo}`
+        : `Sesión activa: ${usuario.codigo}`;
       els.vistaLogin.classList.add("hidden");
       els.vistaPanel.classList.remove("hidden");
       els.errorClave.textContent = "";
       inicializarDrillParaPerfil();
       renderFigurasRapidas();
+      renderCarritoTicket();
+      sincronizarModalidadUI("Animalitos");
       cambiarPestana(usuario.tipo === "TAQUILLA" ? "jugadas" : "jerarquia");
     }
 
@@ -982,33 +1210,7 @@
       mostrarPanel(encontrado);
     }
 
-    function calcular() {
-      const topes = cargarTopes();
-      const monto = parseFloat(els.monto.value) || 0;
-      const limite = parseFloat(els.limite.value) || 0;
-      const comPct = parseFloat(els.comision.value) || 0;
-      const partPct = parseFloat(els.participa.value) || 0;
-      const mult = parseFloat(topes.multiplicadorGlobal) || 0;
-
-      const comision = (monto * comPct) / 100;
-      const participa = (monto * partPct) / 100;
-      const premio = monto * mult;
-      const excede = limite > 0 && monto > limite;
-
-      if (perfilActual && perfilActual.tipo === "TAQUILLA") {
-        els.aviso.innerHTML = `Jugada lista: <strong>${els.jugada.value.trim() || "Sin seleccionar"}</strong> | Monto: <strong>${monto.toFixed(2)} Bs.</strong>`;
-        return { monto, comision, participa, premio };
-      }
-
-      els.aviso.innerHTML = `
-        Comisión (${comPct}%): <strong>${comision.toFixed(2)}</strong> |
-        Participación (${partPct}%): <strong>${participa.toFixed(2)}</strong><br/>
-        Premio estimado (x${mult}): <strong>${premio.toFixed(2)}</strong>
-        ${excede ? `<br/><span class="warn">Atención: el monto supera el límite configurado (${limite.toFixed(2)}).</span>` : ""}
-      `;
-      return { monto, comision, participa, premio };
-    }
-
+    // Eventos generales
     els.btnEntrar.addEventListener("click", intentarLogin);
     els.claveInput.addEventListener("keydown", e => { if (e.key === "Enter") intentarLogin(); });
     els.btnSalir.addEventListener("click", mostrarLogin);
@@ -1023,8 +1225,45 @@
     });
 
     els.tipoUsuarioNuevo.addEventListener("change", actualizarCamposTipoUsuario);
-    els.taquillaOrigen.addEventListener("change", aplicarTaquillaSeleccionada);
+    els.taquillaOrigen.addEventListener("change", actualizarRelojPos);
 
+    // Eventos POS Taquilla (Enter entre Número -> Monto -> Agregar)
+    els.cardSorteoLotto.addEventListener("click", () => sincronizarModalidadUI("Animalitos"));
+    els.cardSorteoTripleta.addEventListener("click", () => sincronizarModalidadUI("Tripletas"));
+    els.modalidad.addEventListener("change", () => sincronizarModalidadUI(els.modalidad.value));
+
+    els.jugada.addEventListener("input", () => {
+      const tokens = els.jugada.value.split(",").map(s => s.trim()).filter(Boolean);
+      seleccionFiguras = new Set(tokens.filter(t => FIGURAS_RAPIDAS.some(f => f.code === t)));
+      renderFigurasRapidas();
+    });
+
+    els.jugada.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        els.monto.focus();
+        els.monto.select();
+      }
+    });
+
+    els.monto.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        agregarJugadasAlCarrito();
+      }
+    });
+
+    els.btnAgregarLinea.addEventListener("click", agregarJugadasAlCarrito);
+    els.btnLimpiarSeleccion.addEventListener("click", limpiarSeleccionActual);
+    els.btnVaciarCarrito.addEventListener("click", () => {
+      carritoTicket = [];
+      renderCarritoTicket();
+      els.avisoPos.innerHTML = "Ticket en curso vaciado.";
+    });
+    els.btnGuardarImprimir.addEventListener("click", () => guardarTicketCompleto(true));
+    els.btnWhatsappTicket.addEventListener("click", enviarTicketWhatsapp);
+
+    // Guardar Topes y Usuarios
     els.btnGuardarTopes.addEventListener("click", () => {
       if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
       const nuevosTopes = {
@@ -1046,7 +1285,6 @@
         els.estadoUsuario.innerHTML = `<span class="warn">Debes escribir código/usuario y clave.</span>`;
         return;
       }
-
       const usuarios = cargarUsuarios();
       if (usuarios.some(u => u.codigo === codigo)) {
         els.estadoUsuario.innerHTML = `<span class="warn">Ya existe un usuario con el código ${codigo}.</span>`;
@@ -1058,9 +1296,9 @@
       }
 
       const topes = cargarTopes();
-      let com = Math.min(parseFloat(els.pctComisionNuevo.value) || 0, topes.maxComision);
-      let part = Math.min(parseFloat(els.pctParticipaNuevo.value) || 0, topes.maxParticipa);
-      let lim = Math.min(parseFloat(els.limiteApuestaNuevo.value) || 0, topes.maxLimiteApuesta);
+      const com = Math.min(parseFloat(els.pctComisionNuevo.value) || 0, topes.maxComision);
+      const part = Math.min(parseFloat(els.pctParticipaNuevo.value) || 0, topes.maxParticipa);
+      const lim = Math.min(parseFloat(els.limiteApuestaNuevo.value) || 0, topes.maxLimiteApuesta);
 
       let superior = "SUPER2026";
       if (tipo === "SUBADMINISTRATIVO") superior = els.padreAdminSelect.value || "ADMIN1";
@@ -1074,46 +1312,7 @@
       els.estadoUsuario.innerHTML = `<span class="ok">${tipo} ${codigo} guardado bajo ${superior}.</span>`;
     });
 
-    ["input", "change"].forEach(ev => {
-      [els.monto, els.limite, els.comision, els.participa, els.jugada].forEach(inp => {
-        inp.addEventListener(ev, calcular);
-      });
-    });
-
-    els.btnAgregar.addEventListener("click", () => {
-      const calc = calcular();
-      const jugadaTexto = els.jugada.value.trim();
-      if (calc.monto <= 0 || !jugadaTexto) return;
-
-      const taq = perfilActual && perfilActual.tipo === "TAQUILLA" ? perfilActual.codigo : els.taquillaOrigen.value;
-      if (!taq) return;
-
-      const codigoTicket = els.codigoTicketInput.value.trim().toUpperCase() || `TCK-${Date.now().toString().slice(-5)}`;
-      const tickets = cargarTickets();
-      let ticketObj = tickets.find(t => t.ticketId === codigoTicket && t.taquilla === taq);
-
-      if (!ticketObj) {
-        ticketObj = { ticketId: codigoTicket, taquilla: taq, jugadas: [] };
-        tickets.unshift(ticketObj);
-      }
-      ticketObj.jugadas.push({
-        modalidad: els.modalidad.value,
-        sorteo: els.sorteo.value.trim() || "Sin nombre",
-        jugada: jugadaTexto,
-        monto: calc.monto,
-        premio: calc.premio
-      });
-
-      guardarTickets(tickets);
-      resetearVentaTrasRegistrar();
-      els.aviso.innerHTML = `<span class="ok">Venta registrada en ticket ${codigoTicket} (${jugadaTexto}).</span>`;
-    });
-
-    els.btnLimpiar.addEventListener("click", () => {
-      resetearVentaTrasRegistrar();
-      els.aviso.innerHTML = "Selección reiniciada.";
-    });
-
+    // Restaurar sesión
     const sesionGuardada = sessionStorage.getItem(SESSION_KEY);
     if (sesionGuardada) {
       try { mostrarPanel(JSON.parse(sesionGuardada)); }
