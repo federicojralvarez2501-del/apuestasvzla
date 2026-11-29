@@ -16,10 +16,9 @@
       --border: #334155;
       --danger: #ef4444;
       --active-tab: #2563eb;
-      --gold: #f59e0b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
     .container { max-width: 1280px; margin: 0 auto; }
     .login-box {
       max-width: 440px; margin: 50px auto; background: var(--card);
@@ -27,11 +26,11 @@
     }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
     }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab-btn {
-      width: auto; margin-top: 0; padding: 8px 14px; background: var(--card);
+      width: auto; margin-top: 0; padding: 7px 14px; background: var(--card);
       color: var(--muted); border: 1px solid var(--border); font-weight: 700;
     }
     .tab-btn.active { background: var(--active-tab); color: #ffffff; border-color: var(--active-tab); }
@@ -40,28 +39,32 @@
       border: 1px solid rgba(34, 197, 94, 0.35); padding: 4px 10px; border-radius: 999px;
       font-size: 0.8rem; font-weight: 700;
     }
-    h1 { margin: 0 0 4px; font-size: 1.35rem; }
-    .sub { color: var(--muted); margin: 0 0 12px; font-size: 0.88rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    h1 { margin: 0 0 2px; font-size: 1.3rem; }
+    .sub { color: var(--muted); margin: 0 0 10px; font-size: 0.86rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px; margin-bottom: 14px;
+      padding: 12px; margin-bottom: 12px;
     }
-    .card h2 { margin: 0 0 10px; font-size: 1.05rem; color: #e2e8f0; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 8px; margin-bottom: 4px; }
+    .card h2 { margin: 0 0 8px; font-size: 1rem; color: #e2e8f0; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 6px; margin-bottom: 3px; }
     input, select, button {
       width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
       background: #0f172a; color: var(--text); font-size: 0.92rem;
     }
     input[readonly] { opacity: 0.75; cursor: not-allowed; }
     button {
-      margin-top: 12px; background: var(--accent); color: #052e16; font-weight: 700;
+      margin-top: 10px; background: var(--accent); color: #052e16; font-weight: 700;
       border: none; cursor: pointer;
     }
     button:hover { background: var(--accent-hover); }
-    .btn-secondary { background: #334155; color: var(--text); margin-top: 8px; }
+    .btn-secondary { background: #334155; color: var(--text); margin-top: 6px; }
     .btn-secondary:hover { background: #475569; }
-    .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); margin-top: 0; padding: 4px 8px; width: auto; font-size: 0.78rem; }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2); color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4); margin-top: 0; padding: 4px 8px;
+      width: auto; font-size: 0.78rem;
+    }
     .btn-link {
       width: auto; margin-top: 0; padding: 5px 10px; background: rgba(37, 99, 235, 0.2);
       color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.82rem; font-weight: 700;
@@ -69,7 +72,7 @@
     .btn-small { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.84rem; }
     .summary {
       background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px 12px; margin-top: 10px; font-size: 0.88rem; line-height: 1.5;
+      padding: 8px 12px; margin-top: 8px; font-size: 0.86rem; line-height: 1.45;
     }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
@@ -78,119 +81,95 @@
     .ok { color: #4ade80; font-weight: 600; }
     .error { color: var(--danger); font-size: 0.86rem; margin-top: 8px; min-height: 18px; }
     .hidden { display: none !important; }
-    .ruta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 0.86rem; color: var(--muted); }
+    .ruta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.86rem; color: var(--muted); }
 
-    /* ESTILOS POS DE TAQUILLA (TIPO PREMIERPLUSS) */
-    .pos-header {
-      display: grid; grid-template-columns: 1.2fr 1.6fr auto; gap: 12px; align-items: center;
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 14px; margin-bottom: 12px;
-    }
-    .pos-clock { font-size: 1.15rem; font-weight: 800; color: #e2e8f0; }
-    .pos-date { font-size: 0.8rem; color: var(--muted); }
-    .pos-kpi-row { display: flex; gap: 18px; flex-wrap: wrap; }
-    .pos-kpi-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .pos-kpi-val { font-size: 1.35rem; font-weight: 800; color: #4ade80; }
-    .pos-kpi-val.neutral { color: #f8fafc; }
-
-    .pos-entry-bar {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 14px; margin-bottom: 12px;
-    }
-    .pos-field { display: flex; flex-direction: column; }
-    .pos-field label { margin: 0 0 4px; font-size: 0.78rem; font-weight: 700; }
-    .pos-field input, .pos-field select { margin: 0; font-weight: 700; font-size: 1rem; height: 38px; }
-    .pos-num-input { width: 130px; text-transform: uppercase; }
-    .pos-monto-input { width: 130px; }
-    .pos-btn-add {
-      height: 38px; margin: 0; padding: 0 16px; width: auto;
-      background: #22c55e; color: #052e16; font-size: 1.05rem;
-    }
-    .pos-btn-clear {
-      height: 38px; margin: 0; padding: 0 14px; width: auto;
-      background: #dc2626; color: #ffffff; font-size: 0.85rem;
-    }
-
-    .pos-workspace {
-      display: grid; grid-template-columns: 340px 1fr; gap: 12px; align-items: start;
-    }
-    @media (max-width: 860px) {
-      .pos-workspace { grid-template-columns: 1fr; }
-      .pos-header { grid-template-columns: 1fr; }
-    }
-
-    .pos-left-panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
-    }
-    .sorteos-cards {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
-    }
-    .sorteo-card-btn {
-      margin: 0; padding: 10px 8px; border-radius: 8px; border: 2px solid var(--border);
-      background: #0f172a; color: #e2e8f0; text-align: center; font-weight: 800; font-size: 0.85rem;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-    }
-    .sorteo-card-btn.active {
-      border-color: #22c55e; background: rgba(34, 197, 94, 0.16); color: #86efac;
-    }
-    .sorteo-card-btn.tripleta.active {
-      border-color: #f59e0b; background: rgba(245, 158, 11, 0.18); color: #fde68a;
-    }
-    .sorteo-tag { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
-
-    /* CUADRÍCULA DE ANIMALES EN 2 COLUMNAS EXACTAS */
-    .animales-2col-box {
-      max-height: 440px; overflow-y: auto; border: 1px solid var(--border);
-      border-radius: 8px; background: var(--panel-dark); padding: 6px;
-    }
-    .animales-2col-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
-    }
-    .animal-item {
-      margin: 0; padding: 6px 8px; border-radius: 6px; border: 1px solid #1e293b;
-      background: #131c31; color: #e2e8f0; font-size: 0.8rem; font-weight: 600;
-      text-align: left; display: flex; align-items: center; gap: 6px;
-    }
-    .animal-item:hover { border-color: #475569; background: #1e293b; }
-    .animal-item.selected {
-      background: rgba(34, 197, 94, 0.25); border-color: #22c55e; color: #86efac;
-    }
-    .animal-check {
-      width: 14px; height: 14px; border-radius: 3px; border: 1px solid #64748b;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; flex-shrink: 0;
-    }
-    .animal-item.selected .animal-check { background: #22c55e; border-color: #22c55e; color: #052e16; font-weight: 900; }
-
-    /* PANEL DERECHO: TABLA DE TICKET EN CURSO */
-    .pos-right-panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; display: flex; flex-direction: column; min-height: 540px;
-    }
-    .pos-ticket-table-wrap {
-      flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;
-      background: var(--panel-dark); min-height: 360px;
-    }
-    .pos-ticket-table th { background: #162033; position: sticky; top: 0; z-index: 1; }
-    .pos-footer-bar {
+    /* TAQUILLA POS: MARGEN IZQUIERDO ANIMALITOS + PANTALLA DERECHA */
+    .pos-top-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+      gap: 10px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; margin-bottom: 10px;
     }
-    .pos-actions-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-print {
-      margin: 0; width: auto; padding: 10px 16px; background: #22c55e; color: #052e16; font-size: 0.92rem;
+    .pos-meta-group { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.86rem; }
+    .pos-kpi-group { display: flex; gap: 16px; align-items: center; }
+    .pos-kpi-label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .pos-kpi-val { font-size: 1.25rem; font-weight: 800; color: #4ade80; }
+
+    .pos-main-grid {
+      display: grid; grid-template-columns: 235px 1fr; gap: 12px; align-items: start;
     }
-    .btn-wa {
-      margin: 0; width: auto; padding: 10px 16px; background: #16a34a; color: #ffffff; font-size: 0.92rem;
+    @media (max-width: 820px) {
+      .pos-main-grid { grid-template-columns: 1fr; }
     }
-    .ticket-modal {
-      margin-top: 12px; background: #ffffff; color: #0f172a; border-radius: 8px;
-      padding: 14px; font-family: monospace; font-size: 0.85rem;
+
+    /* MARGEN IZQUIERDO HACIA ABAJO */
+    .left-animals-rail {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px;
     }
-    @media print {
-      body * { visibility: hidden; }
-      #comprobanteImpresion, #comprobanteImpresion * { visibility: visible; }
-      #comprobanteImpresion { position: absolute; left: 0; top: 0; width: 100%; }
+    .left-rail-title {
+      font-size: 0.78rem; font-weight: 800; color: #e2e8f0;
+      margin-bottom: 6px; display: flex; justify-content: space-between;
+    }
+    .animals-vertical-list {
+      max-height: 520px; overflow-y: auto; display: flex; flex-direction: column;
+      gap: 3px; background: var(--panel-dark); border: 1px solid var(--border);
+      border-radius: 7px; padding: 5px;
+    }
+    .animal-row-btn {
+      margin: 0; padding: 5px 8px; border-radius: 5px; border: 1px solid transparent;
+      background: #131c31; color: #e2e8f0; font-size: 0.8rem; font-weight: 600;
+      text-align: left; display: flex; justify-content: space-between; align-items: center;
+    }
+    .animal-row-btn:hover { background: #1e293b; border-color: #475569; }
+    .animal-row-btn.selected {
+      background: rgba(34, 197, 94, 0.25); border-color: #22c55e; color: #86efac; font-weight: 800;
+    }
+
+    /* PANTALLA DERECHA: CAPTURA + TICKET EN CURSO */
+    .right-pos-screen {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; display: flex; flex-direction: column; min-height: 560px;
+    }
+    .capture-strip {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; margin-bottom: 10px;
+    }
+    .cap-field { display: flex; flex-direction: column; }
+    .cap-field label { margin: 0 0 3px; font-size: 0.76rem; font-weight: 700; }
+    .cap-field input, .cap-field select { margin: 0; height: 38px; font-size: 0.96rem; font-weight: 700; }
+    .input-num { width: 145px; }
+    .input-monto { width: 130px; }
+    .btn-add-pos {
+      margin: 0; height: 38px; width: auto; padding: 0 16px;
+      background: #22c55e; color: #052e16; font-size: 0.95rem;
+    }
+    .btn-clr-pos {
+      margin: 0; height: 38px; width: auto; padding: 0 12px;
+      background: #334155; color: #f8fafc; font-size: 0.85rem;
+    }
+
+    .ticket-table-box {
+      flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--panel-dark); min-height: 340px;
+    }
+    .ticket-table-box th { background: #162033; position: sticky; top: 0; z-index: 1; }
+
+    .pos-bottom-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .pos-bottom-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-save-ticket {
+      margin: 0; width: auto; padding: 10px 18px;
+      background: #22c55e; color: #052e16; font-size: 0.95rem;
+    }
+    .btn-wa-ticket {
+      margin: 0; width: auto; padding: 10px 14px;
+      background: #16a34a; color: #ffffff; font-size: 0.88rem;
+    }
+    .ticket-saved-box {
+      margin-top: 10px; background: #0f172a; border: 1px solid #22c55e;
+      border-radius: 8px; padding: 10px 12px; font-size: 0.85rem;
     }
   </style>
 </head>
@@ -229,7 +208,7 @@
     <div id="barraTabs" class="tabs">
       <button id="tabJerarquia" class="tab-btn active" type="button">Administrativo</button>
       <button id="tabUsuarios" class="tab-btn" type="button">Taquillas y Usuarios</button>
-      <button id="tabJugadas" class="tab-btn" type="button">Taquilla / Venta POS</button>
+      <button id="tabJugadas" class="tab-btn" type="button">Taquilla / Venta</button>
     </div>
 
     <!-- PESTAÑA 1: JERARQUÍA -->
@@ -362,127 +341,119 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 3: VENTA POS TIPO PREMIERPLUSS -->
+    <!-- PESTAÑA 3: VENTA EN TAQUILLA -->
     <div id="seccionJugadas" class="hidden">
-      <!-- ENCABEZADO POS -->
-      <div class="pos-header">
-        <div>
-          <div id="posReloj" class="pos-clock">12:00:00 p. m.</div>
-          <div id="posFecha" class="pos-date">29/11/2026 · Taquilla Activa</div>
+      <div class="pos-top-bar">
+        <div class="pos-meta-group">
+          <span>Hora: <strong id="posReloj">--:--:--</strong></span>
+          <span>Fecha: <strong id="posFecha">--/--/----</strong></span>
+          <span id="bloqueTaquillaOrigen">
+            Taquilla: <select id="taquillaOrigen" style="width:auto; display:inline-block; padding:4px 8px;"></select>
+          </span>
         </div>
-        <div class="pos-kpi-row">
+        <div class="pos-kpi-group">
           <div>
             <div class="pos-kpi-label">Jugadas</div>
-            <div id="posKpiJugadas" class="pos-kpi-val neutral">0</div>
+            <div id="posKpiJugadas" class="pos-kpi-val" style="color:#f8fafc;">0</div>
           </div>
           <div>
-            <div class="pos-kpi-label">Total a Pagar (Bs.)</div>
+            <div class="pos-kpi-label">Total Bs.</div>
             <div id="posKpiTotal" class="pos-kpi-val">0.00</div>
           </div>
         </div>
-        <div id="bloqueTaquillaOrigen" style="min-width: 170px;">
-          <label for="taquillaOrigen" style="margin-top:0;">Taquilla de Venta</label>
-          <select id="taquillaOrigen"></select>
-        </div>
       </div>
 
-      <!-- BARRA RÁPIDA DE TECLADO (NÚMERO -> ENTER -> MONTO -> ENTER) -->
-      <div class="pos-entry-bar">
-        <div class="pos-field">
-          <label for="modalidad">Modalidad Activa</label>
-          <select id="modalidad" style="width: 195px;">
-            <option value="Animalitos">Animalitos (Lotto Activo)</option>
-            <option value="Tripletas">Tripleta (3 Animales · 50x)</option>
-          </select>
+      <div class="pos-main-grid">
+        <!-- MARGEN IZQUIERDO HACIA ABAJO: ANIMALITOS -->
+        <div class="left-animals-rail">
+          <div class="left-rail-title">
+            <span>ANIMALITOS</span>
+            <span id="contadorSeleccion" class="ok">0 sel.</span>
+          </div>
+          <div id="figurasGrid" class="animals-vertical-list"></div>
         </div>
-        <div class="pos-field">
-          <label for="jugada">Número / Selección (Enter)</label>
-          <input id="jugada" class="pos-num-input" type="text" placeholder="Ej: 0, 00, 15" />
-        </div>
-        <div class="pos-field">
-          <label for="monto">Monto Bs. (Enter)</label>
-          <input id="monto" class="pos-monto-input" type="number" step="0.01" min="0" value="100" />
-        </div>
-        <button id="btnAgregarLinea" class="pos-btn-add" type="button" title="Agregar al ticket (+)">+ Agregar</button>
-        <button id="btnLimpiarSeleccion" class="pos-btn-clear" type="button">Limpiar Selección</button>
-      </div>
 
-      <!-- ÁREA PRINCIPAL DIVIDIDA EN 2 PANELES -->
-      <div class="pos-workspace">
-        <!-- IZQUIERDA: SORTEOS + LISTA DE ANIMALES EN 2 FILAS/COLUMNAS -->
-        <div class="pos-left-panel">
-          <div class="sorteos-cards">
-            <button id="cardSorteoLotto" type="button" class="sorteo-card-btn active">
-              <span>LOTTO ACTIVO</span>
-              <span class="sorteo-tag">Animalitos · Prueba</span>
-            </button>
-            <button id="cardSorteoTripleta" type="button" class="sorteo-card-btn tripleta">
-              <span>TRIPLETA</span>
-              <span class="sorteo-tag">3 Animales · Paga 50x</span>
-            </button>
+        <!-- PANTALLA DERECHA: MODALIDAD / SORTEO / NÚMERO / MONTO + TICKET -->
+        <div class="right-pos-screen">
+          <div class="capture-strip">
+            <div class="cap-field">
+              <label for="modalidad">Modalidad</label>
+              <select id="modalidad" style="width:140px;">
+                <option value="Animalitos">Animalitos</option>
+                <option value="Tripletas">Tripleta (3 · 50x)</option>
+              </select>
+            </div>
+            <div class="cap-field">
+              <label for="sorteoSel">Sorteo</label>
+              <select id="sorteoSel" style="width:155px;">
+                <option value="Lotto Activo">Lotto Activo</option>
+                <option value="Tripleta">Tripleta</option>
+              </select>
+            </div>
+            <div class="cap-field">
+              <label for="jugada">Número / Animal (Enter)</label>
+              <input id="jugada" class="input-num" type="text" placeholder="Ej: 00, 0, 15" />
+            </div>
+            <div class="cap-field">
+              <label for="monto">Monto Bs. (Enter)</label>
+              <input id="monto" class="input-monto" type="number" step="0.01" min="0" value="50" />
+            </div>
+            <button id="btnAgregarLinea" class="btn-add-pos" type="button">+ Agregar</button>
+            <button id="btnLimpiarSeleccion" class="btn-clr-pos" type="button">Limpiar</button>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-size:0.78rem; font-weight:700; color:#94a3b8;">ANIMALES (2 COLUMNAS)</span>
-            <span id="contadorSeleccion" style="font-size:0.78rem; color:#4ade80; font-weight:700;">0 sel.</span>
-          </div>
-
-          <div class="animales-2col-box">
-            <div id="figurasGrid" class="animales-2col-grid"></div>
-          </div>
-        </div>
-
-        <!-- DERECHA: TABLA DEL TICKET EN CURSO + GUARDAR / IMPRIMIR / WHATSAPP -->
-        <div class="pos-right-panel">
-          <div class="pos-ticket-table-wrap">
-            <table class="pos-ticket-table">
+          <div class="ticket-table-box">
+            <table>
               <thead>
                 <tr>
-                  <th>Sorteo / Modalidad</th>
+                  <th>Modalidad</th>
+                  <th>Sorteo</th>
                   <th>Número / Animal</th>
-                  <th>Monto (Bs.)</th>
-                  <th style="width: 60px;">Quitar</th>
+                  <th>Monto Bs.</th>
+                  <th style="width:55px;">Quitar</th>
                 </tr>
               </thead>
               <tbody id="tbodyCarrito">
                 <tr>
-                  <td colspan="4" style="color:#94a3b8; text-align:center; padding:24px;">
-                    Selecciona animales o escribe el número y presiona Enter para agregar jugadas al ticket.
+                  <td colspan="5" style="color:#94a3b8; text-align:center; padding:24px;">
+                    Selecciona un animal a la izquierda o escribe el número y presiona Enter.
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <div id="avisoPos" class="summary" style="margin-top:10px;">
-            Modo activo: <strong>Lotto Activo (Animalitos)</strong>. Usa teclado o haz clic en los animales.
+          <div id="avisoPos" class="summary">
+            Modalidad: <strong>Animalitos</strong> · Sorteo activo: <strong>Lotto Activo</strong> · Monto base: <strong>50 Bs.</strong>
           </div>
 
-          <div class="pos-footer-bar">
-            <div style="font-size: 0.95rem; font-weight: 800;">
-              Total Ticket: <span id="footerTotalBs" style="color:#4ade80;">0.00 Bs.</span> · Jugadas: <span id="footerCount">0</span>
+          <div class="pos-bottom-bar">
+            <div style="font-size:0.95rem; font-weight:800;">
+              Total Ticket: <span id="footerTotalBs" class="ok">0.00 Bs.</span> · Jugadas: <span id="footerCount">0</span>
             </div>
-            <div class="pos-actions-group">
+            <div class="pos-bottom-actions">
               <button id="btnVaciarCarrito" class="btn-secondary btn-small" type="button">Borrar Todo</button>
-              <button id="btnWhatsappTicket" class="btn-wa" type="button">Enviar por WhatsApp</button>
-              <button id="btnGuardarImprimir" class="btn-print" type="button">Guardar e Imprimir</button>
+              <button id="btnWhatsappTicket" class="btn-wa-ticket" type="button">WhatsApp</button>
+              <button id="btnGuardarTicket" class="btn-save-ticket" type="button">Guardar Ticket</button>
             </div>
           </div>
 
-          <div id="comprobanteImpresion" class="ticket-modal hidden"></div>
+          <div id="comprobanteGuardado" class="ticket-saved-box hidden"></div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_USUARIOS = "sorteos_vzla_usuarios_v5";
-    const STORAGE_TICKETS = "sorteos_vzla_tickets_v5";
-    const STORAGE_TOPES = "sorteos_vzla_topes_v5";
-    const SESSION_KEY = "sorteos_vzla_sesion_v5";
+    const STORAGE_USUARIOS = "sorteos_vzla_usuarios_v6";
+    const STORAGE_TICKETS = "sorteos_vzla_tickets_v6";
+    const STORAGE_TOPES = "sorteos_vzla_topes_v6";
+    const SESSION_KEY = "sorteos_vzla_sesion_v6";
+    const MONTO_BASE = 50;
 
+    // Orden vertical en margen izquierdo: 00, 0, 1..36
     const FIGURAS_RAPIDAS = [
-      { code: "0", name: "DELFIN" }, { code: "00", name: "BALLENA" },
+      { code: "00", name: "BALLENA" }, { code: "0", name: "DELFIN" },
       { code: "1", name: "CARNERO" }, { code: "2", name: "TORO" },
       { code: "3", name: "CIEMPIES" }, { code: "4", name: "ALACRAN" },
       { code: "5", name: "LEON" }, { code: "6", name: "RANA" },
@@ -577,12 +548,11 @@
       posKpiJugadas: document.getElementById("posKpiJugadas"),
       posKpiTotal: document.getElementById("posKpiTotal"),
       modalidad: document.getElementById("modalidad"),
+      sorteoSel: document.getElementById("sorteoSel"),
       jugada: document.getElementById("jugada"),
       monto: document.getElementById("monto"),
       btnAgregarLinea: document.getElementById("btnAgregarLinea"),
       btnLimpiarSeleccion: document.getElementById("btnLimpiarSeleccion"),
-      cardSorteoLotto: document.getElementById("cardSorteoLotto"),
-      cardSorteoTripleta: document.getElementById("cardSorteoTripleta"),
       contadorSeleccion: document.getElementById("contadorSeleccion"),
       figurasGrid: document.getElementById("figurasGrid"),
       tbodyCarrito: document.getElementById("tbodyCarrito"),
@@ -591,17 +561,16 @@
       footerCount: document.getElementById("footerCount"),
       btnVaciarCarrito: document.getElementById("btnVaciarCarrito"),
       btnWhatsappTicket: document.getElementById("btnWhatsappTicket"),
-      btnGuardarImprimir: document.getElementById("btnGuardarImprimir"),
-      comprobanteImpresion: document.getElementById("comprobanteImpresion")
+      btnGuardarTicket: document.getElementById("btnGuardarTicket"),
+      comprobanteGuardado: document.getElementById("comprobanteGuardado")
     };
 
-    function actualizarRelojPos() {
+    function actualizarReloj() {
       const ahora = new Date();
       els.posReloj.textContent = ahora.toLocaleTimeString("es-VE");
-      const taqTxt = perfilActual ? (perfilActual.tipo === "TAQUILLA" ? perfilActual.codigo : els.taquillaOrigen.value) : "TAQ1";
-      els.posFecha.textContent = `${ahora.toLocaleDateString("es-VE")} · Taquilla: ${taqTxt || "TAQ1"}`;
+      els.posFecha.textContent = ahora.toLocaleDateString("es-VE");
     }
-    setInterval(actualizarRelojPos, 1000);
+    setInterval(actualizarReloj, 1000);
 
     function etiquetaAnimal(code) {
       const clean = String(code).trim();
@@ -609,24 +578,14 @@
       return found ? `${found.code} ${found.name}` : clean;
     }
 
-    function sincronizarModalidadUI(mod) {
-      els.modalidad.value = mod;
-      const esTripleta = mod === "Tripletas";
-      els.cardSorteoLotto.classList.toggle("active", !esTripleta);
-      els.cardSorteoTripleta.classList.toggle("active", esTripleta);
-      els.avisoPos.innerHTML = esTripleta
-        ? `Modo <strong>TRIPLETA</strong>: selecciona exactamente <strong>3 animales</strong> (paga fijo <strong>50x</strong>).`
-        : `Modo <strong>LOTTO ACTIVO (Animalitos)</strong>: marca uno o varios animales o escribe el número y da Enter.`;
-    }
-
     function renderFigurasRapidas() {
       els.contadorSeleccion.textContent = `${seleccionFiguras.size} sel.`;
       els.figurasGrid.innerHTML = FIGURAS_RAPIDAS.map(f => {
         const sel = seleccionFiguras.has(f.code);
         return `
-          <button type="button" class="animal-item ${sel ? "selected" : ""}" data-fig="${f.code}">
-            <span class="animal-check">${sel ? "✓" : ""}</span>
-            <span>${f.code} ${f.name}</span>
+          <button type="button" class="animal-row-btn ${sel ? "selected" : ""}" data-fig="${f.code}">
+            <span><strong>${f.code}</strong> · ${f.name}</span>
+            <span>${sel ? "✓" : ""}</span>
           </button>
         `;
       }).join("");
@@ -638,7 +597,7 @@
             seleccionFiguras.delete(code);
           } else {
             if (els.modalidad.value === "Tripletas" && seleccionFiguras.size >= 3) {
-              els.avisoPos.innerHTML = `<span class="warn">La Tripleta lleva máximo 3 animales. Desmarca uno o presiona + Agregar.</span>`;
+              els.avisoPos.innerHTML = `<span class="warn">La Tripleta lleva máximo 3 animales.</span>`;
               return;
             }
             seleccionFiguras.add(code);
@@ -649,9 +608,10 @@
       });
     }
 
-    function limpiarSeleccionActual() {
+    function resetearCapturaRapida() {
       seleccionFiguras.clear();
       els.jugada.value = "";
+      els.monto.value = String(MONTO_BASE);
       renderFigurasRapidas();
       els.jugada.focus();
     }
@@ -666,8 +626,8 @@
       if (!carritoTicket.length) {
         els.tbodyCarrito.innerHTML = `
           <tr>
-            <td colspan="4" style="color:#94a3b8; text-align:center; padding:24px;">
-              Selecciona animales o escribe el número y presiona Enter para agregar jugadas al ticket.
+            <td colspan="5" style="color:#94a3b8; text-align:center; padding:24px;">
+              Selecciona un animal a la izquierda o escribe el número y presiona Enter.
             </td>
           </tr>
         `;
@@ -676,7 +636,8 @@
 
       els.tbodyCarrito.innerHTML = carritoTicket.map((item, idx) => `
         <tr>
-          <td><strong>${item.sorteo}</strong><br/><span style="font-size:0.75rem; color:#94a3b8;">${item.modalidad}</span></td>
+          <td>${item.modalidad}</td>
+          <td>${item.sorteo}</td>
           <td><strong>${item.jugadaVisual}</strong></td>
           <td><strong>${item.monto.toFixed(2)}</strong></td>
           <td><button type="button" class="btn-danger" data-del-idx="${idx}">X</button></td>
@@ -685,8 +646,7 @@
 
       els.tbodyCarrito.querySelectorAll("[data-del-idx]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.delIdx);
-          carritoTicket.splice(idx, 1);
+          carritoTicket.splice(Number(btn.dataset.delIdx), 1);
           renderCarritoTicket();
         });
       });
@@ -695,6 +655,7 @@
     function agregarJugadasAlCarrito() {
       const topes = cargarTopes();
       const mod = els.modalidad.value;
+      const sorteo = mod === "Tripletas" ? "Tripleta" : els.sorteoSel.value;
       const monto = parseFloat(els.monto.value) || 0;
       const rawTokens = els.jugada.value
         .split(",")
@@ -702,20 +663,20 @@
         .filter(Boolean);
 
       if (monto <= 0) {
-        els.avisoPos.innerHTML = `<span class="warn">Ingresa un monto válido mayor a 0.</span>`;
+        els.avisoPos.innerHTML = `<span class="warn">Ingresa un monto mayor a 0.</span>`;
         els.monto.focus();
+        els.monto.select();
         return;
       }
       if (!rawTokens.length) {
-        els.avisoPos.innerHTML = `<span class="warn">Selecciona al menos un animal o escribe el número.</span>`;
+        els.avisoPos.innerHTML = `<span class="warn">Selecciona o escribe el número de animal.</span>`;
         els.jugada.focus();
         return;
       }
 
-      // Validar códigos válidos (0, 00, 1..36)
       const invalidos = rawTokens.filter(tok => !FIGURAS_RAPIDAS.some(f => f.code === tok));
       if (invalidos.length) {
-        els.avisoPos.innerHTML = `<span class="warn">Número inválido: ${invalidos.join(", ")}. Usa 0, 00 o del 1 al 36.</span>`;
+        els.avisoPos.innerHTML = `<span class="warn">Número no válido: ${invalidos.join(", ")}. Usa 00, 0 o del 1 al 36.</span>`;
         els.jugada.focus();
         return;
       }
@@ -723,41 +684,38 @@
       if (mod === "Tripletas") {
         const unicos = Array.from(new Set(rawTokens));
         if (unicos.length !== 3) {
-          els.avisoPos.innerHTML = `<span class="warn">La Tripleta requiere exactamente 3 animales distintos (tienes ${unicos.length}).</span>`;
+          els.avisoPos.innerHTML = `<span class="warn">La Tripleta requiere 3 animales distintos (tienes ${unicos.length}).</span>`;
           return;
         }
-        const jugadaVisual = unicos.map(etiquetaAnimal).join(" · ");
         carritoTicket.push({
           modalidad: "Tripletas",
           sorteo: "Tripleta (50x)",
-          jugada: unicos.join(", "),
-          jugadaVisual,
+          jugadaVisual: unicos.map(etiquetaAnimal).join(" · "),
           monto,
           premio: monto * 50
         });
-        els.avisoPos.innerHTML = `<span class="ok">Tripleta agregada: ${jugadaVisual} (${monto.toFixed(2)} Bs.)</span>`;
+        els.avisoPos.innerHTML = `<span class="ok">Agregada Tripleta por ${monto.toFixed(2)} Bs.</span>`;
       } else {
         const mult = parseFloat(topes.multiplicadorGlobal) || 30;
         rawTokens.forEach(code => {
           carritoTicket.push({
             modalidad: "Animalitos",
-            sorteo: "Lotto Activo",
-            jugada: code,
+            sorteo,
             jugadaVisual: etiquetaAnimal(code),
             monto,
             premio: monto * mult
           });
         });
-        els.avisoPos.innerHTML = `<span class="ok">Agregadas ${rawTokens.length} jugada(s) de Lotto Activo a ${monto.toFixed(2)} Bs. c/u.</span>`;
+        els.avisoPos.innerHTML = `<span class="ok">Agregadas ${rawTokens.length} jugada(s) de ${sorteo} a ${monto.toFixed(2)} Bs.</span>`;
       }
 
       renderCarritoTicket();
-      limpiarSeleccionActual();
+      resetearCapturaRapida();
     }
 
-    function guardarTicketCompleto(imprimir) {
+    function guardarTicketSinImprimir() {
       if (!carritoTicket.length) {
-        els.avisoPos.innerHTML = `<span class="warn">No hay jugadas en el ticket actual para guardar.</span>`;
+        els.avisoPos.innerHTML = `<span class="warn">No hay jugadas en el ticket para guardar.</span>`;
         return null;
       }
       const taq = perfilActual && perfilActual.tipo === "TAQUILLA" ? perfilActual.codigo : els.taquillaOrigen.value;
@@ -783,32 +741,23 @@
       ultimoTicketEmitido = nuevoTicket;
 
       const totalBs = nuevoTicket.jugadas.reduce((s, x) => s + x.monto, 0);
-      els.comprobanteImpresion.classList.remove("hidden");
-      els.comprobanteImpresion.innerHTML = `
-        <strong>SORTEOS VENEZUELA — COMPROBANTE</strong><br/>
-        Ticket: <strong>${nuevoTicket.ticketId}</strong> | Taquilla: ${nuevoTicket.taquilla}<br/>
-        Fecha: ${nuevoTicket.fechaHora}<br/>
-        ----------------------------------------<br/>
-        ${nuevoTicket.jugadas.map(j => `${j.sorteo}: ${j.jugada} -> ${j.monto.toFixed(2)} Bs.`).join("<br/>")}<br/>
-        ----------------------------------------<br/>
-        <strong>TOTAL PAGADO: ${totalBs.toFixed(2)} Bs.</strong>
+      els.comprobanteGuardado.classList.remove("hidden");
+      els.comprobanteGuardado.innerHTML = `
+        <span class="ok">Ticket guardado: <strong>${nuevoTicket.ticketId}</strong></span> · Taquilla: <strong>${nuevoTicket.taquilla}</strong> · Total: <strong>${totalBs.toFixed(2)} Bs.</strong><br/>
+        ${nuevoTicket.jugadas.map(j => `• ${j.sorteo} — <strong>${j.jugada}</strong>: ${j.monto.toFixed(2)} Bs.`).join("  |  ")}
       `;
 
       carritoTicket = [];
       renderCarritoTicket();
-      limpiarSeleccionActual();
-      els.avisoPos.innerHTML = `<span class="ok">Ticket ${codigoTicket} guardado correctamente (${totalBs.toFixed(2)} Bs.).</span>`;
-
-      if (imprimir) {
-        window.print();
-      }
+      resetearCapturaRapida();
+      els.avisoPos.innerHTML = `<span class="ok">Ticket ${codigoTicket} guardado (${totalBs.toFixed(2)} Bs.).</span>`;
       return nuevoTicket;
     }
 
     function enviarTicketWhatsapp() {
-      const ticket = carritoTicket.length ? guardarTicketCompleto(false) : ultimoTicketEmitido;
+      const ticket = carritoTicket.length ? guardarTicketSinImprimir() : ultimoTicketEmitido;
       if (!ticket) {
-        els.avisoPos.innerHTML = `<span class="warn">Agrega jugadas primero para enviar el ticket por WhatsApp.</span>`;
+        els.avisoPos.innerHTML = `<span class="warn">Agrega jugadas primero para enviar por WhatsApp.</span>`;
         return;
       }
       const totalBs = ticket.jugadas.reduce((s, x) => s + x.monto, 0);
@@ -820,8 +769,7 @@
         `------------------------`,
         `*TOTAL: ${totalBs.toFixed(2)} Bs.*`
       ];
-      const url = `https://wa.me/?text=${encodeURIComponent(lineas.join("\n"))}`;
-      window.open(url, "_blank");
+      window.open(`https://wa.me/?text=${encodeURIComponent(lineas.join("\n"))}`, "_blank");
     }
 
     function cargarTopes() {
@@ -1148,7 +1096,7 @@
       els.multGlobalSuper.value = topes.multiplicadorGlobal;
 
       actualizarCamposTipoUsuario();
-      actualizarRelojPos();
+      actualizarReloj();
     }
 
     function actualizarCamposTipoUsuario() {
@@ -1186,7 +1134,7 @@
       inicializarDrillParaPerfil();
       renderFigurasRapidas();
       renderCarritoTicket();
-      sincronizarModalidadUI("Animalitos");
+      els.monto.value = String(MONTO_BASE);
       cambiarPestana(usuario.tipo === "TAQUILLA" ? "jugadas" : "jerarquia");
     }
 
@@ -1210,7 +1158,6 @@
       mostrarPanel(encontrado);
     }
 
-    // Eventos generales
     els.btnEntrar.addEventListener("click", intentarLogin);
     els.claveInput.addEventListener("keydown", e => { if (e.key === "Enter") intentarLogin(); });
     els.btnSalir.addEventListener("click", mostrarLogin);
@@ -1225,12 +1172,10 @@
     });
 
     els.tipoUsuarioNuevo.addEventListener("change", actualizarCamposTipoUsuario);
-    els.taquillaOrigen.addEventListener("change", actualizarRelojPos);
 
-    // Eventos POS Taquilla (Enter entre Número -> Monto -> Agregar)
-    els.cardSorteoLotto.addEventListener("click", () => sincronizarModalidadUI("Animalitos"));
-    els.cardSorteoTripleta.addEventListener("click", () => sincronizarModalidadUI("Tripletas"));
-    els.modalidad.addEventListener("change", () => sincronizarModalidadUI(els.modalidad.value));
+    els.modalidad.addEventListener("change", () => {
+      els.sorteoSel.value = els.modalidad.value === "Tripletas" ? "Tripleta" : "Lotto Activo";
+    });
 
     els.jugada.addEventListener("input", () => {
       const tokens = els.jugada.value.split(",").map(s => s.trim()).filter(Boolean);
@@ -1238,6 +1183,7 @@
       renderFigurasRapidas();
     });
 
+    // Número -> Enter -> Monto (seleccionado listo para sobrescribir)
     els.jugada.addEventListener("keydown", e => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -1246,6 +1192,7 @@
       }
     });
 
+    // Monto -> Enter -> Agrega a la pantalla derecha y vuelve a Número
     els.monto.addEventListener("keydown", e => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -1254,16 +1201,15 @@
     });
 
     els.btnAgregarLinea.addEventListener("click", agregarJugadasAlCarrito);
-    els.btnLimpiarSeleccion.addEventListener("click", limpiarSeleccionActual);
+    els.btnLimpiarSeleccion.addEventListener("click", resetearCapturaRapida);
     els.btnVaciarCarrito.addEventListener("click", () => {
       carritoTicket = [];
       renderCarritoTicket();
       els.avisoPos.innerHTML = "Ticket en curso vaciado.";
     });
-    els.btnGuardarImprimir.addEventListener("click", () => guardarTicketCompleto(true));
+    els.btnGuardarTicket.addEventListener("click", guardarTicketSinImprimir);
     els.btnWhatsappTicket.addEventListener("click", enviarTicketWhatsapp);
 
-    // Guardar Topes y Usuarios
     els.btnGuardarTopes.addEventListener("click", () => {
       if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
       const nuevosTopes = {
@@ -1312,7 +1258,6 @@
       els.estadoUsuario.innerHTML = `<span class="ok">${tipo} ${codigo} guardado bajo ${superior}.</span>`;
     });
 
-    // Restaurar sesión
     const sesionGuardada = sessionStorage.getItem(SESSION_KEY);
     if (sesionGuardada) {
       try { mostrarPanel(JSON.parse(sesionGuardada)); }
