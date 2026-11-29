@@ -23,9 +23,9 @@
       background: var(--bg);
       color: var(--text);
     }
-    .container { max-width: 1080px; margin: 0 auto; }
+    .container { max-width: 1140px; margin: 0 auto; }
     .login-box {
-      max-width: 440px;
+      max-width: 450px;
       margin: 50px auto;
       background: var(--card);
       border: 1px solid var(--border);
@@ -98,6 +98,7 @@
       color: var(--text);
       font-size: 0.95rem;
     }
+    input[readonly] { opacity: 0.75; cursor: not-allowed; }
     button {
       margin-top: 14px;
       background: var(--accent);
@@ -112,6 +113,16 @@
       color: var(--text);
       margin-top: 8px;
     }
+    .btn-link {
+      width: auto;
+      margin-top: 0;
+      padding: 5px 10px;
+      background: rgba(37, 99, 235, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
     .btn-small {
       width: auto;
       margin-top: 0;
@@ -125,17 +136,32 @@
       padding: 12px;
       margin-top: 12px;
       font-size: 0.92rem;
-      line-height: 1.5;
+      line-height: 1.55;
     }
-    ul { margin: 0; padding-left: 18px; line-height: 1.65; color: #cbd5e1; }
-    .tree-box {
+    .figuras-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .figura-btn {
+      margin-top: 0;
+      padding: 8px 6px;
       background: #0f172a;
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 14px;
-      font-size: 0.92rem;
-      line-height: 1.7;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: center;
     }
+    .figura-btn.selected {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: #22c55e;
+      color: #86efac;
+    }
+    ul { margin: 0; padding-left: 18px; line-height: 1.65; color: #cbd5e1; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td {
       border-bottom: 1px solid var(--border);
@@ -147,6 +173,15 @@
     .ok { color: #4ade80; font-weight: 600; }
     .error { color: var(--danger); font-size: 0.88rem; margin-top: 10px; min-height: 18px; }
     .hidden { display: none; }
+    .ruta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -158,11 +193,11 @@
     <div id="errorClave" class="error"></div>
     <button id="btnEntrar" type="button">Entrar al Panel</button>
     <div class="summary" style="font-size: 0.82rem;">
-      <strong>Claves base de prueba:</strong><br/>
+      <strong>Claves iniciales de prueba:</strong><br/>
       • Superadministrativo: <strong>SUPER2026</strong><br/>
-      • Administrativo: <strong>ADMIN1</strong><br/>
-      • Subadministrativo: <strong>SUB1</strong><br/>
-      • Taquilla base: <strong>TAQ1</strong> (y las taquillas nuevas que crees)
+      • Administrativo 1: <strong>ADMIN1</strong><br/>
+      • Subadministrativo 1: <strong>SUB1</strong><br/>
+      • Taquilla 1: <strong>TAQ1</strong> (y las claves creadas para nuevos usuarios/taquillas)
     </div>
   </div>
 
@@ -178,34 +213,36 @@
       </div>
     </div>
 
-    <div class="tabs">
-      <button id="tabJerarquia" class="tab-btn active" type="button">Jerarquía y Jugadas</button>
-      <button id="tabTaquillas" class="tab-btn" type="button">Taquillas y Usuarios</button>
+    <div id="barraTabs" class="tabs">
+      <button id="tabJerarquia" class="tab-btn active" type="button">Administrativo</button>
+      <button id="tabUsuarios" class="tab-btn" type="button">Taquillas y Usuarios</button>
       <button id="tabJugadas" class="tab-btn" type="button">Hacer Jugadas (Prueba)</button>
     </div>
 
-    <!-- PESTAÑA 1: JERARQUÍA Y JUGADAS VISIBLES SEGÚN CLAVE -->
+    <!-- PESTAÑA 1: NAVEGACIÓN POR NIVELES -> TAQUILLA -> TICKET -> JUGADAS -->
     <div id="seccionJerarquia">
-      <div class="grid">
-        <div class="card">
-          <h2>Estructura Jerárquica</h2>
-          <div id="arbolJerarquia" class="tree-box"></div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 id="tituloNivelActual" style="margin:0;">Resumen del Nivel</h2>
+          <button id="btnReiniciarDrill" class="btn-link" type="button">Volver al Inicio del Nivel</button>
         </div>
-
-        <div class="card">
-          <h2>Resumen Visible para Este Perfil</h2>
-          <ul id="resumenAlcance"></ul>
-        </div>
+        <div id="rutaDrill" class="ruta-bar" style="margin-top:8px;"></div>
+        <div id="resumenNivelGrid" class="grid" style="margin-bottom:0;"></div>
       </div>
 
       <div class="card">
-        <h2>Jugadas Registradas (Filtradas por Nivel)</h2>
+        <h2 id="tituloTablaDrill">Elementos del Nivel</h2>
+        <table>
+          <thead id="theadDrill"></thead>
+          <tbody id="tbodyDrill"></tbody>
+        </table>
+      </div>
+
+      <div id="cardDetalleTicket" class="card hidden">
+        <h2 id="tituloDetalleTicket">Detalle de Jugadas del Ticket</h2>
         <table>
           <thead>
             <tr>
-              <th>Taquilla</th>
-              <th>Subadmin</th>
-              <th>Admin</th>
               <th>Modalidad</th>
               <th>Sorteo</th>
               <th>Jugada</th>
@@ -213,78 +250,116 @@
               <th>Premio Est.</th>
             </tr>
           </thead>
-          <tbody id="tablaJugadas"></tbody>
+          <tbody id="tbodyDetalleTicket"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- PESTAÑA 2: CREAR TAQUILLAS Y ASIGNAR USUARIO -->
-    <div id="seccionTaquillas" class="hidden">
+    <!-- PESTAÑA 2: CREAR ADMINISTRATIVOS, SUBADMINISTRATIVOS Y TAQUILLAS + LÍMITES -->
+    <div id="seccionUsuarios" class="hidden">
       <div class="grid">
         <div class="card">
-          <h2>Crear Taquilla y Asignar Usuario</h2>
-          <label for="nuevoTaqUsuario">Usuario / Código de Taquilla</label>
-          <input id="nuevoTaqUsuario" type="text" placeholder="Ej: TAQ2 o TAQUILLA_CENTRO" />
-
-          <label for="nuevoTaqClave">Clave de Acceso de la Taquilla</label>
-          <input id="nuevoTaqClave" type="text" placeholder="Ej: CLAVE_TAQ2" />
-
-          <label for="nuevoTaqSub">Subadministrativo Asignado</label>
-          <select id="nuevoTaqSub">
-            <option value="SUB1" data-admin="ADMIN1">SUB1 (bajo ADMIN1)</option>
+          <h2>Crear Usuario / Nivel / Taquilla</h2>
+          <label for="tipoUsuarioNuevo">Tipo de Usuario a Crear</label>
+          <select id="tipoUsuarioNuevo">
+            <option value="ADMINISTRATIVO">Administrativo</option>
+            <option value="SUBADMINISTRATIVO">Subadministrativo</option>
+            <option value="TAQUILLA">Taquilla</option>
           </select>
 
+          <label for="codigoUsuarioNuevo">Código / Usuario</label>
+          <input id="codigoUsuarioNuevo" type="text" placeholder="Ej: ADMIN2, SUB2 o TAQ2" />
+
+          <label for="claveUsuarioNuevo">Clave de Acceso</label>
+          <input id="claveUsuarioNuevo" type="text" placeholder="Escribe la clave de acceso" />
+
+          <div id="bloquePadreAdmin" class="hidden">
+            <label for="padreAdminSelect">Administrativo Superior</label>
+            <select id="padreAdminSelect"></select>
+          </div>
+
+          <div id="bloquePadreSub" class="hidden">
+            <label for="padreSubSelect">Subadministrativo Superior</label>
+            <select id="padreSubSelect"></select>
+          </div>
+
           <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0;">
             <div>
-              <label for="nuevoTaqComision">% Comisión</label>
-              <input id="nuevoTaqComision" type="number" step="0.01" min="0" max="100" value="16" />
+              <label for="pctComisionNuevo">% Comisión</label>
+              <input id="pctComisionNuevo" type="number" step="0.01" min="0" value="16" />
             </div>
             <div>
-              <label for="nuevoTaqParticipa">% Participación</label>
-              <input id="nuevoTaqParticipa" type="number" step="0.01" min="0" max="100" value="0" />
+              <label for="pctParticipaNuevo">% Participación</label>
+              <input id="pctParticipaNuevo" type="number" step="0.01" min="0" value="0" />
             </div>
           </div>
 
           <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0;">
             <div>
-              <label for="nuevoTaqLimite">Límite de Referencia</label>
-              <input id="nuevoTaqLimite" type="number" step="0.01" min="0" value="5000" />
+              <label for="limiteApuestaNuevo">Límite Máximo por Apuesta</label>
+              <input id="limiteApuestaNuevo" type="number" step="0.01" min="0" value="5000" />
             </div>
             <div>
-              <label for="nuevoTaqMult">Multiplicador Base</label>
-              <input id="nuevoTaqMult" type="number" step="0.01" min="0" value="30" />
+              <label for="multPagoNuevo">Multiplicador Pago (solo Superadmin)</label>
+              <input id="multPagoNuevo" type="number" step="0.01" min="0" value="30" />
             </div>
           </div>
 
-          <button id="btnCrearTaquilla" type="button">Guardar Taquilla y Usuario</button>
-          <div id="estadoTaquilla" class="summary">Completa usuario y clave para registrar la taquilla.</div>
+          <button id="btnGuardarUsuario" type="button">Guardar Usuario</button>
+          <div id="estadoUsuario" class="summary">Crea administrativos, subadministrativos o taquillas con su clave.</div>
         </div>
 
-        <div class="card">
-          <h2>Taquillas Registradas</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Usuario / Taquilla</th>
-                <th>Clave</th>
-                <th>Subadmin</th>
-                <th>Admin</th>
-                <th>% Com.</th>
-              </tr>
-            </thead>
-            <tbody id="tablaTaquillas"></tbody>
-          </table>
+        <div id="cardLimitesSuper" class="card hidden">
+          <h2>Topes Globales del Superadministrativo</h2>
+          <p class="sub">Limita los porcentajes y cupos máximos que pueden configurarse hacia abajo.</p>
+          <label for="topeComision">Tope Máximo % Comisión</label>
+          <input id="topeComision" type="number" step="0.01" min="0" value="30" />
+
+          <label for="topeParticipa">Tope Máximo % Participación</label>
+          <input id="topeParticipa" type="number" step="0.01" min="0" value="50" />
+
+          <label for="topeLimiteApuesta">Tope Máximo Límite por Apuesta</label>
+          <input id="topeLimiteApuesta" type="number" step="0.01" min="0" value="50000" />
+
+          <label for="multGlobalSuper">Multiplicador de Pago Base (exclusivo Superadmin)</label>
+          <input id="multGlobalSuper" type="number" step="0.01" min="0" value="30" />
+
+          <button id="btnGuardarTopes" type="button">Guardar Topes Globales</button>
+          <div id="estadoTopes" class="summary">Topes vigentes aplicados al sistema.</div>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>Usuarios y Niveles Registrados</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Usuario / Código</th>
+              <th>Tipo</th>
+              <th>Clave</th>
+              <th>Superior</th>
+              <th>% Com.</th>
+              <th>% Part.</th>
+              <th>Límite</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyUsuarios"></tbody>
+        </table>
       </div>
     </div>
 
-    <!-- PESTAÑA 3: PESTAÑA APARTE PARA HACER JUGADAS DE PRUEBA -->
+    <!-- PESTAÑA 3: HACER JUGADAS / VENTA (PURA VENTA EN TAQUILLA O PRUEBA) -->
     <div id="seccionJugadas" class="hidden">
       <div class="grid">
         <div class="card">
-          <h2>Registrar Jugada de Prueba</h2>
-          <label for="taquillaOrigen">Taquilla de Origen</label>
-          <select id="taquillaOrigen"></select>
+          <h2>Venta / Registro de Jugada</h2>
+          <div id="bloqueTaquillaOrigen">
+            <label for="taquillaOrigen">Taquilla de Origen</label>
+            <select id="taquillaOrigen"></select>
+          </div>
+
+          <label for="codigoTicketInput">Número / Código de Ticket</label>
+          <input id="codigoTicketInput" type="text" placeholder="Ej: TCK-1001 (opcional)" />
 
           <label for="modalidad">Modalidad</label>
           <select id="modalidad">
@@ -297,41 +372,45 @@
           <label for="sorteo">Sorteo / Referencia</label>
           <input id="sorteo" type="text" value="Lotto Activo" />
 
-          <label for="jugada">Número / Animal / Combinación</label>
-          <input id="jugada" type="text" placeholder="Ej: 07 o 428 o 01-14-29" />
+          <label>Selección Rápida por Imagen / Figura (haz clic en uno o varios)</label>
+          <div id="figurasGrid" class="figuras-grid"></div>
 
-          <label for="monto">Monto Jugado</label>
+          <label for="jugada">Jugada (Número / Animal / Selección)</label>
+          <input id="jugada" type="text" placeholder="Ej: 07 o 30 o 00, 0, 1" />
+
+          <label for="monto">Monto Jugado (Bs.)</label>
           <input id="monto" type="number" step="0.01" min="0" value="100" />
 
-          <label for="limite">Límite Máximo de Referencia</label>
-          <input id="limite" type="number" step="0.01" min="0" value="5000" />
+          <div id="bloqueConfigAdminJugada">
+            <label for="limite">Límite Máximo de Referencia</label>
+            <input id="limite" type="number" step="0.01" min="0" value="5000" />
 
-          <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0;">
-            <div>
-              <label for="comision">% Comisión</label>
-              <input id="comision" type="number" step="0.01" min="0" max="100" value="16" />
+            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0;">
+              <div>
+                <label for="comision">% Comisión</label>
+                <input id="comision" type="number" step="0.01" min="0" value="16" />
+              </div>
+              <div>
+                <label for="participa">% Participación</label>
+                <input id="participa" type="number" step="0.01" min="0" value="0" />
+              </div>
             </div>
-            <div>
-              <label for="participa">% Participación</label>
-              <input id="participa" type="number" step="0.01" min="0" max="100" value="0" />
-            </div>
+
+            <label for="multiplicador">Multiplicador de Pago</label>
+            <input id="multiplicador" type="number" step="0.01" min="0" value="30" />
           </div>
 
-          <label for="multiplicador">Multiplicador de Pago (referencia)</label>
-          <input id="multiplicador" type="number" step="0.01" min="0" value="30" />
+          <button id="btnAgregar" type="button">Vender / Registrar Jugada</button>
+          <button id="btnLimpiar" class="btn-secondary" type="button">Limpiar Selección</button>
 
-          <button id="btnAgregar" type="button">Registrar Jugada de Prueba</button>
-          <button id="btnLimpiar" class="btn-secondary" type="button">Borrar Jugadas de Prueba</button>
-
-          <div id="aviso" class="summary">Ingresa un monto para ver el cálculo en tiempo real.</div>
+          <div id="aviso" class="summary">Selecciona figuras o escribe jugada y monto para vender.</div>
         </div>
 
-        <div class="card">
-          <h2>Flujo de Prueba por Web</h2>
+        <div id="cardGuiaJugadas" class="card">
+          <h2>Guía Rápida</h2>
           <ul>
-            <li>Crea una taquilla con su usuario y clave en <strong>Taquillas y Usuarios</strong>.</li>
-            <li>Ve a <strong>Hacer Jugadas (Prueba)</strong>, selecciona esa taquilla y registra una jugada.</li>
-            <li>Revisa en <strong>Jerarquía y Jugadas</strong> cómo aparece o sal y entra con la clave de esa taquilla para ver solo sus ventas.</li>
+            <li>En la vista de <strong>Taquilla</strong> solo se muestra la pantalla de venta, sin estructura superior ni cupos o premios.</li>
+            <li>Al vender/registrar se limpia la selección de figuras para continuar con la siguiente jugada.</li>
           </ul>
         </div>
       </div>
@@ -339,50 +418,43 @@
   </div>
 
   <script>
-    const STORAGE_JUGADAS = "base_sorteos_vzla_jugadas_v3";
-    const STORAGE_TAQUILLAS = "base_sorteos_vzla_taquillas_v3";
-    const SESSION_KEY = "sesion_sorteos_vzla_v3";
+    const STORAGE_USUARIOS = "sorteos_vzla_usuarios_v5";
+    const STORAGE_TICKETS = "sorteos_vzla_tickets_v5";
+    const STORAGE_TOPES = "sorteos_vzla_topes_v5";
+    const SESSION_KEY = "sorteos_vzla_sesion_v5";
 
-    const PERFILES_BASE = {
-      "SUPER2026": {
-        rol: "SUPERADMINISTRATIVO",
-        etiqueta: "SUPERADMINISTRATIVO",
-        alcance: "Visión global de todo el sistema, taquillas y jugadas."
-      },
-      "ADMIN1": {
-        rol: "ADMINISTRATIVO",
-        etiqueta: "ADMINISTRATIVO 1",
-        adminId: "ADMIN1",
-        alcance: "Ve su administración (ADMIN1), subadministrativos y taquillas asociadas."
-      },
-      "SUB1": {
-        rol: "SUBADMINISTRATIVO",
-        etiqueta: "SUBADMINISTRATIVO 1",
-        subId: "SUB1",
-        alcance: "Ve su subadministración (SUB1) y las taquillas bajo su cargo."
-      },
-      "TAQ1": {
-        rol: "TAQUILLA",
-        etiqueta: "TAQUILLA 1",
-        taqId: "TAQ1",
-        alcance: "Ve únicamente las jugadas registradas en TAQUILLA 1."
-      }
+    const FIGURAS_RAPIDAS = [
+      { code: "00", label: "00 · Ballena" },
+      { code: "0", label: "0 · Delfín" },
+      { code: "1", label: "1 · Carnero" },
+      { code: "2", label: "2 · Toro" },
+      { code: "3", label: "3 · Ciempiés" },
+      { code: "4", label: "4 · Alacrán" },
+      { code: "5", label: "5 · León" },
+      { code: "6", label: "6 · Rana" },
+      { code: "7", label: "7 · Perico" },
+      { code: "25", label: "25 · Gallina" },
+      { code: "30", label: "30 · Caimán" },
+      { code: "36", label: "36 · Cebra" }
+    ];
+
+    const TOPES_DEFAULT = {
+      maxComision: 30,
+      maxParticipa: 50,
+      maxLimiteApuesta: 50000,
+      multiplicadorGlobal: 30
     };
 
-    const TAQUILLA_INICIAL = [
-      {
-        taqId: "TAQ1",
-        clave: "TAQ1",
-        subId: "SUB1",
-        adminId: "ADMIN1",
-        comision: 16,
-        participa: 0,
-        limite: 5000,
-        multiplicador: 30
-      }
+    const USUARIOS_INICIALES = [
+      { codigo: "SUPER2026", tipo: "SUPERADMINISTRATIVO", clave: "SUPER2026", superior: "-", comision: 30, participa: 50, limite: 50000 },
+      { codigo: "ADMIN1", tipo: "ADMINISTRATIVO", clave: "ADMIN1", superior: "SUPER2026", comision: 20, participa: 10, limite: 10000 },
+      { codigo: "SUB1", tipo: "SUBADMINISTRATIVO", clave: "SUB1", superior: "ADMIN1", comision: 18, participa: 5, limite: 7500 },
+      { codigo: "TAQ1", tipo: "TAQUILLA", clave: "TAQ1", superior: "SUB1", comision: 16, participa: 0, limite: 5000 }
     ];
 
     let perfilActual = null;
+    let seleccionFiguras = new Set();
+    let drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
 
     const els = {
       vistaLogin: document.getElementById("vistaLogin"),
@@ -393,181 +465,475 @@
       btnSalir: document.getElementById("btnSalir"),
       rolBadge: document.getElementById("rolBadge"),
       alcanceTexto: document.getElementById("alcanceTexto"),
-      arbolJerarquia: document.getElementById("arbolJerarquia"),
-      resumenAlcance: document.getElementById("resumenAlcance"),
+      barraTabs: document.getElementById("barraTabs"),
       tabJerarquia: document.getElementById("tabJerarquia"),
-      tabTaquillas: document.getElementById("tabTaquillas"),
+      tabUsuarios: document.getElementById("tabUsuarios"),
       tabJugadas: document.getElementById("tabJugadas"),
       seccionJerarquia: document.getElementById("seccionJerarquia"),
-      seccionTaquillas: document.getElementById("seccionTaquillas"),
+      seccionUsuarios: document.getElementById("seccionUsuarios"),
       seccionJugadas: document.getElementById("seccionJugadas"),
-      nuevoTaqUsuario: document.getElementById("nuevoTaqUsuario"),
-      nuevoTaqClave: document.getElementById("nuevoTaqClave"),
-      nuevoTaqSub: document.getElementById("nuevoTaqSub"),
-      nuevoTaqComision: document.getElementById("nuevoTaqComision"),
-      nuevoTaqParticipa: document.getElementById("nuevoTaqParticipa"),
-      nuevoTaqLimite: document.getElementById("nuevoTaqLimite"),
-      nuevoTaqMult: document.getElementById("nuevoTaqMult"),
-      btnCrearTaquilla: document.getElementById("btnCrearTaquilla"),
-      estadoTaquilla: document.getElementById("estadoTaquilla"),
-      tablaTaquillas: document.getElementById("tablaTaquillas"),
+      tituloNivelActual: document.getElementById("tituloNivelActual"),
+      btnReiniciarDrill: document.getElementById("btnReiniciarDrill"),
+      rutaDrill: document.getElementById("rutaDrill"),
+      resumenNivelGrid: document.getElementById("resumenNivelGrid"),
+      tituloTablaDrill: document.getElementById("tituloTablaDrill"),
+      theadDrill: document.getElementById("theadDrill"),
+      tbodyDrill: document.getElementById("tbodyDrill"),
+      cardDetalleTicket: document.getElementById("cardDetalleTicket"),
+      tituloDetalleTicket: document.getElementById("tituloDetalleTicket"),
+      tbodyDetalleTicket: document.getElementById("tbodyDetalleTicket"),
+      tipoUsuarioNuevo: document.getElementById("tipoUsuarioNuevo"),
+      codigoUsuarioNuevo: document.getElementById("codigoUsuarioNuevo"),
+      claveUsuarioNuevo: document.getElementById("claveUsuarioNuevo"),
+      bloquePadreAdmin: document.getElementById("bloquePadreAdmin"),
+      padreAdminSelect: document.getElementById("padreAdminSelect"),
+      bloquePadreSub: document.getElementById("bloquePadreSub"),
+      padreSubSelect: document.getElementById("padreSubSelect"),
+      pctComisionNuevo: document.getElementById("pctComisionNuevo"),
+      pctParticipaNuevo: document.getElementById("pctParticipaNuevo"),
+      limiteApuestaNuevo: document.getElementById("limiteApuestaNuevo"),
+      multPagoNuevo: document.getElementById("multPagoNuevo"),
+      btnGuardarUsuario: document.getElementById("btnGuardarUsuario"),
+      estadoUsuario: document.getElementById("estadoUsuario"),
+      cardLimitesSuper: document.getElementById("cardLimitesSuper"),
+      topeComision: document.getElementById("topeComision"),
+      topeParticipa: document.getElementById("topeParticipa"),
+      topeLimiteApuesta: document.getElementById("topeLimiteApuesta"),
+      multGlobalSuper: document.getElementById("multGlobalSuper"),
+      btnGuardarTopes: document.getElementById("btnGuardarTopes"),
+      estadoTopes: document.getElementById("estadoTopes"),
+      tbodyUsuarios: document.getElementById("tbodyUsuarios"),
+      bloqueTaquillaOrigen: document.getElementById("bloqueTaquillaOrigen"),
       taquillaOrigen: document.getElementById("taquillaOrigen"),
+      codigoTicketInput: document.getElementById("codigoTicketInput"),
       modalidad: document.getElementById("modalidad"),
       sorteo: document.getElementById("sorteo"),
+      figurasGrid: document.getElementById("figurasGrid"),
       jugada: document.getElementById("jugada"),
       monto: document.getElementById("monto"),
+      bloqueConfigAdminJugada: document.getElementById("bloqueConfigAdminJugada"),
       limite: document.getElementById("limite"),
       comision: document.getElementById("comision"),
       participa: document.getElementById("participa"),
       multiplicador: document.getElementById("multiplicador"),
       aviso: document.getElementById("aviso"),
-      tablaJugadas: document.getElementById("tablaJugadas"),
       btnAgregar: document.getElementById("btnAgregar"),
-      btnLimpiar: document.getElementById("btnLimpiar")
+      btnLimpiar: document.getElementById("btnLimpiar"),
+      cardGuiaJugadas: document.getElementById("cardGuiaJugadas")
     };
 
-    function cargarTaquillas() {
-      try {
-        const guardadas = JSON.parse(localStorage.getItem(STORAGE_TAQUILLAS));
-        if (Array.isArray(guardadas) && guardadas.length) return guardadas;
-      } catch {}
-      localStorage.setItem(STORAGE_TAQUILLAS, JSON.stringify(TAQUILLA_INICIAL));
-      return [...TAQUILLA_INICIAL];
-    }
+    function renderFigurasRapidas() {
+      els.figurasGrid.innerHTML = FIGURAS_RAPIDAS.map(f => `
+        <button type="button" class="figura-btn ${seleccionFiguras.has(f.code) ? "selected" : ""}" data-fig="${f.code}">
+          ${f.label}
+        </button>
+      `).join("");
 
-    function guardarTaquillas(lista) {
-      localStorage.setItem(STORAGE_TAQUILLAS, JSON.stringify(lista));
-    }
-
-    function obtenerMapaClaves() {
-      const mapa = { ...PERFILES_BASE };
-      const taquillas = cargarTaquillas();
-      taquillas.forEach(t => {
-        if (t.clave) {
-          mapa[t.clave] = {
-            rol: "TAQUILLA",
-            etiqueta: t.taqId,
-            taqId: t.taqId,
-            alcance: `Ve únicamente las jugadas registradas en ${t.taqId}.`
-          };
-        }
+      els.figurasGrid.querySelectorAll("[data-fig]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const code = btn.dataset.fig;
+          if (seleccionFiguras.has(code)) seleccionFiguras.delete(code);
+          else seleccionFiguras.add(code);
+          els.jugada.value = Array.from(seleccionFiguras).join(", ");
+          renderFigurasRapidas();
+          calcular();
+        });
       });
-      return mapa;
     }
 
-    function renderTaquillas() {
-      const taquillas = cargarTaquillas();
-      els.tablaTaquillas.innerHTML = taquillas.map(t => `
-        <tr>
-          <td><strong>${t.taqId}</strong></td>
-          <td>${t.clave}</td>
-          <td>${t.subId}</td>
-          <td>${t.adminId}</td>
-          <td>${Number(t.comision).toFixed(0)}%</td>
-        </tr>
-      `).join("");
-
-      const valorPrevio = els.taquillaOrigen.value;
-      els.taquillaOrigen.innerHTML = taquillas.map(t => `
-        <option value="${t.taqId}" data-sub="${t.subId}" data-admin="${t.adminId}">
-          ${t.taqId} (${t.subId} / ${t.adminId})
-        </option>
-      `).join("");
-
-      if (valorPrevio && taquillas.some(t => t.taqId === valorPrevio)) {
-        els.taquillaOrigen.value = valorPrevio;
-      }
-
-      const ramasHTML = taquillas
-        .map(t => `        └── <strong>${t.taqId}</strong> (usuario: ${t.taqId})`)
-        .join("<br/>");
-
-      els.arbolJerarquia.innerHTML = `
-        <strong>Superadministrativo</strong><br/>
-        └── <strong>Administrativo 1</strong><br/>
-            └── <strong>Subadministrativo 1</strong><br/>
-        ${ramasHTML}
-      `;
+    function resetearVentaTrasRegistrar() {
+      seleccionFiguras.clear();
+      els.jugada.value = "";
+      renderFigurasRapidas();
     }
 
-    function cargarJugadas() {
+    function cargarTopes() {
+      try { return { ...TOPES_DEFAULT, ...(JSON.parse(localStorage.getItem(STORAGE_TOPES)) || {}) }; }
+      catch { return { ...TOPES_DEFAULT }; }
+    }
+    function guardarTopes(obj) { localStorage.setItem(STORAGE_TOPES, JSON.stringify(obj)); }
+
+    function cargarUsuarios() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_JUGADAS)) || [];
-      } catch {
-        return [];
-      }
+        const list = JSON.parse(localStorage.getItem(STORAGE_USUARIOS));
+        if (Array.isArray(list) && list.length) return list;
+      } catch {}
+      localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(USUARIOS_INICIALES));
+      return [...USUARIOS_INICIALES];
+    }
+    function guardarUsuarios(list) { localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(list)); }
+
+    function cargarTickets() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_TICKETS)) || []; }
+      catch { return []; }
+    }
+    function guardarTickets(list) { localStorage.setItem(STORAGE_TICKETS, JSON.stringify(list)); }
+
+    function obtenerRamaTaquilla(taqCodigo) {
+      const usuarios = cargarUsuarios();
+      const taq = usuarios.find(u => u.codigo === taqCodigo && u.tipo === "TAQUILLA");
+      const sub = taq ? usuarios.find(u => u.codigo === taq.superior && u.tipo === "SUBADMINISTRATIVO") : null;
+      const admin = sub ? usuarios.find(u => u.codigo === sub.superior && u.tipo === "ADMINISTRATIVO") : null;
+      return {
+        taquilla: taqCodigo,
+        subadmin: sub ? sub.codigo : "SUB1",
+        admin: admin ? admin.codigo : "ADMIN1",
+        comisionPct: taq ? Number(taq.comision) : 16,
+        participaPct: taq ? Number(taq.participa) : 0
+      };
     }
 
-    function guardarJugadas(items) {
-      localStorage.setItem(STORAGE_JUGADAS, JSON.stringify(items));
+    function aplanarJugadasConTicket() {
+      const tickets = cargarTickets();
+      const rows = [];
+      tickets.forEach(t => {
+        const rama = obtenerRamaTaquilla(t.taquilla);
+        (t.jugadas || []).forEach(j => {
+          rows.push({
+            ticketId: t.ticketId,
+            taquilla: t.taquilla,
+            subadmin: rama.subadmin,
+            admin: rama.admin,
+            comisionPct: rama.comisionPct,
+            participaPct: rama.participaPct,
+            modalidad: j.modalidad,
+            sorteo: j.sorteo,
+            jugada: j.jugada,
+            monto: Number(j.monto) || 0,
+            premio: Number(j.premio) || 0
+          });
+        });
+      });
+      return rows;
     }
 
-    function filtrarJugadasPorPerfil(items, perfil) {
-      if (!perfil) return [];
-      if (perfil.rol === "SUPERADMINISTRATIVO") return items;
-      if (perfil.rol === "ADMINISTRATIVO") return items.filter(r => r.adminId === perfil.adminId);
-      if (perfil.rol === "SUBADMINISTRATIVO") return items.filter(r => r.subId === perfil.subId);
-      if (perfil.rol === "TAQUILLA") return items.filter(r => r.taqId === perfil.taqId);
+    function filtrarJugadasPorPerfil(todas) {
+      if (!perfilActual) return [];
+      if (perfilActual.tipo === "SUPERADMINISTRATIVO") return todas;
+      if (perfilActual.tipo === "ADMINISTRATIVO") return todas.filter(r => r.admin === perfilActual.codigo);
+      if (perfilActual.tipo === "SUBADMINISTRATIVO") return todas.filter(r => r.subadmin === perfilActual.codigo);
+      if (perfilActual.tipo === "TAQUILLA") return todas.filter(r => r.taquilla === perfilActual.codigo);
       return [];
     }
 
-    function renderResumenAlcance() {
-      const visibles = filtrarJugadasPorPerfil(cargarJugadas(), perfilActual);
-      const taquillas = cargarTaquillas();
-      const totalMonto = visibles.reduce((acc, r) => acc + r.monto, 0);
-      const totalPremio = visibles.reduce((acc, r) => acc + r.premio, 0);
+    function metricasDeLista(lista) {
+      const ventaTotal = lista.reduce((s, r) => s + r.monto, 0);
+      const premioTotal = lista.reduce((s, r) => s + r.premio, 0);
+      const comisionTotal = lista.reduce((s, r) => s + (r.monto * (r.comisionPct || 0)) / 100, 0);
+      const saldoFinal = ventaTotal - comisionTotal - premioTotal;
+      return { ventaTotal, comisionTotal, premioTotal, saldoFinal };
+    }
 
-      els.resumenAlcance.innerHTML = `
-        <li><strong>Nivel activo:</strong> ${perfilActual.etiqueta}</li>
-        <li><strong>Taquillas registradas:</strong> ${taquillas.length}</li>
-        <li><strong>Jugadas visibles:</strong> ${visibles.length}</li>
-        <li><strong>Monto acumulado visible:</strong> ${totalMonto.toFixed(2)}</li>
-        <li><strong>Premio estimado acumulado:</strong> ${totalPremio.toFixed(2)}</li>
+    function inicializarDrillParaPerfil() {
+      drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
+      if (!perfilActual) return;
+      if (perfilActual.tipo === "ADMINISTRATIVO") drillEstado.adminSel = perfilActual.codigo;
+      if (perfilActual.tipo === "SUBADMINISTRATIVO") drillEstado.subSel = perfilActual.codigo;
+      if (perfilActual.tipo === "TAQUILLA") drillEstado.taqSel = perfilActual.codigo;
+    }
+
+    function renderResumenCards(m, subtitulo) {
+      els.resumenNivelGrid.innerHTML = `
+        <div class="card" style="margin-bottom:0; background:#0f172a;">
+          <div class="sub" style="margin-bottom:4px;">Venta Total (${subtitulo})</div>
+          <div style="font-size:1.25rem; font-weight:700;">${m.ventaTotal.toFixed(2)}</div>
+        </div>
+        <div class="card" style="margin-bottom:0; background:#0f172a;">
+          <div class="sub" style="margin-bottom:4px;">Comisión Total</div>
+          <div style="font-size:1.25rem; font-weight:700;">${m.comisionTotal.toFixed(2)}</div>
+        </div>
+        <div class="card" style="margin-bottom:0; background:#0f172a;">
+          <div class="sub" style="margin-bottom:4px;">Premio Estimado Total</div>
+          <div style="font-size:1.25rem; font-weight:700;">${m.premioTotal.toFixed(2)}</div>
+        </div>
+        <div class="card" style="margin-bottom:0; background:#0f172a;">
+          <div class="sub" style="margin-bottom:4px;">Saldo Final</div>
+          <div style="font-size:1.25rem; font-weight:700;">${m.saldoFinal.toFixed(2)}</div>
+        </div>
       `;
     }
 
-    function renderTablaJugadas() {
-      const visibles = filtrarJugadasPorPerfil(cargarJugadas(), perfilActual);
-      renderResumenAlcance();
-      if (!visibles.length) {
-        els.tablaJugadas.innerHTML = `<tr><td colspan="8" style="color:#94a3b8;">No hay jugadas visibles para este perfil todavía.</td></tr>`;
+    function renderDetalleTicket(ticketId) {
+      if (!ticketId) {
+        els.cardDetalleTicket.classList.add("hidden");
         return;
       }
-      els.tablaJugadas.innerHTML = visibles.map(r => `
+      const tickets = cargarTickets();
+      const t = tickets.find(x => x.ticketId === ticketId);
+      els.cardDetalleTicket.classList.remove("hidden");
+      els.tituloDetalleTicket.textContent = `Detalle de Jugadas — Ticket ${ticketId}`;
+      const jugadas = (t && t.jugadas) || [];
+      els.tbodyDetalleTicket.innerHTML = jugadas.length
+        ? jugadas.map(j => `
+            <tr>
+              <td>${j.modalidad}</td>
+              <td>${j.sorteo}</td>
+              <td><strong>${j.jugada || "-"}</strong></td>
+              <td>${Number(j.monto).toFixed(2)}</td>
+              <td>${Number(j.premio).toFixed(2)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="color:#94a3b8;">Sin jugadas en este ticket.</td></tr>`;
+    }
+
+    function renderJerarquiaDrill() {
+      const visibles = filtrarJugadasPorPerfil(aplanarJugadasConTicket());
+      const usuarios = cargarUsuarios();
+      renderDetalleTicket(drillEstado.ticketSel);
+
+      const partesRuta = [perfilActual.codigo];
+      if (drillEstado.adminSel) partesRuta.push(`Admin: ${drillEstado.adminSel}`);
+      if (drillEstado.subSel) partesRuta.push(`Subadmin: ${drillEstado.subSel}`);
+      if (drillEstado.taqSel) partesRuta.push(`Taquilla: ${drillEstado.taqSel}`);
+      if (drillEstado.ticketSel) partesRuta.push(`Ticket: ${drillEstado.ticketSel}`);
+      els.rutaDrill.innerHTML = `Ruta actual: <strong>${partesRuta.join(" → ")}</strong>`;
+
+      if (drillEstado.taqSel) {
+        const jugadasTaq = visibles.filter(r => r.taquilla === drillEstado.taqSel);
+        const m = metricasDeLista(jugadasTaq);
+        els.tituloNivelActual.textContent = `Resumen Taquilla ${drillEstado.taqSel}`;
+        renderResumenCards(m, drillEstado.taqSel);
+
+        const mapaTickets = {};
+        jugadasTaq.forEach(r => {
+          if (!mapaTickets[r.ticketId]) {
+            mapaTickets[r.ticketId] = { ticketId: r.ticketId, jugadasCount: 0, totalBs: 0, premioEst: 0 };
+          }
+          mapaTickets[r.ticketId].jugadasCount += 1;
+          mapaTickets[r.ticketId].totalBs += r.monto;
+          mapaTickets[r.ticketId].premioEst += r.premio;
+        });
+
+        const listaTickets = Object.values(mapaTickets);
+        els.tituloTablaDrill.textContent = `Tickets de ${drillEstado.taqSel} (clic para ver sus jugadas)`;
+        els.theadDrill.innerHTML = `<tr><th>Ticket</th><th>Jugadas</th><th>Total Bs.</th><th>Premio Est.</th><th>Acción</th></tr>`;
+        els.tbodyDrill.innerHTML = listaTickets.length
+          ? listaTickets.map(tk => `
+              <tr>
+                <td><strong>${tk.ticketId}</strong></td>
+                <td>${tk.jugadasCount}</td>
+                <td>${tk.totalBs.toFixed(2)} Bs.</td>
+                <td>${tk.premioEst.toFixed(2)}</td>
+                <td><button class="btn-link" type="button" data-ver-ticket="${tk.ticketId}">Ver Jugadas</button></td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="5" style="color:#94a3b8;">No hay tickets registrados.</td></tr>`;
+
+        els.tbodyDrill.querySelectorAll("[data-ver-ticket]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            drillEstado.ticketSel = btn.dataset.verTicket;
+            renderJerarquiaDrill();
+          });
+        });
+        return;
+      }
+
+      if (drillEstado.subSel) {
+        const jugadasSub = visibles.filter(r => r.subadmin === drillEstado.subSel);
+        const m = metricasDeLista(jugadasSub);
+        els.tituloNivelActual.textContent = `Resumen ${drillEstado.subSel}`;
+        renderResumenCards(m, drillEstado.subSel);
+
+        const taqs = usuarios.filter(u => u.tipo === "TAQUILLA" && u.superior === drillEstado.subSel);
+        els.tituloTablaDrill.textContent = `Taquillas bajo ${drillEstado.subSel}`;
+        els.theadDrill.innerHTML = `<tr><th>Taquilla</th><th>Venta Total</th><th>Comisión</th><th>Premio Est.</th><th>Saldo Final</th><th>Acción</th></tr>`;
+        els.tbodyDrill.innerHTML = taqs.length
+          ? taqs.map(t => {
+              const mt = metricasDeLista(jugadasSub.filter(r => r.taquilla === t.codigo));
+              return `
+                <tr>
+                  <td><strong>${t.codigo}</strong></td>
+                  <td>${mt.ventaTotal.toFixed(2)}</td>
+                  <td>${mt.comisionTotal.toFixed(2)}</td>
+                  <td>${mt.premioTotal.toFixed(2)}</td>
+                  <td>${mt.saldoFinal.toFixed(2)}</td>
+                  <td><button class="btn-link" type="button" data-ver-taq="${t.codigo}">Abrir Taquilla</button></td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="6" style="color:#94a3b8;">No hay taquillas asignadas.</td></tr>`;
+
+        els.tbodyDrill.querySelectorAll("[data-ver-taq]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            drillEstado.taqSel = btn.dataset.verTaq;
+            drillEstado.ticketSel = null;
+            renderJerarquiaDrill();
+          });
+        });
+        return;
+      }
+
+      if (drillEstado.adminSel) {
+        const jugadasAdmin = visibles.filter(r => r.admin === drillEstado.adminSel);
+        const m = metricasDeLista(jugadasAdmin);
+        els.tituloNivelActual.textContent = `Resumen ${drillEstado.adminSel}`;
+        renderResumenCards(m, drillEstado.adminSel);
+
+        const subs = usuarios.filter(u => u.tipo === "SUBADMINISTRATIVO" && u.superior === drillEstado.adminSel);
+        els.tituloTablaDrill.textContent = `Subadministrativos y Taquillas bajo ${drillEstado.adminSel}`;
+        els.theadDrill.innerHTML = `<tr><th>Subadministrativo</th><th>Taquillas</th><th>Venta Total</th><th>Comisión</th><th>Premio Est.</th><th>Saldo Final</th><th>Acción</th></tr>`;
+        els.tbodyDrill.innerHTML = subs.length
+          ? subs.map(s => {
+              const taqsSub = usuarios.filter(u => u.tipo === "TAQUILLA" && u.superior === s.codigo).map(x => x.codigo);
+              const ms = metricasDeLista(jugadasAdmin.filter(r => r.subadmin === s.codigo));
+              return `
+                <tr>
+                  <td><strong>${s.codigo}</strong></td>
+                  <td>${taqsSub.join(", ") || "-"}</td>
+                  <td>${ms.ventaTotal.toFixed(2)}</td>
+                  <td>${ms.comisionTotal.toFixed(2)}</td>
+                  <td>${ms.premioTotal.toFixed(2)}</td>
+                  <td>${ms.saldoFinal.toFixed(2)}</td>
+                  <td><button class="btn-link" type="button" data-ver-sub="${s.codigo}">Abrir</button></td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="7" style="color:#94a3b8;">No hay subadministrativos asignados.</td></tr>`;
+
+        els.tbodyDrill.querySelectorAll("[data-ver-sub]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            drillEstado.subSel = btn.dataset.verSub;
+            drillEstado.taqSel = null;
+            drillEstado.ticketSel = null;
+            renderJerarquiaDrill();
+          });
+        });
+        return;
+      }
+
+      const mGlobal = metricasDeLista(visibles);
+      els.tituloNivelActual.textContent = "Resumen Superadministrativo";
+      renderResumenCards(mGlobal, "Global");
+
+      const admins = usuarios.filter(u => u.tipo === "ADMINISTRATIVO");
+      els.tituloTablaDrill.textContent = "Administrativos";
+      els.theadDrill.innerHTML = `<tr><th>Administrativo</th><th>Venta Total</th><th>Comisión</th><th>Premio Est.</th><th>Saldo Final</th><th>Acción</th></tr>`;
+      els.tbodyDrill.innerHTML = admins.length
+        ? admins.map(a => {
+            const ma = metricasDeLista(visibles.filter(r => r.admin === a.codigo));
+            return `
+              <tr>
+                <td><strong>${a.codigo}</strong></td>
+                <td>${ma.ventaTotal.toFixed(2)}</td>
+                <td>${ma.comisionTotal.toFixed(2)}</td>
+                <td>${ma.premioTotal.toFixed(2)}</td>
+                <td>${ma.saldoFinal.toFixed(2)}</td>
+                <td><button class="btn-link" type="button" data-ver-admin="${a.codigo}">Abrir</button></td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="6" style="color:#94a3b8;">No hay administrativos creados.</td></tr>`;
+
+      els.tbodyDrill.querySelectorAll("[data-ver-admin]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          drillEstado.adminSel = btn.dataset.verAdmin;
+          drillEstado.subSel = null;
+          drillEstado.taqSel = null;
+          drillEstado.ticketSel = null;
+          renderJerarquiaDrill();
+        });
+      });
+    }
+
+    function refrescarSelectsYTablas() {
+      const usuarios = cargarUsuarios();
+      const topes = cargarTopes();
+      const admins = usuarios.filter(u => u.tipo === "ADMINISTRATIVO");
+      const subs = usuarios.filter(u => u.tipo === "SUBADMINISTRATIVO");
+      const taqs = usuarios.filter(u => u.tipo === "TAQUILLA");
+
+      els.padreAdminSelect.innerHTML = admins.map(a => `<option value="${a.codigo}">${a.codigo}</option>`).join("");
+      els.padreSubSelect.innerHTML = subs.map(s => `<option value="${s.codigo}">${s.codigo}</option>`).join("");
+
+      if (perfilActual && perfilActual.tipo === "TAQUILLA") {
+        els.taquillaOrigen.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.codigo}</option>`;
+        els.taquillaOrigen.value = perfilActual.codigo;
+      } else {
+        const prevTaq = els.taquillaOrigen.value;
+        els.taquillaOrigen.innerHTML = taqs.map(t => `<option value="${t.codigo}">${t.codigo}</option>`).join("");
+        if (prevTaq && taqs.some(t => t.codigo === prevTaq)) els.taquillaOrigen.value = prevTaq;
+      }
+
+      els.tbodyUsuarios.innerHTML = usuarios.map(u => `
         <tr>
-          <td>${r.taqId}</td>
-          <td>${r.subId}</td>
-          <td>${r.adminId}</td>
-          <td>${r.modalidad}</td>
-          <td>${r.sorteo}</td>
-          <td>${r.jugada || "-"}</td>
-          <td>${r.monto.toFixed(2)}</td>
-          <td>${r.premio.toFixed(2)}</td>
+          <td><strong>${u.codigo}</strong></td>
+          <td>${u.tipo}</td>
+          <td>${perfilActual && perfilActual.tipo === "SUPERADMINISTRATIVO" ? u.clave : "•••"}</td>
+          <td>${u.superior}</td>
+          <td>${Number(u.comision).toFixed(0)}%</td>
+          <td>${Number(u.participa).toFixed(0)}%</td>
+          <td>${Number(u.limite).toFixed(2)}</td>
         </tr>
       `).join("");
+
+      const esSuper = perfilActual && perfilActual.tipo === "SUPERADMINISTRATIVO";
+      const esTaquilla = perfilActual && perfilActual.tipo === "TAQUILLA";
+
+      els.barraTabs.classList.toggle("hidden", esTaquilla);
+      els.bloqueTaquillaOrigen.classList.toggle("hidden", esTaquilla);
+      els.bloqueConfigAdminJugada.classList.toggle("hidden", esTaquilla);
+      els.cardGuiaJugadas.classList.toggle("hidden", esTaquilla);
+      els.cardLimitesSuper.classList.toggle("hidden", !esSuper);
+
+      els.multPagoNuevo.readOnly = !esSuper;
+      els.multiplicador.readOnly = !esSuper;
+      els.multPagoNuevo.value = topes.multiplicadorGlobal;
+      els.multiplicador.value = topes.multiplicadorGlobal;
+
+      els.topeComision.value = topes.maxComision;
+      els.topeParticipa.value = topes.maxParticipa;
+      els.topeLimiteApuesta.value = topes.maxLimiteApuesta;
+      els.multGlobalSuper.value = topes.multiplicadorGlobal;
+
+      actualizarCamposTipoUsuario();
+      aplicarTaquillaSeleccionada();
+    }
+
+    function actualizarCamposTipoUsuario() {
+      const tipo = els.tipoUsuarioNuevo.value;
+      els.bloquePadreAdmin.classList.toggle("hidden", tipo !== "SUBADMINISTRATIVO");
+      els.bloquePadreSub.classList.toggle("hidden", tipo !== "TAQUILLA");
+    }
+
+    function aplicarTaquillaSeleccionada() {
+      const taqCod = els.taquillaOrigen.value;
+      const u = cargarUsuarios().find(x => x.codigo === taqCod && x.tipo === "TAQUILLA");
+      if (u) {
+        els.comision.value = u.comision;
+        els.participa.value = u.participa;
+        els.limite.value = u.limite;
+      }
+      calcular();
     }
 
     function cambiarPestana(pestana) {
+      if (perfilActual && perfilActual.tipo === "TAQUILLA") {
+        pestana = "jugadas";
+      }
       els.tabJerarquia.classList.toggle("active", pestana === "jerarquia");
-      els.tabTaquillas.classList.toggle("active", pestana === "taquillas");
+      els.tabUsuarios.classList.toggle("active", pestana === "usuarios");
       els.tabJugadas.classList.toggle("active", pestana === "jugadas");
 
       els.seccionJerarquia.classList.toggle("hidden", pestana !== "jerarquia");
-      els.seccionTaquillas.classList.toggle("hidden", pestana !== "taquillas");
+      els.seccionUsuarios.classList.toggle("hidden", pestana !== "usuarios");
       els.seccionJugadas.classList.toggle("hidden", pestana !== "jugadas");
 
-      renderTaquillas();
-      if (pestana === "jerarquia") renderTablaJugadas();
+      refrescarSelectsYTablas();
+      if (pestana === "jerarquia") renderJerarquiaDrill();
     }
 
-    function mostrarPanel(perfil) {
-      perfilActual = perfil;
-      els.rolBadge.textContent = perfil.etiqueta;
-      els.alcanceTexto.textContent = perfil.alcance;
+    function mostrarPanel(usuario) {
+      perfilActual = usuario;
+      els.rolBadge.textContent = usuario.tipo === "TAQUILLA" ? `TAQUILLA (${usuario.codigo})` : `${usuario.tipo} (${usuario.codigo})`;
+      els.alcanceTexto.textContent = usuario.tipo === "TAQUILLA"
+        ? `Venta abierta en ${usuario.codigo}`
+        : `Sesión activa en ${usuario.codigo}`;
       els.vistaLogin.classList.add("hidden");
       els.vistaPanel.classList.remove("hidden");
       els.errorClave.textContent = "";
-      cambiarPestana("jerarquia");
+      inicializarDrillParaPerfil();
+      renderFigurasRapidas();
+      cambiarPestana(usuario.tipo === "TAQUILLA" ? "jugadas" : "jerarquia");
     }
 
     function mostrarLogin() {
@@ -581,129 +947,154 @@
 
     function intentarLogin() {
       const clave = els.claveInput.value.trim();
-      const mapa = obtenerMapaClaves();
-      const perfil = mapa[clave];
-      if (!perfil) {
+      const encontrado = cargarUsuarios().find(u => u.clave === clave);
+      if (!encontrado) {
         els.errorClave.textContent = "Clave no válida. Verifica e intenta de nuevo.";
         return;
       }
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(perfil));
-      mostrarPanel(perfil);
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(encontrado));
+      mostrarPanel(encontrado);
     }
 
     function calcular() {
+      const topes = cargarTopes();
       const monto = parseFloat(els.monto.value) || 0;
       const limite = parseFloat(els.limite.value) || 0;
       const comPct = parseFloat(els.comision.value) || 0;
       const partPct = parseFloat(els.participa.value) || 0;
-      const mult = parseFloat(els.multiplicador.value) || 0;
+      const mult = parseFloat(topes.multiplicadorGlobal) || 0;
 
       const comision = (monto * comPct) / 100;
       const participa = (monto * partPct) / 100;
       const premio = monto * mult;
       const excede = limite > 0 && monto > limite;
 
+      if (perfilActual && perfilActual.tipo === "TAQUILLA") {
+        els.aviso.innerHTML = `Jugada lista: <strong>${els.jugada.value.trim() || "Sin seleccionar"}</strong> | Monto: <strong>${monto.toFixed(2)} Bs.</strong>`;
+        return { monto, comision, participa, premio };
+      }
+
       els.aviso.innerHTML = `
         Comisión (${comPct}%): <strong>${comision.toFixed(2)}</strong> |
         Participación (${partPct}%): <strong>${participa.toFixed(2)}</strong><br/>
         Premio estimado (x${mult}): <strong>${premio.toFixed(2)}</strong>
-        ${excede ? `<br/><span class="warn">Atención: el monto supera el límite de referencia (${limite.toFixed(2)}).</span>` : ""}
+        ${excede ? `<br/><span class="warn">Atención: el monto supera el límite configurado (${limite.toFixed(2)}).</span>` : ""}
       `;
       return { monto, comision, participa, premio };
     }
 
     els.btnEntrar.addEventListener("click", intentarLogin);
-    els.claveInput.addEventListener("keydown", e => {
-      if (e.key === "Enter") intentarLogin();
-    });
+    els.claveInput.addEventListener("keydown", e => { if (e.key === "Enter") intentarLogin(); });
     els.btnSalir.addEventListener("click", mostrarLogin);
 
     els.tabJerarquia.addEventListener("click", () => cambiarPestana("jerarquia"));
-    els.tabTaquillas.addEventListener("click", () => cambiarPestana("taquillas"));
+    els.tabUsuarios.addEventListener("click", () => cambiarPestana("usuarios"));
     els.tabJugadas.addEventListener("click", () => cambiarPestana("jugadas"));
 
-    els.btnCrearTaquilla.addEventListener("click", () => {
-      const taqId = els.nuevoTaqUsuario.value.trim().toUpperCase();
-      const clave = els.nuevoTaqClave.value.trim();
-      if (!taqId || !clave) {
-        els.estadoTaquilla.innerHTML = `<span class="warn">Debes indicar un usuario/código de taquilla y su clave.</span>`;
-        return;
-      }
+    els.btnReiniciarDrill.addEventListener("click", () => {
+      inicializarDrillParaPerfil();
+      renderJerarquiaDrill();
+    });
 
-      const taquillas = cargarTaquillas();
-      const mapaExistente = obtenerMapaClaves();
-      if (taquillas.some(t => t.taqId === taqId)) {
-        els.estadoTaquilla.innerHTML = `<span class="warn">Ese usuario/código de taquilla (${taqId}) ya existe.</span>`;
-        return;
-      }
-      if (mapaExistente[clave]) {
-        els.estadoTaquilla.innerHTML = `<span class="warn">Esa clave ya está en uso por otro perfil. Elige otra clave.</span>`;
-        return;
-      }
+    els.tipoUsuarioNuevo.addEventListener("change", actualizarCamposTipoUsuario);
+    els.taquillaOrigen.addEventListener("change", aplicarTaquillaSeleccionada);
 
-      const optSub = els.nuevoTaqSub.selectedOptions[0];
-      const nueva = {
-        taqId,
-        clave,
-        subId: optSub.value,
-        adminId: optSub.dataset.admin,
-        comision: parseFloat(els.nuevoTaqComision.value) || 0,
-        participa: parseFloat(els.nuevoTaqParticipa.value) || 0,
-        limite: parseFloat(els.nuevoTaqLimite.value) || 0,
-        multiplicador: parseFloat(els.nuevoTaqMult.value) || 0
+    els.btnGuardarTopes.addEventListener("click", () => {
+      if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
+      const nuevosTopes = {
+        maxComision: Math.max(0, parseFloat(els.topeComision.value) || 0),
+        maxParticipa: Math.max(0, parseFloat(els.topeParticipa.value) || 0),
+        maxLimiteApuesta: Math.max(0, parseFloat(els.topeLimiteApuesta.value) || 0),
+        multiplicadorGlobal: Math.max(0, parseFloat(els.multGlobalSuper.value) || 0)
       };
+      guardarTopes(nuevosTopes);
+      refrescarSelectsYTablas();
+      els.estadoTopes.innerHTML = `<span class="ok">Topes guardados correctamente.</span>`;
+    });
 
-      taquillas.push(nueva);
-      guardarTaquillas(taquillas);
-      renderTaquillas();
-      els.nuevoTaqUsuario.value = "";
-      els.nuevoTaqClave.value = "";
-      els.estadoTaquilla.innerHTML = `<span class="ok">Taquilla ${taqId} creada con clave "${clave}" bajo ${nueva.subId} (${nueva.adminId}).</span>`;
+    els.btnGuardarUsuario.addEventListener("click", () => {
+      const tipo = els.tipoUsuarioNuevo.value;
+      const codigo = els.codigoUsuarioNuevo.value.trim().toUpperCase();
+      const clave = els.claveUsuarioNuevo.value.trim();
+      if (!codigo || !clave) {
+        els.estadoUsuario.innerHTML = `<span class="warn">Debes escribir código/usuario y clave.</span>`;
+        return;
+      }
+
+      const usuarios = cargarUsuarios();
+      if (usuarios.some(u => u.codigo === codigo)) {
+        els.estadoUsuario.innerHTML = `<span class="warn">Ya existe un usuario con el código ${codigo}.</span>`;
+        return;
+      }
+      if (usuarios.some(u => u.clave === clave)) {
+        els.estadoUsuario.innerHTML = `<span class="warn">Esa clave ya está en uso. Usa otra clave.</span>`;
+        return;
+      }
+
+      const topes = cargarTopes();
+      let com = Math.min(parseFloat(els.pctComisionNuevo.value) || 0, topes.maxComision);
+      let part = Math.min(parseFloat(els.pctParticipaNuevo.value) || 0, topes.maxParticipa);
+      let lim = Math.min(parseFloat(els.limiteApuestaNuevo.value) || 0, topes.maxLimiteApuesta);
+
+      let superior = "SUPER2026";
+      if (tipo === "SUBADMINISTRATIVO") superior = els.padreAdminSelect.value || "ADMIN1";
+      if (tipo === "TAQUILLA") superior = els.padreSubSelect.value || "SUB1";
+
+      usuarios.push({ codigo, tipo, clave, superior, comision: com, participa: part, limite: lim });
+      guardarUsuarios(usuarios);
+      refrescarSelectsYTablas();
+      els.codigoUsuarioNuevo.value = "";
+      els.claveUsuarioNuevo.value = "";
+      els.estadoUsuario.innerHTML = `<span class="ok">${tipo} ${codigo} guardado bajo ${superior}.</span>`;
     });
 
     ["input", "change"].forEach(ev => {
-      [els.monto, els.limite, els.comision, els.participa, els.multiplicador].forEach(inp => {
+      [els.monto, els.limite, els.comision, els.participa, els.jugada].forEach(inp => {
         inp.addEventListener(ev, calcular);
       });
     });
 
     els.btnAgregar.addEventListener("click", () => {
       const calc = calcular();
-      if (calc.monto <= 0) return;
-      const opt = els.taquillaOrigen.selectedOptions[0];
-      if (!opt) return;
-      const items = cargarJugadas();
-      items.unshift({
-        taqId: opt.value,
-        subId: opt.dataset.sub,
-        adminId: opt.dataset.admin,
+      const jugadaTexto = els.jugada.value.trim();
+      if (calc.monto <= 0 || !jugadaTexto) return;
+
+      const taq = perfilActual && perfilActual.tipo === "TAQUILLA" ? perfilActual.codigo : els.taquillaOrigen.value;
+      if (!taq) return;
+
+      const codigoTicket = els.codigoTicketInput.value.trim().toUpperCase() || `TCK-${Date.now().toString().slice(-5)}`;
+      const tickets = cargarTickets();
+      let ticketObj = tickets.find(t => t.ticketId === codigoTicket && t.taquilla === taq);
+
+      if (!ticketObj) {
+        ticketObj = { ticketId: codigoTicket, taquilla: taq, jugadas: [] };
+        tickets.unshift(ticketObj);
+      }
+      ticketObj.jugadas.push({
         modalidad: els.modalidad.value,
         sorteo: els.sorteo.value.trim() || "Sin nombre",
-        jugada: els.jugada.value.trim(),
-        ...calc
+        jugada: jugadaTexto,
+        monto: calc.monto,
+        premio: calc.premio
       });
-      guardarJugadas(items);
-      renderTablaJugadas();
-      els.aviso.innerHTML += `<br/><span class="ok">Jugada registrada en ${opt.value}.</span>`;
+
+      guardarTickets(tickets);
+      resetearVentaTrasRegistrar();
+      els.aviso.innerHTML = `<span class="ok">Venta registrada en ticket ${codigoTicket} (${jugadaTexto}).</span>`;
     });
 
     els.btnLimpiar.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_JUGADAS);
-      renderTablaJugadas();
+      resetearVentaTrasRegistrar();
+      els.aviso.innerHTML = "Selección reiniciada.";
     });
 
     const sesionGuardada = sessionStorage.getItem(SESSION_KEY);
     if (sesionGuardada) {
-      try {
-        mostrarPanel(JSON.parse(sesionGuardada));
-      } catch {
-        mostrarLogin();
-      }
+      try { mostrarPanel(JSON.parse(sesionGuardada)); }
+      catch { mostrarLogin(); }
     } else {
       mostrarLogin();
     }
-
-    calcular();
   </script>
 </body>
 </html>
