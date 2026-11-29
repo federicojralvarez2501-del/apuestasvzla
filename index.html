@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Base Sorteos Venezuela - Pruebas</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .sub { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.1rem; color: #e2e8f0; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
+    input, select, button {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button {
+      margin-top: 14px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+      margin-top: 8px;
+    }
+    .summary {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    ul { margin: 0; padding-left: 18px; line-height: 1.6; color: #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .warn { color: #fbbf24; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Base Inicial de Sorteos (Venezuela)</h1>
+    <p class="sub">Entorno de prueba: Animalitos, Loterías / Triples, Terminales y Tripletas</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Modalidades Incluidas</h2>
+        <ul>
+          <li><strong>Animalitos:</strong> Tableros base (36–38 números/animales) y variantes ampliadas.</li>
+          <li><strong>Loterías y Triples:</strong> Números de 3 cifras (000–999) y variantes.</li>
+          <li><strong>Terminales:</strong> Últimas cifras (00–99) con control de tope propio.</li>
+          <li><strong>Tripletas:</strong> Combinaciones múltiples en un mismo ticket.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Calculadora Rápida de Jugada</h2>
+        <label for="modalidad">Modalidad</label>
+        <select id="modalidad">
+          <option value="Animalitos">Animalitos</option>
+          <option value="Triples / Loterías">Triples / Loterías</option>
+          <option value="Terminales">Terminales</option>
+          <option value="Tripletas">Tripletas</option>
+        </select>
+
+        <label for="sorteo">Sorteo / Referencia</label>
+        <input id="sorteo" type="text" value="Lotto Activo" />
+
+        <label for="jugada">Número / Animal / Combinación</label>
+        <input id="jugada" type="text" placeholder="Ej: 07 o 428 o 01-14-29" />
+
+        <label for="monto">Monto Jugado</label>
+        <input id="monto" type="number" step="0.01" min="0" value="100" />
+
+        <label for="limite">Límite Máximo de Referencia</label>
+        <input id="limite" type="number" step="0.01" min="0" value="5000" />
+
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0;">
+          <div>
+            <label for="comision">% Comisión</label>
+            <input id="comision" type="number" step="0.01" min="0" max="100" value="16" />
+          </div>
+          <div>
+            <label for="participa">% Participación</label>
+            <input id="participa" type="number" step="0.01" min="0" max="100" value="0" />
+          </div>
+        </div>
+
+        <label for="multiplicador">Multiplicador de Pago (referencia)</label>
+        <input id="multiplicador" type="number" step="0.01" min="0" value="30" />
+
+        <button id="btnAgregar">Registrar Jugada de Prueba</button>
+        <button id="btnLimpiar" class="btn-secondary" type="button">Borrar Pruebas</button>
+
+        <div id="aviso" class="summary">Ingresa un monto para ver el cálculo en tiempo real.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Historial Local de Pruebas</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Modalidad</th>
+            <th>Sorteo</th>
+            <th>Jugada</th>
+            <th>Monto</th>
+            <th>Comisión</th>
+            <th>Premio Est.</th>
+          </tr>
+        </thead>
+        <tbody id="tablaRegistros"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "base_sorteos_vzla_v1";
+    const els = {
+      modalidad: document.getElementById("modalidad"),
+      sorteo: document.getElementById("sorteo"),
+      jugada: document.getElementById("jugada"),
+      monto: document.getElementById("monto"),
+      limite: document.getElementById("limite"),
+      comision: document.getElementById("comision"),
+      participa: document.getElementById("participa"),
+      multiplicador: document.getElementById("multiplicador"),
+      aviso: document.getElementById("aviso"),
+      tabla: document.getElementById("tablaRegistros"),
+      btnAgregar: document.getElementById("btnAgregar"),
+      btnLimpiar: document.getElementById("btnLimpiar")
+    };
+
+    function calcular() {
+      const monto = parseFloat(els.monto.value) || 0;
+      const limite = parseFloat(els.limite.value) || 0;
+      const comPct = parseFloat(els.comision.value) || 0;
+      const partPct = parseFloat(els.participa.value) || 0;
+      const mult = parseFloat(els.multiplicador.value) || 0;
+
+      const comision = (monto * comPct) / 100;
+      const participa = (monto * partPct) / 100;
+      const premio = monto * mult;
+      const excede = limite > 0 && monto > limite;
+
+      els.aviso.innerHTML = `
+        Comisión (${comPct}%): <strong>${comision.toFixed(2)}</strong> |
+        Participación (${partPct}%): <strong>${participa.toFixed(2)}</strong><br/>
+        Premio estimado (x${mult}): <strong>${premio.toFixed(2)}</strong>
+        ${excede ? `<br/><span class="warn">Atención: el monto supera el límite de referencia (${limite.toFixed(2)}).</span>` : ""}
+      `;
+      return { monto, comision, participa, premio };
+    }
+
+    function cargarRegistros() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarRegistros(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function renderTabla() {
+      const items = cargarRegistros();
+      els.tabla.innerHTML = items.map(r => `
+        <tr>
+          <td>${r.modalidad}</td>
+          <td>${r.sorteo}</td>
+          <td>${r.jugada || "-"}</td>
+          <td>${r.monto.toFixed(2)}</td>
+          <td>${r.comision.toFixed(2)}</td>
+          <td>${r.premio.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    ["input", "change"].forEach(ev => {
+      [els.monto, els.limite, els.comision, els.participa, els.multiplicador].forEach(inp => {
+        inp.addEventListener(ev, calcular);
+      });
+    });
+
+    els.btnAgregar.addEventListener("click", () => {
+      const calc = calcular();
+      if (calc.monto <= 0) return;
+      const items = cargarRegistros();
+      items.unshift({
+        modalidad: els.modalidad.value,
+        sorteo: els.sorteo.value.trim() || "Sin nombre",
+        jugada: els.jugada.value.trim(),
+        ...calc
+      });
+      guardarRegistros(items);
+      renderTabla();
+    });
+
+    els.btnLimpiar.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderTabla();
+    });
+
+    calcular();
+    renderTabla();
+  </script>
+</body>
+</html>
