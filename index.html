@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Base Sorteos Venezuela - Pruebas</title>
+  <title>Panel Administrativo - Sorteos Venezuela</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -13,6 +13,7 @@
       --accent: #22c55e;
       --accent-hover: #16a34a;
       --border: #334155;
+      --danger: #f87171;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -22,8 +23,36 @@
       color: var(--text);
     }
     .container { max-width: 980px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 1.6rem; }
-    .sub { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
+    .login-box {
+      max-width: 420px;
+      margin: 60px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { color: var(--muted); margin: 0 0 16px; font-size: 0.92rem; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -61,6 +90,12 @@
       color: var(--text);
       margin-top: 8px;
     }
+    .btn-small {
+      width: auto;
+      margin-top: 0;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+    }
     .summary {
       background: #0f172a;
       border: 1px solid var(--border);
@@ -79,21 +114,42 @@
     }
     th { color: var(--muted); font-weight: 600; }
     .warn { color: #fbbf24; font-weight: 600; }
+    .error { color: var(--danger); font-size: 0.88rem; margin-top: 10px; min-height: 18px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Base Inicial de Sorteos (Venezuela)</h1>
-    <p class="sub">Entorno de prueba: Animalitos, Loterías / Triples, Terminales y Tripletas</p>
+  <div id="vistaLogin" class="login-box">
+    <h1>Acceso Administrativo</h1>
+    <p class="sub">Ingresa tu clave para abrir el panel en este enlace.</p>
+    <label for="claveInput">Clave de acceso</label>
+    <input id="claveInput" type="password" placeholder="Escribe tu clave" autocomplete="current-password" />
+    <div id="errorClave" class="error"></div>
+    <button id="btnEntrar" type="button">Entrar al Panel</button>
+    <p class="sub" style="margin-top: 14px; margin-bottom: 0; font-size: 0.82rem;">
+      Clave inicial de prueba (Superadministrativo): <strong>ADMIN2026</strong>
+    </p>
+  </div>
+
+  <div id="vistaPanel" class="container hidden">
+    <div class="topbar">
+      <div>
+        <h1>Panel Administrativo</h1>
+        <p class="sub" style="margin-bottom: 0;">Base de control por clave — Sorteos Venezuela</p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span id="rolBadge" class="badge">SUPERADMINISTRATIVO</span>
+        <button id="btnSalir" class="btn-secondary btn-small" type="button">Salir</button>
+      </div>
+    </div>
 
     <div class="grid">
       <div class="card">
-        <h2>Modalidades Incluidas</h2>
+        <h2>Estructura y Modalidades</h2>
         <ul>
-          <li><strong>Animalitos:</strong> Tableros base (36–38 números/animales) y variantes ampliadas.</li>
-          <li><strong>Loterías y Triples:</strong> Números de 3 cifras (000–999) y variantes.</li>
-          <li><strong>Terminales:</strong> Últimas cifras (00–99) con control de tope propio.</li>
-          <li><strong>Tripletas:</strong> Combinaciones múltiples en un mismo ticket.</li>
+          <li><strong>Acceso por clave:</strong> Un mismo enlace; cada clave abre su nivel y alcance.</li>
+          <li><strong>Jerarquía prevista:</strong> Superadministrativo → Administrativos → Subadministrativos → Taquillas.</li>
+          <li><strong>Modalidades base:</strong> Animalitos, Loterías / Triples, Terminales y Tripletas.</li>
         </ul>
       </div>
 
@@ -133,7 +189,7 @@
         <label for="multiplicador">Multiplicador de Pago (referencia)</label>
         <input id="multiplicador" type="number" step="0.01" min="0" value="30" />
 
-        <button id="btnAgregar">Registrar Jugada de Prueba</button>
+        <button id="btnAgregar" type="button">Registrar Jugada de Prueba</button>
         <button id="btnLimpiar" class="btn-secondary" type="button">Borrar Pruebas</button>
 
         <div id="aviso" class="summary">Ingresa un monto para ver el cálculo en tiempo real.</div>
@@ -160,7 +216,20 @@
 
   <script>
     const STORAGE_KEY = "base_sorteos_vzla_v1";
+    const SESSION_KEY = "sesion_sorteos_vzla_rol";
+
+    const CLAVES_ROLES = {
+      "ADMIN2026": { rol: "SUPERADMINISTRATIVO", etiqueta: "SUPERADMINISTRATIVO" }
+    };
+
     const els = {
+      vistaLogin: document.getElementById("vistaLogin"),
+      vistaPanel: document.getElementById("vistaPanel"),
+      claveInput: document.getElementById("claveInput"),
+      errorClave: document.getElementById("errorClave"),
+      btnEntrar: document.getElementById("btnEntrar"),
+      btnSalir: document.getElementById("btnSalir"),
+      rolBadge: document.getElementById("rolBadge"),
       modalidad: document.getElementById("modalidad"),
       sorteo: document.getElementById("sorteo"),
       jugada: document.getElementById("jugada"),
@@ -174,6 +243,32 @@
       btnAgregar: document.getElementById("btnAgregar"),
       btnLimpiar: document.getElementById("btnLimpiar")
     };
+
+    function mostrarPanel(infoRol) {
+      els.rolBadge.textContent = infoRol.etiqueta;
+      els.vistaLogin.classList.add("hidden");
+      els.vistaPanel.classList.remove("hidden");
+      els.errorClave.textContent = "";
+    }
+
+    function mostrarLogin() {
+      sessionStorage.removeItem(SESSION_KEY);
+      els.vistaPanel.classList.add("hidden");
+      els.vistaLogin.classList.remove("hidden");
+      els.claveInput.value = "";
+      els.claveInput.focus();
+    }
+
+    function intentarLogin() {
+      const clave = els.claveInput.value.trim();
+      const encontrado = CLAVES_ROLES[clave];
+      if (!encontrado) {
+        els.errorClave.textContent = "Clave no válida. Verifica e intenta de nuevo.";
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(encontrado));
+      mostrarPanel(encontrado);
+    }
 
     function calcular() {
       const monto = parseFloat(els.monto.value) || 0;
@@ -222,6 +317,12 @@
       `).join("");
     }
 
+    els.btnEntrar.addEventListener("click", intentarLogin);
+    els.claveInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") intentarLogin();
+    });
+    els.btnSalir.addEventListener("click", mostrarLogin);
+
     ["input", "change"].forEach(ev => {
       [els.monto, els.limite, els.comision, els.participa, els.multiplicador].forEach(inp => {
         inp.addEventListener(ev, calcular);
@@ -246,6 +347,17 @@
       localStorage.removeItem(STORAGE_KEY);
       renderTabla();
     });
+
+    const sesionGuardada = sessionStorage.getItem(SESSION_KEY);
+    if (sesionGuardada) {
+      try {
+        mostrarPanel(JSON.parse(sesionGuardada));
+      } catch {
+        mostrarLogin();
+      }
+    } else {
+      mostrarLogin();
+    }
 
     calcular();
     renderTabla();
