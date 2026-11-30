@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Administrativo - Apuesta VZLA</title>
+  <title>Panel Administrativo - Apuesta VZLA v1.3</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -226,8 +226,8 @@
         color: #000000 !important;
         padding: 0 !important;
         margin: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
+        width: 30ch !important;
+        max-width: 30ch !important;
         height: auto !important;
         zoom: 100% !important;
         transform: none !important;
@@ -237,8 +237,8 @@
       }
       .container, .pos-main-grid, .right-pos-screen {
         display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
+        width: 30ch !important;
+        max-width: 30ch !important;
         min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -253,67 +253,66 @@
       .print-ticket-slip {
         display: block !important;
         position: static !important;
-        font-family: "Arial Narrow", "Segoe UI", "DejaVu Sans", Arial, sans-serif !important;
+        font-family: "Courier New", Consolas, monospace !important;
         font-weight: 600 !important;
-        font-size: 7.5pt !important;
+        font-size: 8pt !important;
         line-height: 1.25 !important;
         color: #000000 !important;
         background: #ffffff !important;
-        padding: 0 2px 10px 2px !important;
+        padding: 0 0 8px 0 !important;
         margin: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
+        width: 30ch !important;
+        max-width: 30ch !important;
         box-sizing: border-box !important;
+        overflow-wrap: break-word !important;
+        word-break: normal !important;
       }
       .slip-brand {
-        text-align: center !important;
         font-weight: 700 !important;
-        font-size: 8pt !important;
-        letter-spacing: 0.3px !important;
+        font-size: 8.5pt !important;
+        text-align: left !important;
       }
       .slip-meta {
         font-weight: 600 !important;
-        font-size: 7.2pt !important;
-        line-height: 1.24 !important;
+        font-size: 8pt !important;
+        line-height: 1.22 !important;
       }
       .slip-sep {
         border-top: 1px dashed #000000 !important;
-        margin: 4px 0 !important;
+        margin: 3px 0 !important;
       }
       .slip-group {
         display: block !important;
-        margin: 3px 0 5px !important;
+        margin: 3px 0 4px !important;
         white-space: normal !important;
-        word-wrap: break-word !important;
-        overflow-wrap: break-word !important;
       }
       .slip-draw-title {
         font-weight: 700 !important;
-        font-size: 7.6pt !important;
+        font-size: 8pt !important;
         margin-bottom: 1px !important;
       }
       .slip-plays {
         font-weight: 600 !important;
-        font-size: 7.4pt !important;
-        line-height: 1.26 !important;
+        font-size: 8pt !important;
+        line-height: 1.24 !important;
       }
       .slip-total {
         font-weight: 700 !important;
-        font-size: 8.4pt !important;
-        margin-top: 3px !important;
+        font-size: 8.5pt !important;
+        margin-top: 2px !important;
       }
       .slip-footer {
-        margin-top: 4px !important;
+        margin-top: 3px !important;
         font-weight: 600 !important;
-        font-size: 7pt !important;
-        line-height: 1.22 !important;
+        font-size: 7.5pt !important;
+        line-height: 1.2 !important;
       }
     }
   </style>
 </head>
 <body>
   <div id="vistaLogin" class="login-box">
-    <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.2</span></h1>
+    <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.3</span></h1>
     <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
     <label for="usuarioLoginInput">Usuario / Código</label>
     <input id="usuarioLoginInput" type="text" placeholder="Ej: SUPER2026, ADMIN1, SUB1, TAQ1" autocomplete="username" />
@@ -334,7 +333,7 @@
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
-        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.2</span></h1>
+        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.3</span></h1>
         <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -1966,7 +1965,7 @@
 
     function cambiarPestana(pestana) {
       if (perfilActual && perfilActual.tipo === "TAQUILLA") {
-        pestana = "jugadas";
+        pestana = pestana === "jerarquia" ? "jerarquia" : "jugadas";
       }
       if (pestana === "sorteos" && (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO")) {
         pestana = "jerarquia";
@@ -1992,7 +1991,7 @@
       const nombreMostrar = usuario.nombre || usuario.codigo;
       els.rolBadge.textContent = usuario.tipo === "TAQUILLA" ? `TAQUILLA · ${nombreMostrar}` : `${usuario.tipo} (${nombreMostrar})`;
       els.alcanceTexto.textContent = usuario.tipo === "TAQUILLA"
-        ? `Taquilla abierta: ${nombreMostrar}`
+        ? `Taquilla abierta: ${nombreMostrar} — Clic para ver Cuadre y Tickets`
         : `Sesión activa: ${nombreMostrar} (${usuario.codigo})`;
       els.vistaLogin.classList.add("hidden");
       els.vistaPanel.classList.remove("hidden");
@@ -2101,8 +2100,26 @@
 
     els.btnReiniciarDrill.addEventListener("click", () => {
       inicializarDrillParaPerfil();
-      renderJerarquiaDrill();
+    renderJerarquiaDrill();
     });
+
+    if (els.rolBadge) {
+      els.rolBadge.style.cursor = "pointer";
+      els.rolBadge.addEventListener("click", () => {
+        if (!perfilActual || perfilActual.tipo !== "TAQUILLA") return;
+        const estaEnJerarquia = !els.seccionJerarquia.classList.contains("hidden");
+        cambiarPestana(estaEnJerarquia ? "jugadas" : "jerarquia");
+      });
+    }
+
+    if (els.alcanceTexto) {
+      els.alcanceTexto.style.cursor = "pointer";
+      els.alcanceTexto.addEventListener("click", () => {
+        if (!perfilActual || perfilActual.tipo !== "TAQUILLA") return;
+        const estaEnJerarquia = !els.seccionJerarquia.classList.contains("hidden");
+        cambiarPestana(estaEnJerarquia ? "jugadas" : "jerarquia");
+      });
+    }
 
     if (els.filtroTicketsTaquillaSelect) {
       els.filtroTicketsTaquillaSelect.addEventListener("change", () => {
@@ -2239,7 +2256,7 @@
           const nombreMostrar = usuarioActualizado.nombre || usuarioActualizado.codigo;
           els.rolBadge.textContent = usuarioActualizado.tipo === "TAQUILLA" ? `TAQUILLA · ${nombreMostrar}` : `${usuarioActualizado.tipo} (${nombreMostrar})`;
           els.alcanceTexto.textContent = usuarioActualizado.tipo === "TAQUILLA"
-            ? `Taquilla abierta: ${nombreMostrar}`
+            ? `Taquilla abierta: ${nombreMostrar} — Clic para ver Cuadre y Tickets`
             : `Sesión activa: ${nombreMostrar} (${usuarioActualizado.codigo})`;
         }
         const editadoCod = codigoEditando;
