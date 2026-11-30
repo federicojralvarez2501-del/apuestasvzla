@@ -17,7 +17,7 @@
       --danger: #ef4444;
       --active-tab: #2563eb;
     }
-- { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
     .container { max-width: 1280px; margin: 0 auto; }
     .login-box {
@@ -93,7 +93,6 @@
     .hidden { display: none !important; }
     .ruta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.86rem; color: var(--muted); }
 
-    /* TAQUILLA POS: MARGEN IZQUIERDO ANIMALITOS + PANTALLA DERECHA */
     .pos-top-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 10px; background: var(--card); border: 1px solid var(--border);
@@ -111,7 +110,6 @@
       .pos-main-grid { grid-template-columns: 1fr; }
     }
 
-    /* MARGEN IZQUIERDO HACIA ABAJO */
     .left-animals-rail {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px;
     }
@@ -134,7 +132,6 @@
       background: rgba(34, 197, 94, 0.25); border-color: #22c55e; color: #86efac; font-weight: 800;
     }
 
-    /* PANTALLA DERECHA: CAPTURA + TICKET EN CURSO */
     .right-pos-screen {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 12px; display: flex; flex-direction: column; min-height: 560px;
@@ -184,7 +181,6 @@
   </style>
 </head>
 <body>
-  <!-- LOGIN -->
   <div id="vistaLogin" class="login-box">
     <h1>Acceso al Sistema</h1>
     <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
@@ -197,14 +193,13 @@
 
     <div class="summary" style="font-size: 0.8rem;">
       <strong>Claves de prueba:</strong><br/>
-- Superadministrador: <strong>SUPER2026</strong><br/>
-- Administrativo 1: <strong>ADMIN1</strong><br/>
-- Subadministrativo 1: <strong>SUB1</strong><br/>
-- Taquilla 1: <strong>TAQ1</strong>
+      • Superadministrador: <strong>SUPER2026</strong><br/>
+      • Administrativo 1: <strong>ADMIN1</strong><br/>
+      • Subadministrativo 1: <strong>SUB1</strong><br/>
+      • Taquilla 1: <strong>TAQ1</strong>
     </div>
   </div>
 
-  <!-- PANEL PRINCIPAL -->
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
@@ -227,7 +222,6 @@
       <button id="tabJugadas" class="tab-btn" type="button">Taquilla / Venta</button>
     </div>
 
-    <!-- PESTAÑA 1: JERARQUÍA -->
     <div id="seccionJerarquia">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -263,7 +257,6 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 2: USUARIOS Y TOPES -->
     <div id="seccionUsuarios" class="hidden">
       <div class="grid">
         <div class="card">
@@ -365,7 +358,6 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 3: SORTEOS Y PREMIAR (EXCLUSIVA SUPERADMIN) -->
     <div id="seccionSorteos" class="hidden">
       <div class="grid">
         <div class="card">
@@ -416,7 +408,6 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 4: VENTA EN TAQUILLA -->
     <div id="seccionJugadas" class="hidden">
       <div class="pos-top-bar">
         <div class="pos-meta-group">
@@ -439,7 +430,6 @@
       </div>
 
       <div class="pos-main-grid">
-        <!-- MARGEN IZQUIERDO HACIA ABAJO: ANIMALITOS -->
         <div class="left-animals-rail">
           <div class="left-rail-title">
             <span>ANIMALITOS</span>
@@ -448,7 +438,6 @@
           <div id="figurasGrid" class="animals-vertical-list"></div>
         </div>
 
-        <!-- PANTALLA DERECHA: MODALIDAD / SORTEO / NÚMERO / MONTO + TICKET -->
         <div class="right-pos-screen">
           <div class="capture-strip">
             <div class="cap-field">
@@ -526,7 +515,6 @@
     const MONTO_BASE = 50;
     const MINUTOS_CIERRE = 5;
 
-    // Orden vertical en margen izquierdo: 00, 0, 1..36
     const FIGURAS_RAPIDAS = [
       { code: "00", name: "BALLENA" }, { code: "0", name: "DELFIN" },
       { code: "1", name: "CARNERO" }, { code: "2", name: "TORO" },
@@ -1706,7 +1694,6 @@
       restaurarRespaldoJson(f);
     });
 
-
     els.tabJerarquia.addEventListener("click", () => cambiarPestana("jerarquia"));
     els.tabUsuarios.addEventListener("click", () => cambiarPestana("usuarios"));
     els.tabSorteos.addEventListener("click", () => cambiarPestana("sorteos"));
@@ -1730,7 +1717,6 @@
       renderFigurasRapidas();
     });
 
-    // Número -> Enter -> Monto (seleccionado listo para sobrescribir)
     els.jugada.addEventListener("keydown", e => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -1739,7 +1725,6 @@
       }
     });
 
-    // Monto -> Enter -> Agrega a la pantalla derecha y vuelve a Número
     els.monto.addEventListener("keydown", e => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -1791,7 +1776,6 @@
           els.estadoUsuario.innerHTML = `<span class="warn">Debes indicar la clave de acceso.</span>`;
           return;
         }
-
 
         const actualObj = usuarios[idx];
         const nombreFinal = nombre || actualObj.nombre || actualObj.codigo;
