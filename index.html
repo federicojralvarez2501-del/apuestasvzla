@@ -154,7 +154,7 @@
     .capture-strip {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
       background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px; margin-bottom: 10px;
+      padding: 10px; margin-bottom: 8px;
     }
     .cap-field { display: flex; flex-direction: column; }
     .cap-field label { margin: 0 0 3px; font-size: 0.76rem; font-weight: 700; }
@@ -169,10 +169,30 @@
       margin: 0; height: 38px; width: auto; padding: 0 12px;
       background: #334155; color: #f8fafc; font-size: 0.85rem;
     }
+    .multi-draws-bar {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; margin-bottom: 10px;
+    }
+    .multi-draws-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 6px; font-size: 0.76rem; color: var(--muted); font-weight: 700;
+    }
+    .multi-draws-chips {
+      display: flex; flex-wrap: wrap; gap: 5px; max-height: 74px; overflow-y: auto;
+    }
+    .draw-chip-btn {
+      width: auto; margin: 0; padding: 4px 8px; border-radius: 5px; font-size: 0.75rem;
+      font-weight: 700; background: #131c31; color: #cbd5e1; border: 1px solid #334155;
+    }
+    .draw-chip-btn:hover:not(:disabled) { border-color: #60a5fa; color: #ffffff; }
+    .draw-chip-btn.active {
+      background: rgba(37, 99, 235, 0.32); border-color: #60a5fa; color: #ffffff;
+    }
+    .draw-chip-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .ticket-table-box {
       flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;
-      background: var(--panel-dark); min-height: 340px;
+      background: var(--panel-dark); min-height: 300px;
     }
     .ticket-table-box th { background: #162033; position: sticky; top: 0; z-index: 1; }
 
@@ -226,16 +246,17 @@
         background: #ffffff !important;
         box-shadow: none !important;
       }
-      .topbar, .tabs, .pos-top-bar, .left-animals-rail, .capture-strip,
+      .topbar, .tabs, .pos-top-bar, .left-animals-rail, .capture-strip, .multi-draws-bar,
       .ticket-table-box, .pos-bottom-bar, #avisoPos, #comprobanteGuardado {
         display: none !important;
       }
       .print-ticket-slip {
         display: block !important;
         position: static !important;
-        font-family: "Courier New", Courier, monospace !important;
-        font-size: 7.4pt !important;
-        line-height: 1.24 !important;
+        font-family: "Arial Narrow", "Segoe UI", "DejaVu Sans", Arial, sans-serif !important;
+        font-weight: 600 !important;
+        font-size: 7.5pt !important;
+        line-height: 1.25 !important;
         color: #000000 !important;
         background: #ffffff !important;
         padding: 0 2px 10px 2px !important;
@@ -247,12 +268,13 @@
       .slip-brand {
         text-align: center !important;
         font-weight: 700 !important;
-        font-size: 7.8pt !important;
-        letter-spacing: 0.4px !important;
+        font-size: 8pt !important;
+        letter-spacing: 0.3px !important;
       }
       .slip-meta {
-        font-size: 7pt !important;
-        line-height: 1.22 !important;
+        font-weight: 600 !important;
+        font-size: 7.2pt !important;
+        line-height: 1.24 !important;
       }
       .slip-sep {
         border-top: 1px dashed #000000 !important;
@@ -267,22 +289,24 @@
       }
       .slip-draw-title {
         font-weight: 700 !important;
-        font-size: 7.4pt !important;
+        font-size: 7.6pt !important;
         margin-bottom: 1px !important;
       }
       .slip-plays {
-        font-size: 7.2pt !important;
-        line-height: 1.25 !important;
+        font-weight: 600 !important;
+        font-size: 7.4pt !important;
+        line-height: 1.26 !important;
       }
       .slip-total {
         font-weight: 700 !important;
-        font-size: 8.2pt !important;
+        font-size: 8.4pt !important;
         margin-top: 3px !important;
       }
       .slip-footer {
         margin-top: 4px !important;
-        font-size: 6.8pt !important;
-        line-height: 1.2 !important;
+        font-weight: 600 !important;
+        font-size: 7pt !important;
+        line-height: 1.22 !important;
       }
     }
   </style>
@@ -564,8 +588,8 @@
               </select>
             </div>
             <div class="cap-field">
-              <label for="sorteoSel">Sorteo</label>
-              <select id="sorteoSel" style="width:200px;"></select>
+              <label for="sorteoSel">Sorteo Base</label>
+              <select id="sorteoSel" style="width:190px;"></select>
             </div>
             <div class="cap-field">
               <label for="jugada">Número / Animal (Enter)</label>
@@ -577,6 +601,14 @@
             </div>
             <button id="btnAgregarLinea" class="btn-add-pos" type="button">+ Agregar</button>
             <button id="btnLimpiarSeleccion" class="btn-clr-pos" type="button">Limpiar</button>
+          </div>
+
+          <div class="multi-draws-bar">
+            <div class="multi-draws-header">
+              <span>VARIAS HORAS / SORTEOS (marca 2 o más para cargar los mismos animales a todas esas horas): <strong id="contadorHorasMulti" class="ok">0 marcadas</strong></span>
+              <button id="btnLimpiarHorasMulti" type="button" class="btn-link" style="padding:3px 8px; font-size:0.74rem;">Limpiar horas</button>
+            </div>
+            <div id="listaHorasMulti" class="multi-draws-chips"></div>
           </div>
 
           <div class="ticket-table-box">
@@ -685,6 +717,7 @@
 
     let perfilActual = null;
     let seleccionFiguras = new Set();
+    let seleccionHorasMulti = new Set();
     let carritoTicket = [];
     let ultimoTicketEmitido = null;
     let drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
@@ -768,6 +801,9 @@
       posKpiTotal: document.getElementById("posKpiTotal"),
       modalidad: document.getElementById("modalidad"),
       sorteoSel: document.getElementById("sorteoSel"),
+      contadorHorasMulti: document.getElementById("contadorHorasMulti"),
+      btnLimpiarHorasMulti: document.getElementById("btnLimpiarHorasMulti"),
+      listaHorasMulti: document.getElementById("listaHorasMulti"),
       jugada: document.getElementById("jugada"),
       monto: document.getElementById("monto"),
       btnAgregarLinea: document.getElementById("btnAgregarLinea"),
@@ -1037,6 +1073,35 @@
       });
     }
 
+    function renderHorasMulti() {
+      if (!els.listaHorasMulti || !els.contadorHorasMulti) return;
+      const sorteos = cargarSorteos();
+      const idsValidos = new Set(sorteos.map(s => s.id));
+      Array.from(seleccionHorasMulti).forEach(id => {
+        if (!idsValidos.has(id)) seleccionHorasMulti.delete(id);
+      });
+
+      els.contadorHorasMulti.textContent = `${seleccionHorasMulti.size} marcadas`;
+      els.listaHorasMulti.innerHTML = sorteos.map(s => {
+        const cerrado = estaSorteoCerrado(s.hora);
+        const activa = seleccionHorasMulti.has(s.id);
+        return `
+          <button type="button" class="draw-chip-btn ${activa ? "active" : ""}" data-hora-multi="${s.id}" ${cerrado ? "disabled" : ""}>
+            ${s.nombre} ${s.hora}${cerrado ? " (Cerr.)" : ""}
+          </button>
+        `;
+      }).join("");
+
+      els.listaHorasMulti.querySelectorAll("[data-hora-multi]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.horaMulti;
+          if (seleccionHorasMulti.has(id)) seleccionHorasMulti.delete(id);
+          else seleccionHorasMulti.add(id);
+          renderHorasMulti();
+        });
+      });
+    }
+
     function resetearCapturaRapida() {
       seleccionFiguras.clear();
       els.jugada.value = "";
@@ -1110,11 +1175,22 @@
 
     function agregarJugadasAlCarrito() {
       const mod = els.modalidad.value;
-      const sorteoObj = cargarSorteos().find(s => s.id === els.sorteoSel.value);
-      if (!sorteoObj) return;
-      if (estaSorteoCerrado(sorteoObj.hora)) {
-        els.avisoPos.innerHTML = `<span class="warn">Sorteo cerrado (cierra a las ${calcularHoraCierre(sorteoObj.hora)}).</span>`;
-        return;
+      const sorteosCatalogo = cargarSorteos();
+      const idsDestino = seleccionHorasMulti.size
+        ? Array.from(seleccionHorasMulti)
+        : [els.sorteoSel.value].filter(Boolean);
+
+      const sorteosDestino = idsDestino
+        .map(id => sorteosCatalogo.find(s => s.id === id))
+        .filter(Boolean);
+
+      if (!sorteosDestino.length) return;
+
+      for (const sObj of sorteosDestino) {
+        if (estaSorteoCerrado(sObj.hora)) {
+          els.avisoPos.innerHTML = `<span class="warn">El sorteo ${sObj.nombre} ${sObj.hora} ya cerró (5 minutos antes).</span>`;
+          return;
+        }
       }
 
       const monto = parseFloat(els.monto.value) || 0;
@@ -1142,43 +1218,52 @@
         return;
       }
 
-      const sorteoTexto = `${sorteoObj.nombre} ${sorteoObj.hora}`;
-
       if (mod === "Tripletas") {
         const unicos = Array.from(new Set(rawTokens));
         if (unicos.length !== 3) {
           els.avisoPos.innerHTML = `<span class="warn">La Tripleta requiere 3 animales distintos (tienes ${unicos.length}).</span>`;
           return;
         }
-        for (const c of unicos) {
-          const err = validarCupoAnimal(sorteoObj.id, c, monto);
-          if (err) { els.avisoPos.innerHTML = `<span class="warn">${err}</span>`; return; }
+        for (const sObj of sorteosDestino) {
+          for (const c of unicos) {
+            const err = validarCupoAnimal(sObj.id, c, monto);
+            if (err) { els.avisoPos.innerHTML = `<span class="warn">${err}</span>`; return; }
+          }
         }
-        carritoTicket.push({
-          modalidad: "Tripletas",
-          sorteoId: sorteoObj.id,
-          sorteo: `${sorteoTexto} · Tripleta (50x)`,
-          jugadaVisual: unicos.map(etiquetaAnimal).join(" · "),
-          monto,
-          premio: 0
-        });
-        els.avisoPos.innerHTML = `<span class="ok">Agregada Tripleta por ${monto.toFixed(2)} Bs.</span>`;
-      } else {
-        for (const c of rawTokens) {
-          const err = validarCupoAnimal(sorteoObj.id, c, monto);
-          if (err) { els.avisoPos.innerHTML = `<span class="warn">${err}</span>`; return; }
-        }
-        rawTokens.forEach(code => {
+        sorteosDestino.forEach(sObj => {
+          const sorteoTexto = `${sObj.nombre} ${sObj.hora}`;
           carritoTicket.push({
-            modalidad: "Animalitos",
-            sorteoId: sorteoObj.id,
-            sorteo: sorteoTexto,
-            jugadaVisual: etiquetaAnimal(code),
+            modalidad: "Tripletas",
+            sorteoId: sObj.id,
+            sorteo: `${sorteoTexto} · Tripleta (50x)`,
+            jugadaVisual: unicos.map(etiquetaAnimal).join(" · "),
             monto,
             premio: 0
           });
         });
-        els.avisoPos.innerHTML = `<span class="ok">Agregadas ${rawTokens.length} jugada(s) de ${sorteoTexto} a ${monto.toFixed(2)} Bs.</span>`;
+        els.avisoPos.innerHTML = `<span class="ok">Agregada Tripleta en ${sorteosDestino.length} hora(s) a ${monto.toFixed(2)} Bs.</span>`;
+      } else {
+        for (const sObj of sorteosDestino) {
+          for (const c of rawTokens) {
+            const err = validarCupoAnimal(sObj.id, c, monto);
+            if (err) { els.avisoPos.innerHTML = `<span class="warn">${err}</span>`; return; }
+          }
+        }
+        sorteosDestino.forEach(sObj => {
+          const sorteoTexto = `${sObj.nombre} ${sObj.hora}`;
+          rawTokens.forEach(code => {
+            carritoTicket.push({
+              modalidad: "Animalitos",
+              sorteoId: sObj.id,
+              sorteo: sorteoTexto,
+              jugadaVisual: etiquetaAnimal(code),
+              monto,
+              premio: 0
+            });
+          });
+        });
+        const horasResumen = sorteosDestino.map(s => `${s.nombre} ${s.hora}`).join(", ");
+        els.avisoPos.innerHTML = `<span class="ok">Agregadas ${rawTokens.length} jugada(s) en [${horasResumen}] a ${monto.toFixed(2)} Bs.</span>`;
       }
 
       renderCarritoTicket();
@@ -1188,11 +1273,106 @@
     function formatearJugadaAbreviada(j) {
       const codigos = extraerCodigosDeJugada(j.jugada);
       const base = codigos.length
-        ? codigos.map(abreviaturaAnimal).join("·")
+        ? codigos.map(abreviaturaAnimal).join(", ")
         : String(j.jugada || "");
       const prefijo = j.modalidad === "Tripletas" ? "TRP(" + base + ")" : base;
       const montoFmt = Number(j.monto || 0).toFixed(2);
       return `${prefijo} x${montoFmt}`;
+    }
+
+    function unirEtiquetasHoras(etiquetas) {
+      if (!etiquetas.length) return "";
+      if (etiquetas.length === 1) return etiquetas[0];
+      const parsed = etiquetas.map(txt => {
+        const m = txt.match(/^(.*?)\s+(\d{2}:\d{2})$/);
+        return m ? { nombre: m[1].trim(), hora: m[2], raw: txt } : { nombre: "", hora: "", raw: txt };
+      });
+      const todosConHora = parsed.every(p => p.hora);
+      const mismoNombre = parsed.every(p => p.nombre && p.nombre === parsed[0].nombre);
+      if (todosConHora && mismoNombre) {
+        const horas = parsed.map(p => p.hora);
+        const ultima = horas.pop();
+        return `${parsed[0].nombre} ${horas.join(", ")} y ${ultima}`;
+      }
+      const copia = [...etiquetas];
+      const ult = copia.pop();
+      return `${copia.join(", ")} y ${ult}`;
+    }
+
+    function construirBloquesAgrupadosTicket(ticket) {
+      const porSorteo = [];
+      const mapaSorteo = new Map();
+
+      (ticket.jugadas || []).forEach(j => {
+        const sorteoBase = String(j.sorteo || "").replace(/\s*·\s*Tripleta.*$/i, "").trim();
+        const claveSorteo = `${j.sorteoId || ""}||${sorteoBase}||${j.modalidad || ""}`;
+        if (!mapaSorteo.has(claveSorteo)) {
+          const obj = {
+            sorteoId: j.sorteoId || "",
+            sorteo: sorteoBase,
+            modalidad: j.modalidad || "Animalitos",
+            items: []
+          };
+          mapaSorteo.set(claveSorteo, obj);
+          porSorteo.push(obj);
+        }
+        mapaSorteo.get(claveSorteo).items.push(formatearJugadaAbreviada(j));
+      });
+
+      const gruposFirmas = [];
+      const mapaFirma = new Map();
+
+      porSorteo.forEach(s => {
+        const firma = `${s.modalidad}||${s.items.join("|")}`;
+        if (!mapaFirma.has(firma)) {
+          const g = {
+            sorteos: [s.sorteo],
+            modalidad: s.modalidad,
+            items: [...s.items]
+          };
+          mapaFirma.set(firma, g);
+          gruposFirmas.push(g);
+        } else {
+          mapaFirma.get(firma).sorteos.push(s.sorteo);
+        }
+      });
+
+      const bloquesFinales = [];
+      gruposFirmas.forEach(g => {
+        if (g.sorteos.length > 1) {
+          const setComun = new Set(g.items);
+          const extrasPorHora = [];
+          g.sorteos.forEach(etqHora => {
+            const itemsHora = porSorteo
+              .filter(s => s.sorteo === etqHora && s.modalidad === g.modalidad)
+              .flatMap(s => s.items);
+            const distintos = itemsHora.filter(it => !setComun.has(it));
+            if (distintos.length) {
+              extrasPorHora.push({ sorteo: etqHora, modalidad: g.modalidad, items: distintos });
+            }
+          });
+          bloquesFinales.push({
+            titulo: unirEtiquetasHoras(g.sorteos),
+            modalidad: g.modalidad,
+            items: g.items
+          });
+          extrasPorHora.forEach(ex => {
+            bloquesFinales.push({
+              titulo: ex.sorteo,
+              modalidad: ex.modalidad,
+              items: ex.items
+            });
+          });
+        } else {
+          bloquesFinales.push({
+            titulo: g.sorteos[0],
+            modalidad: g.modalidad,
+            items: g.items
+          });
+        }
+      });
+
+      return bloquesFinales;
     }
 
     function renderComprobanteImpresion(ticket) {
@@ -1201,26 +1381,14 @@
       const taqObj = usuarios.find(u => u.codigo === ticket.taquilla);
       const nombreTaquilla = (taqObj && taqObj.nombre ? taqObj.nombre : ticket.taquilla).toUpperCase();
       const totalBs = (ticket.jugadas || []).reduce((s, x) => s + (Number(x.monto) || 0), 0);
+      const bloques = construirBloquesAgrupadosTicket(ticket);
 
-      const grupos = [];
-      const mapaGrupos = new Map();
-      (ticket.jugadas || []).forEach(j => {
-        const sorteoBase = String(j.sorteo || "").replace(/\s*·\s*Tripleta.*$/i, "").trim();
-        const clave = `${j.sorteoId || ""}||${sorteoBase}||${j.modalidad || ""}`;
-        if (!mapaGrupos.has(clave)) {
-          const g = { sorteo: sorteoBase, modalidad: j.modalidad, items: [] };
-          mapaGrupos.set(clave, g);
-          grupos.push(g);
-        }
-        mapaGrupos.get(clave).items.push(formatearJugadaAbreviada(j));
-      });
-
-      const gruposHtml = grupos.map(g => {
-        const tagMod = g.modalidad === "Tripletas" ? " [TRP 50X]" : "";
+      const gruposHtml = bloques.map(b => {
+        const tagMod = b.modalidad === "Tripletas" ? " [TRP 50X]" : "";
         return `
           <div class="slip-group">
-            <div class="slip-draw-title">${g.sorteo}${tagMod}</div>
-            <div class="slip-plays">${g.items.join(" · ")}</div>
+            <div class="slip-draw-title">${b.titulo}${tagMod}</div>
+            <div class="slip-plays">${b.items.join(" , ")}</div>
           </div>
         `;
       }).join("");
@@ -1302,11 +1470,12 @@
         return;
       }
       const totalBs = ticket.jugadas.reduce((s, x) => s + x.monto, 0);
+      const bloques = construirBloquesAgrupadosTicket(ticket);
       const lineas = [
         `*APUESTA VZLA · ${ticket.ticketId}*`,
         `Fecha: ${ticket.fechaHora}`,
         `------------------------`,
-        ...ticket.jugadas.map(j => `• ${j.sorteo}: *${j.jugada}* — ${j.monto.toFixed(2)}`),
+        ...bloques.flatMap(b => [`*${b.titulo}*`, b.items.join(", ")]),
         `------------------------`,
         `*TOTAL: ${totalBs.toFixed(2)}*`
       ];
@@ -1709,6 +1878,7 @@
         const abierta = Array.from(els.sorteoSel.options).find(o => !o.disabled);
         if (abierta) els.sorteoSel.value = abierta.value;
       }
+      renderHorasMulti();
 
       if (perfilActual && perfilActual.tipo === "TAQUILLA") {
         els.taquillaOrigen.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.nombre || perfilActual.codigo}</option>`;
@@ -1829,6 +1999,7 @@
       els.errorClave.textContent = "";
       inicializarDrillParaPerfil();
       renderFigurasRapidas();
+      renderHorasMulti();
       renderCarritoTicket();
       els.monto.value = String(MONTO_BASE);
       cambiarPestana(usuario.tipo === "TAQUILLA" ? "jugadas" : "jerarquia");
@@ -1930,13 +2101,28 @@
 
     els.btnReiniciarDrill.addEventListener("click", () => {
       inicializarDrillParaPerfil();
-    renderJerarquiaDrill();
+      renderJerarquiaDrill();
     });
 
     if (els.filtroTicketsTaquillaSelect) {
       els.filtroTicketsTaquillaSelect.addEventListener("change", () => {
         drillEstado.ticketSel = null;
         renderJerarquiaDrill();
+      });
+    }
+
+    if (els.btnLimpiarHorasMulti) {
+      els.btnLimpiarHorasMulti.addEventListener("click", () => {
+        seleccionHorasMulti.clear();
+        renderHorasMulti();
+      });
+    }
+
+    if (els.sorteoSel) {
+      els.sorteoSel.addEventListener("change", () => {
+        if (!seleccionHorasMulti.size && els.sorteoSel.value) {
+          renderHorasMulti();
+        }
       });
     }
 
@@ -1972,6 +2158,8 @@
     els.btnLimpiarSeleccion.addEventListener("click", resetearCapturaRapida);
     els.btnVaciarCarrito.addEventListener("click", () => {
       carritoTicket = [];
+      seleccionHorasMulti.clear();
+      renderHorasMulti();
       renderCarritoTicket();
       els.avisoPos.innerHTML = "Ticket en curso vaciado.";
     });
