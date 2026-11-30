@@ -178,37 +178,71 @@
       margin-top: 10px; background: #0f172a; border: 1px solid #22c55e;
       border-radius: 8px; padding: 10px 12px; font-size: 0.85rem;
     }
+    .print-ticket-slip {
+      display: none;
+    }
     @media print {
-      body {
+      @page {
+        margin: 0;
+        size: auto;
+      }
+      html, body {
         background: #ffffff !important;
         color: #000000 !important;
         padding: 0 !important;
         margin: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+      .container, .pos-main-grid, .right-pos-screen {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
       }
       .topbar, .tabs, .pos-top-bar, .left-animals-rail, .capture-strip,
-      .pos-bottom-bar, #avisoPos, .ticket-table-box th:last-child,
-      .ticket-table-box td:last-child {
+      .ticket-table-box, .pos-bottom-bar, #avisoPos, #comprobanteGuardado {
         display: none !important;
       }
-      .pos-main-grid {
+      .print-ticket-slip {
         display: block !important;
-      }
-      .right-pos-screen, .ticket-saved-box {
+        font-family: "Courier New", Courier, monospace !important;
+        font-size: 9.5pt !important;
+        line-height: 1.32 !important;
+        color: #000000 !important;
         background: #ffffff !important;
-        color: #000000 !important;
-        border: none !important;
-        box-shadow: none !important;
-        min-height: auto !important;
-        padding: 0 !important;
+        padding: 4px 6px 14px 4px !important;
         margin: 0 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
       }
-      .ticket-saved-box {
-        display: block !important;
-        font-size: 12pt !important;
-        line-height: 1.5 !important;
+      .slip-center {
+        text-align: center !important;
       }
-      .ticket-saved-box .ok, .ticket-saved-box strong {
-        color: #000000 !important;
+      .slip-bold {
+        font-weight: 700 !important;
+      }
+      .slip-sep {
+        border-top: 1px dashed #000000 !important;
+        margin: 5px 0 !important;
+      }
+      .slip-item {
+        margin: 3px 0 !important;
+        word-break: break-word !important;
+      }
+      .slip-total {
+        font-weight: 700 !important;
+        font-size: 10.5pt !important;
+        margin-top: 4px !important;
+      }
+      .slip-footer {
+        margin-top: 6px !important;
+        font-size: 8.5pt !important;
       }
     }
   </style>
@@ -533,6 +567,7 @@
           </div>
 
           <div id="comprobanteGuardado" class="ticket-saved-box hidden"></div>
+          <div id="comprobanteImpresion" class="print-ticket-slip" aria-hidden="true"></div>
         </div>
       </div>
     </div>
@@ -695,7 +730,8 @@
       btnVaciarCarrito: document.getElementById("btnVaciarCarrito"),
       btnWhatsappTicket: document.getElementById("btnWhatsappTicket"),
       btnGuardarTicket: document.getElementById("btnGuardarTicket"),
-      comprobanteGuardado: document.getElementById("comprobanteGuardado")
+      comprobanteGuardado: document.getElementById("comprobanteGuardado"),
+      comprobanteImpresion: document.getElementById("comprobanteImpresion")
     };
 
     function actualizarReloj() {
@@ -1082,6 +1118,30 @@
       resetearCapturaRapida();
     }
 
+    function renderComprobanteImpresion(ticket) {
+      if (!ticket || !els.comprobanteImpresion) return;
+      const usuarios = cargarUsuarios();
+      const taqObj = usuarios.find(u => u.codigo === ticket.taquilla);
+      const agenciaNombre = (taqObj && taqObj.nombre ? taqObj.nombre : ticket.taquilla).toUpperCase();
+      const totalBs = (ticket.jugadas || []).reduce((s, x) => s + (Number(x.monto) || 0), 0);
+      const lineasHtml = (ticket.jugadas || []).map(j => {
+        const modLabel = j.modalidad === "Tripletas" ? "TRIPLETA 50X" : "ANIMALITO";
+        return `<div class="slip-item"><strong>${j.sorteo}</strong> [${modLabel}]<br/>${j.jugada} — <strong>Bs. ${Number(j.monto).toFixed(2)}</strong></div>`;
+      }).join("");
+
+      els.comprobanteImpresion.innerHTML = `
+        <div class="slip-center slip-bold">*** SORTEOS VENEZUELA ***</div>
+        <div>Ticket: <strong>${ticket.ticketId}</strong></div>
+        <div>Taquilla: ${ticket.taquilla} · ${agenciaNombre}</div>
+        <div>Fecha: ${ticket.fechaHora}</div>
+        <div class="slip-sep"></div>
+        ${lineasHtml}
+        <div class="slip-sep"></div>
+        <div class="slip-total">TOTAL TICKET VES: ${totalBs.toFixed(2)}</div>
+        <div class="slip-footer">El ticket caduca a los 3 dias. Conserve su comprobante.</div>
+      `;
+    }
+
     function guardarTicketSinImprimir() {
       if (!carritoTicket.length) {
         els.avisoPos.innerHTML = `<span class="warn">No hay jugadas en el ticket para guardar.</span>`;
@@ -1121,6 +1181,7 @@
       ultimoTicketEmitido = cargarTickets().find(x => x.ticketId === codigoTicket) || nuevoTicket;
 
       const totalBs = nuevoTicket.jugadas.reduce((s, x) => s + x.monto, 0);
+      renderComprobanteImpresion(ultimoTicketEmitido);
       els.comprobanteGuardado.classList.remove("hidden");
       els.comprobanteGuardado.innerHTML = `
         <span class="ok">Ticket guardado: <strong>${nuevoTicket.ticketId}</strong></span> · Taquilla: <strong>${nuevoTicket.taquilla}</strong> · Total: <strong>${totalBs.toFixed(2)} Bs.</strong><br/>
