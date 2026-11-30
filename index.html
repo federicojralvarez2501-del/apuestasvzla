@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Administrativo - Sorteos Venezuela</title>
+  <title>Panel Administrativo - Apuesta VZLA</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -92,6 +92,21 @@
     .error { color: var(--danger); font-size: 0.86rem; margin-top: 8px; min-height: 18px; }
     .hidden { display: none !important; }
     .ruta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.86rem; color: var(--muted); }
+    .taq-report-toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin: 10px 0 8px;
+    }
+    .taq-filter-group {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .taq-filter-group select {
+      width: auto; min-width: 210px; padding: 6px 10px; font-size: 0.85rem;
+    }
+    .pill-anulado {
+      display: inline-block; background: rgba(245, 158, 11, 0.18); color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4); padding: 2px 8px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700;
+    }
 
     .pos-top-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
@@ -219,48 +234,62 @@
         display: block !important;
         position: static !important;
         font-family: "Courier New", Courier, monospace !important;
-        font-size: 9.5pt !important;
-        line-height: 1.35 !important;
+        font-size: 7.4pt !important;
+        line-height: 1.24 !important;
         color: #000000 !important;
         background: #ffffff !important;
-        padding: 0 4px 12px 2px !important;
+        padding: 0 2px 10px 2px !important;
         margin: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
       }
-      .slip-center {
+      .slip-brand {
         text-align: center !important;
-      }
-      .slip-bold {
         font-weight: 700 !important;
+        font-size: 7.8pt !important;
+        letter-spacing: 0.4px !important;
+      }
+      .slip-meta {
+        font-size: 7pt !important;
+        line-height: 1.22 !important;
       }
       .slip-sep {
         border-top: 1px dashed #000000 !important;
-        margin: 5px 0 !important;
-      }
-      .slip-item {
-        display: block !important;
         margin: 4px 0 !important;
+      }
+      .slip-group {
+        display: block !important;
+        margin: 3px 0 5px !important;
         white-space: normal !important;
         word-wrap: break-word !important;
         overflow-wrap: break-word !important;
       }
+      .slip-draw-title {
+        font-weight: 700 !important;
+        font-size: 7.4pt !important;
+        margin-bottom: 1px !important;
+      }
+      .slip-plays {
+        font-size: 7.2pt !important;
+        line-height: 1.25 !important;
+      }
       .slip-total {
         font-weight: 700 !important;
-        font-size: 10.5pt !important;
-        margin-top: 4px !important;
+        font-size: 8.2pt !important;
+        margin-top: 3px !important;
       }
       .slip-footer {
-        margin-top: 6px !important;
-        font-size: 8.5pt !important;
+        margin-top: 4px !important;
+        font-size: 6.8pt !important;
+        line-height: 1.2 !important;
       }
     }
   </style>
 </head>
 <body>
   <div id="vistaLogin" class="login-box">
-    <h1>Acceso al Sistema <span style="font-size:0.78rem; color:#94a3b8; font-weight:600;">v1.1</span></h1>
+    <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.2</span></h1>
     <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
     <label for="usuarioLoginInput">Usuario / Código</label>
     <input id="usuarioLoginInput" type="text" placeholder="Ej: SUPER2026, ADMIN1, SUB1, TAQ1" autocomplete="username" />
@@ -281,7 +310,7 @@
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
-        <h1>Sorteos Venezuela <span style="font-size:0.78rem; color:#94a3b8; font-weight:600;">v1.1</span></h1>
+        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.2</span></h1>
         <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -311,7 +340,17 @@
       </div>
 
       <div class="card">
-        <h2 id="tituloTablaDrill">Elementos del Nivel</h2>
+        <div class="taq-report-toolbar">
+          <h2 id="tituloTablaDrill" style="margin:0;">Elementos del Nivel</h2>
+          <div id="filtroTicketsTaquillaBox" class="taq-filter-group hidden">
+            <label for="filtroTicketsTaquillaSelect" style="margin:0; font-size:0.78rem; color:#cbd5e1;">Relación de tickets:</label>
+            <select id="filtroTicketsTaquillaSelect">
+              <option value="TODOS">Tickets vendidos (todos)</option>
+              <option value="GANADORES">Solo tickets ganadores</option>
+              <option value="ANULADOS">Solo tickets anulados</option>
+            </select>
+          </div>
+        </div>
         <table>
           <thead id="theadDrill"></thead>
           <tbody id="tbodyDrill"></tbody>
@@ -678,6 +717,8 @@
       rutaDrill: document.getElementById("rutaDrill"),
       resumenNivelGrid: document.getElementById("resumenNivelGrid"),
       tituloTablaDrill: document.getElementById("tituloTablaDrill"),
+      filtroTicketsTaquillaBox: document.getElementById("filtroTicketsTaquillaBox"),
+      filtroTicketsTaquillaSelect: document.getElementById("filtroTicketsTaquillaSelect"),
       theadDrill: document.getElementById("theadDrill"),
       tbodyDrill: document.getElementById("tbodyDrill"),
       cardDetalleTicket: document.getElementById("cardDetalleTicket"),
@@ -755,6 +796,14 @@
       const clean = String(code).trim();
       const found = FIGURAS_RAPIDAS.find(f => f.code === clean);
       return found ? `${found.code} ${found.name}` : clean;
+    }
+
+    function abreviaturaAnimal(code) {
+      const clean = String(code).trim();
+      const found = FIGURAS_RAPIDAS.find(f => f.code === clean);
+      if (!found) return clean;
+      const abrev = found.name.slice(0, 3);
+      return `${found.code}-${abrev}`;
     }
 
     function hhmmToMinutos(hhmm) {
@@ -936,17 +985,25 @@
     function recalcularPremiosTickets() {
       const resultados = cargarResultados();
       const multAnimal = Number(cargarTopes().multiplicadorGlobal) || 30;
-      const tickets = cargarTickets().map(t => ({
-        ...t,
-        jugadas: (t.jugadas || []).map(j => {
-          const ganador = resultados[j.sorteoId];
-          if (!ganador) return { ...j, premio: 0 };
-          const acerto = extraerCodigosDeJugada(j.jugada).includes(ganador);
-          if (!acerto) return { ...j, premio: 0 };
-          const mult = j.modalidad === "Tripletas" ? 50 : multAnimal;
-          return { ...j, premio: Number(((Number(j.monto) || 0) * mult).toFixed(2)) };
-        })
-      }));
+      const tickets = cargarTickets().map(t => {
+        if (t.anulado) {
+          return {
+            ...t,
+            jugadas: (t.jugadas || []).map(j => ({ ...j, premio: 0 }))
+          };
+        }
+        return {
+          ...t,
+          jugadas: (t.jugadas || []).map(j => {
+            const ganador = resultados[j.sorteoId];
+            if (!ganador) return { ...j, premio: 0 };
+            const acerto = extraerCodigosDeJugada(j.jugada).includes(ganador);
+            if (!acerto) return { ...j, premio: 0 };
+            const mult = j.modalidad === "Tripletas" ? 50 : multAnimal;
+            return { ...j, premio: Number(((Number(j.monto) || 0) * mult).toFixed(2)) };
+          })
+        };
+      });
       guardarTickets(tickets);
     }
 
@@ -1033,6 +1090,7 @@
 
       let acumulado = monto;
       cargarTickets().forEach(t => {
+        if (t.anulado) return;
         (t.jugadas || []).forEach(j => {
           if (j.sorteoId === sorteoId && extraerCodigosDeJugada(j.jugada).includes(code)) {
             acumulado += Number(j.monto) || 0;
@@ -1127,27 +1185,56 @@
       resetearCapturaRapida();
     }
 
+    function formatearJugadaAbreviada(j) {
+      const codigos = extraerCodigosDeJugada(j.jugada);
+      const base = codigos.length
+        ? codigos.map(abreviaturaAnimal).join("·")
+        : String(j.jugada || "");
+      const prefijo = j.modalidad === "Tripletas" ? "TRP(" + base + ")" : base;
+      const montoFmt = Number(j.monto || 0).toFixed(2);
+      return `${prefijo} x${montoFmt}`;
+    }
+
     function renderComprobanteImpresion(ticket) {
       if (!ticket || !els.comprobanteImpresion) return;
       const usuarios = cargarUsuarios();
       const taqObj = usuarios.find(u => u.codigo === ticket.taquilla);
-      const agenciaNombre = (taqObj && taqObj.nombre ? taqObj.nombre : ticket.taquilla).toUpperCase();
+      const nombreTaquilla = (taqObj && taqObj.nombre ? taqObj.nombre : ticket.taquilla).toUpperCase();
       const totalBs = (ticket.jugadas || []).reduce((s, x) => s + (Number(x.monto) || 0), 0);
-      const lineasHtml = (ticket.jugadas || []).map(j => {
-        const modLabel = j.modalidad === "Tripletas" ? "TRIPLETA 50X" : "ANIMALITO";
-        return `<div class="slip-item"><strong>${j.sorteo}</strong> [${modLabel}]<br/>${j.jugada} — <strong>Bs. ${Number(j.monto).toFixed(2)}</strong></div>`;
+
+      const grupos = [];
+      const mapaGrupos = new Map();
+      (ticket.jugadas || []).forEach(j => {
+        const sorteoBase = String(j.sorteo || "").replace(/\s*·\s*Tripleta.*$/i, "").trim();
+        const clave = `${j.sorteoId || ""}||${sorteoBase}||${j.modalidad || ""}`;
+        if (!mapaGrupos.has(clave)) {
+          const g = { sorteo: sorteoBase, modalidad: j.modalidad, items: [] };
+          mapaGrupos.set(clave, g);
+          grupos.push(g);
+        }
+        mapaGrupos.get(clave).items.push(formatearJugadaAbreviada(j));
+      });
+
+      const gruposHtml = grupos.map(g => {
+        const tagMod = g.modalidad === "Tripletas" ? " [TRP 50X]" : "";
+        return `
+          <div class="slip-group">
+            <div class="slip-draw-title">${g.sorteo}${tagMod}</div>
+            <div class="slip-plays">${g.items.join(" · ")}</div>
+          </div>
+        `;
       }).join("");
 
       els.comprobanteImpresion.innerHTML = `
-        <div class="slip-center slip-bold">*** SORTEOS VENEZUELA ***</div>
-        <div>Ticket: <strong>${ticket.ticketId}</strong></div>
-        <div>Taquilla: ${ticket.taquilla} · ${agenciaNombre}</div>
-        <div>Fecha: ${ticket.fechaHora}</div>
+        <div class="slip-brand">APUESTA VZLA</div>
+        <div class="slip-meta">Ticket: <strong>${ticket.ticketId}</strong></div>
+        <div class="slip-meta">Taquilla: ${nombreTaquilla}</div>
+        <div class="slip-meta">Fecha: ${ticket.fechaHora}</div>
         <div class="slip-sep"></div>
-        ${lineasHtml}
+        ${gruposHtml}
         <div class="slip-sep"></div>
-        <div class="slip-total">TOTAL TICKET VES: ${totalBs.toFixed(2)}</div>
-        <div class="slip-footer">El ticket caduca a los 3 dias. Conserve su comprobante.</div>
+        <div class="slip-total">TOTAL: ${totalBs.toFixed(2)}</div>
+        <div class="slip-footer">Caduca a los 3 dias. Conserve su ticket.</div>
       `;
     }
 
@@ -1175,6 +1262,7 @@
         ticketId: codigoTicket,
         taquilla: taq,
         fechaHora,
+        anulado: false,
         jugadas: carritoTicket.map(j => ({
           modalidad: j.modalidad,
           sorteoId: j.sorteoId,
@@ -1193,14 +1281,14 @@
       renderComprobanteImpresion(ultimoTicketEmitido);
       els.comprobanteGuardado.classList.remove("hidden");
       els.comprobanteGuardado.innerHTML = `
-        <span class="ok">Ticket guardado: <strong>${nuevoTicket.ticketId}</strong></span> · Taquilla: <strong>${nuevoTicket.taquilla}</strong> · Total: <strong>${totalBs.toFixed(2)} Bs.</strong><br/>
-        ${nuevoTicket.jugadas.map(j => `• ${j.sorteo} — <strong>${j.jugada}</strong>: ${j.monto.toFixed(2)} Bs.`).join("  |  ")}
+        <span class="ok">Ticket guardado: <strong>${nuevoTicket.ticketId}</strong></span> · Total: <strong>${totalBs.toFixed(2)}</strong><br/>
+        ${nuevoTicket.jugadas.map(j => `• ${j.sorteo} — <strong>${j.jugada}</strong>: ${j.monto.toFixed(2)}`).join("  |  ")}
       `;
 
       carritoTicket = [];
       renderCarritoTicket();
       resetearCapturaRapida();
-      els.avisoPos.innerHTML = `<span class="ok">Ticket ${codigoTicket} guardado (${totalBs.toFixed(2)} Bs.).</span>`;
+      els.avisoPos.innerHTML = `<span class="ok">Ticket ${codigoTicket} guardado (${totalBs.toFixed(2)}).</span>`;
       setTimeout(() => {
         window.print();
       }, 150);
@@ -1215,12 +1303,12 @@
       }
       const totalBs = ticket.jugadas.reduce((s, x) => s + x.monto, 0);
       const lineas = [
-        `*TICKET ${ticket.ticketId}* (${ticket.taquilla})`,
+        `*APUESTA VZLA · ${ticket.ticketId}*`,
         `Fecha: ${ticket.fechaHora}`,
         `------------------------`,
-        ...ticket.jugadas.map(j => `• ${j.sorteo}: *${j.jugada}* — ${j.monto.toFixed(2)} Bs.`),
+        ...ticket.jugadas.map(j => `• ${j.sorteo}: *${j.jugada}* — ${j.monto.toFixed(2)}`),
         `------------------------`,
-        `*TOTAL: ${totalBs.toFixed(2)} Bs.*`
+        `*TOTAL: ${totalBs.toFixed(2)}*`
       ];
       window.open(`https://wa.me/?text=${encodeURIComponent(lineas.join("\n"))}`, "_blank");
     }
@@ -1252,6 +1340,7 @@
             admin: rama.admin,
             comisionPct: rama.comisionPct,
             participaPct: rama.participaPct,
+            anulado: Boolean(t.anulado),
             modalidad: j.modalidad,
             sorteoId: j.sorteoId,
             sorteo: j.sorteo,
@@ -1274,9 +1363,10 @@
     }
 
     function metricasDeLista(lista) {
-      const ventaTotal = lista.reduce((s, r) => s + r.monto, 0);
-      const premioTotal = lista.reduce((s, r) => s + r.premio, 0);
-      const comisionTotal = lista.reduce((s, r) => s + (r.monto * (r.comisionPct || 0)) / 100, 0);
+      const activas = lista.filter(r => !r.anulado);
+      const ventaTotal = activas.reduce((s, r) => s + r.monto, 0);
+      const premioTotal = activas.reduce((s, r) => s + r.premio, 0);
+      const comisionTotal = activas.reduce((s, r) => s + (r.monto * (r.comisionPct || 0)) / 100, 0);
       const saldoFinal = ventaTotal - comisionTotal - premioTotal;
       return { ventaTotal, comisionTotal, premioTotal, saldoFinal };
     }
@@ -1292,7 +1382,7 @@
     function renderResumenCards(m, subtitulo) {
       els.resumenNivelGrid.innerHTML = `
         <div class="card" style="margin-bottom:0; background:#0f172a;">
-          <div class="sub" style="margin-bottom:4px;">Venta Total (${subtitulo})</div>
+          <div class="sub" style="margin-bottom:4px;">Venta / Cuadre del Día (${subtitulo})</div>
           <div style="font-size:1.25rem; font-weight:700;">${m.ventaTotal.toFixed(2)}</div>
         </div>
         <div class="card" style="margin-bottom:0; background:#0f172a;">
@@ -1326,7 +1416,7 @@
           <td>${j.sorteo}</td>
           <td><strong>${j.jugada || "-"}</strong></td>
           <td>${Number(j.monto).toFixed(2)}</td>
-          <td>${Number(j.premio).toFixed(2)}</td>
+          <td>${t && t.anulado ? "0.00 (Anulado)" : Number(j.premio).toFixed(2)}</td>
         </tr>
       `).join("") : `<tr><td colspan="5" style="color:#94a3b8;">Sin jugadas en este ticket.</td></tr>`;
     }
@@ -1335,42 +1425,75 @@
       const visibles = filtrarJugadasPorPerfil(aplanarJugadasConTicket());
       const usuarios = cargarUsuarios();
       renderDetalleTicket(drillEstado.ticketSel);
+      const esVistaTaquilla = Boolean(perfilActual && perfilActual.tipo === "TAQUILLA" && drillEstado.taqSel);
+      els.filtroTicketsTaquillaBox.classList.toggle("hidden", !esVistaTaquilla);
 
-      const partesRuta = [perfilActual.codigo];
+      const partesRuta = [perfilActual.tipo === "TAQUILLA" ? (perfilActual.nombre || perfilActual.codigo) : perfilActual.codigo];
       if (drillEstado.adminSel) partesRuta.push(`Admin: ${drillEstado.adminSel}`);
       if (drillEstado.subSel) partesRuta.push(`Subadmin: ${drillEstado.subSel}`);
-      if (drillEstado.taqSel) partesRuta.push(`Taquilla: ${drillEstado.taqSel}`);
+      if (drillEstado.taqSel) {
+        const tObj = usuarios.find(u => u.codigo === drillEstado.taqSel);
+        partesRuta.push(`Taquilla: ${tObj && tObj.nombre ? tObj.nombre : drillEstado.taqSel}`);
+      }
       if (drillEstado.ticketSel) partesRuta.push(`Ticket: ${drillEstado.ticketSel}`);
       els.rutaDrill.innerHTML = `Ruta actual: <strong>${partesRuta.join(" → ")}</strong>`;
 
       if (drillEstado.taqSel) {
         const jugadasTaq = visibles.filter(r => r.taquilla === drillEstado.taqSel);
         const m = metricasDeLista(jugadasTaq);
-        els.tituloNivelActual.textContent = `Resumen Taquilla ${drillEstado.taqSel}`;
-        renderResumenCards(m, drillEstado.taqSel);
+        const tObj = usuarios.find(u => u.codigo === drillEstado.taqSel);
+        const nombreTaq = tObj && tObj.nombre ? tObj.nombre : drillEstado.taqSel;
+        els.tituloNivelActual.textContent = `Cuadre y Venta del Día — ${nombreTaq}`;
+        renderResumenCards(m, `${nombreTaq} · Com. ${Number(tObj ? tObj.comision : 16).toFixed(0)}%`);
 
         const mapaTickets = {};
         jugadasTaq.forEach(r => {
           if (!mapaTickets[r.ticketId]) {
-            mapaTickets[r.ticketId] = { ticketId: r.ticketId, jugadasCount: 0, totalBs: 0, premioLiq: 0 };
+            mapaTickets[r.ticketId] = {
+              ticketId: r.ticketId,
+              jugadasCount: 0,
+              totalBs: 0,
+              premioLiq: 0,
+              anulado: r.anulado
+            };
           }
           mapaTickets[r.ticketId].jugadasCount += 1;
           mapaTickets[r.ticketId].totalBs += r.monto;
           mapaTickets[r.ticketId].premioLiq += r.premio;
+          mapaTickets[r.ticketId].anulado = mapaTickets[r.ticketId].anulado || r.anulado;
         });
-        const listaTickets = Object.values(mapaTickets);
 
-        els.tituloTablaDrill.textContent = `Tickets de ${drillEstado.taqSel} (clic para ver sus jugadas)`;
-        els.theadDrill.innerHTML = `<tr><th>Ticket</th><th>Jugadas</th><th>Total Bs.</th><th>Premio Liq.</th><th>Acción</th></tr>`;
-        els.tbodyDrill.innerHTML = listaTickets.length ? listaTickets.map(tk => `
-          <tr>
-            <td><strong>${tk.ticketId}</strong></td>
-            <td>${tk.jugadasCount}</td>
-            <td>${tk.totalBs.toFixed(2)} Bs.</td>
-            <td>${tk.premioLiq.toFixed(2)}</td>
-            <td><button class="btn-link" type="button" data-ver-ticket="${tk.ticketId}">Ver Jugadas</button></td>
-          </tr>
-        `).join("") : `<tr><td colspan="5" style="color:#94a3b8;">No hay tickets registrados.</td></tr>`;
+        const filtroTipo = els.filtroTicketsTaquillaSelect ? els.filtroTicketsTaquillaSelect.value : "TODOS";
+        const listaTickets = Object.values(mapaTickets).filter(tk => {
+          if (filtroTipo === "GANADORES") return !tk.anulado && tk.premioLiq > 0;
+          if (filtroTipo === "ANULADOS") return Boolean(tk.anulado);
+          return true;
+        });
+
+        const etiquetaFiltro = filtroTipo === "GANADORES"
+          ? "Tickets Ganadores"
+          : filtroTipo === "ANULADOS"
+          ? "Tickets Anulados"
+          : "Tickets Vendidos";
+        els.tituloTablaDrill.textContent = `Relación de ${etiquetaFiltro} (${listaTickets.length})`;
+        els.theadDrill.innerHTML = `<tr><th>Ticket</th><th>Jugadas</th><th>Total</th><th>Premio Liq.</th><th>Estado</th><th>Acción</th></tr>`;
+        els.tbodyDrill.innerHTML = listaTickets.length ? listaTickets.map(tk => {
+          const estadoHtml = tk.anulado
+            ? `<span class="pill-anulado">ANULADO</span>`
+            : tk.premioLiq > 0
+            ? `<span class="pill-abierto">GANADOR</span>`
+            : `<span style="color:#94a3b8;">Vendido</span>`;
+          return `
+            <tr>
+              <td><strong>${tk.ticketId}</strong></td>
+              <td>${tk.jugadasCount}</td>
+              <td>${tk.totalBs.toFixed(2)}</td>
+              <td>${tk.premioLiq.toFixed(2)}</td>
+              <td>${estadoHtml}</td>
+              <td><button class="btn-link" type="button" data-ver-ticket="${tk.ticketId}">Ver Jugadas</button></td>
+            </tr>
+          `;
+        }).join("") : `<tr><td colspan="6" style="color:#94a3b8;">No hay tickets para este filtro.</td></tr>`;
 
         els.tbodyDrill.querySelectorAll("[data-ver-ticket]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -1406,7 +1529,7 @@
 
         els.tbodyDrill.querySelectorAll("[data-ver-taq]").forEach(btn => {
           btn.addEventListener("click", () => {
-    drillEstado.taqSel = btn.dataset.verTaq;
+            drillEstado.taqSel = btn.dataset.verTaq;
             drillEstado.ticketSel = null;
             renderJerarquiaDrill();
           });
@@ -1506,7 +1629,7 @@
       els.tbodySorteosSuper.innerHTML = sorteos.map(s => {
         const cerrado = estaSorteoCerrado(s.hora);
         const ganador = resultados[s.id];
-        const premioLiq = jugadas.filter(j => j.sorteoId === s.id).reduce((acc, item) => acc + item.premio, 0);
+        const premioLiq = jugadas.filter(j => !j.anulado && j.sorteoId === s.id).reduce((acc, item) => acc + item.premio, 0);
         return `
           <tr>
             <td><strong>${s.nombre}</strong></td>
@@ -1588,11 +1711,11 @@
       }
 
       if (perfilActual && perfilActual.tipo === "TAQUILLA") {
-        els.taquillaOrigen.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.codigo}</option>`;
+        els.taquillaOrigen.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.nombre || perfilActual.codigo}</option>`;
         els.taquillaOrigen.value = perfilActual.codigo;
       } else {
         const prevTaq = els.taquillaOrigen.value;
-        els.taquillaOrigen.innerHTML = taqs.map(t => `<option value="${t.codigo}">${t.codigo}</option>`).join("");
+        els.taquillaOrigen.innerHTML = taqs.map(t => `<option value="${t.codigo}">${t.nombre || t.codigo}</option>`).join("");
         if (prevTaq && taqs.some(t => t.codigo === prevTaq)) els.taquillaOrigen.value = prevTaq;
       }
 
@@ -1697,9 +1820,9 @@
       perfilActual = usuario;
       limpiarModoEdicionUsuario();
       const nombreMostrar = usuario.nombre || usuario.codigo;
-      els.rolBadge.textContent = usuario.tipo === "TAQUILLA" ? `TAQUILLA (${nombreMostrar})` : `${usuario.tipo} (${nombreMostrar})`;
+      els.rolBadge.textContent = usuario.tipo === "TAQUILLA" ? `TAQUILLA · ${nombreMostrar}` : `${usuario.tipo} (${nombreMostrar})`;
       els.alcanceTexto.textContent = usuario.tipo === "TAQUILLA"
-        ? `Taquilla abierta: ${nombreMostrar} (${usuario.codigo})`
+        ? `Taquilla abierta: ${nombreMostrar}`
         : `Sesión activa: ${nombreMostrar} (${usuario.codigo})`;
       els.vistaLogin.classList.add("hidden");
       els.vistaPanel.classList.remove("hidden");
@@ -1810,6 +1933,13 @@
     renderJerarquiaDrill();
     });
 
+    if (els.filtroTicketsTaquillaSelect) {
+      els.filtroTicketsTaquillaSelect.addEventListener("change", () => {
+        drillEstado.ticketSel = null;
+        renderJerarquiaDrill();
+      });
+    }
+
     els.tipoUsuarioNuevo.addEventListener("change", actualizarCamposTipoUsuario);
     els.btnCancelarEdicionUsuario.addEventListener("click", () => {
       limpiarModoEdicionUsuario();
@@ -1919,9 +2049,9 @@
           perfilActual = usuarioActualizado;
           sessionStorage.setItem(SESSION_KEY, JSON.stringify(usuarioActualizado));
           const nombreMostrar = usuarioActualizado.nombre || usuarioActualizado.codigo;
-          els.rolBadge.textContent = usuarioActualizado.tipo === "TAQUILLA" ? `TAQUILLA (${nombreMostrar})` : `${usuarioActualizado.tipo} (${nombreMostrar})`;
+          els.rolBadge.textContent = usuarioActualizado.tipo === "TAQUILLA" ? `TAQUILLA · ${nombreMostrar}` : `${usuarioActualizado.tipo} (${nombreMostrar})`;
           els.alcanceTexto.textContent = usuarioActualizado.tipo === "TAQUILLA"
-            ? `Taquilla abierta: ${nombreMostrar} (${usuarioActualizado.codigo})`
+            ? `Taquilla abierta: ${nombreMostrar}`
             : `Sesión activa: ${nombreMostrar} (${usuarioActualizado.codigo})`;
         }
         const editadoCod = codigoEditando;
