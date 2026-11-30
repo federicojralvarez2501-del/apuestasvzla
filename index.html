@@ -192,12 +192,18 @@
         padding: 0 !important;
         margin: 0 !important;
         width: 100% !important;
+        max-width: 100% !important;
         height: auto !important;
+        zoom: 100% !important;
+        transform: none !important;
+      }
+      body > *:not(#vistaPanel) {
+        display: none !important;
       }
       .container, .pos-main-grid, .right-pos-screen {
         display: block !important;
         width: 100% !important;
-        max-width: none !important;
+        max-width: 100% !important;
         min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -211,14 +217,16 @@
       }
       .print-ticket-slip {
         display: block !important;
+        position: static !important;
         font-family: "Courier New", Courier, monospace !important;
         font-size: 9.5pt !important;
-        line-height: 1.32 !important;
+        line-height: 1.35 !important;
         color: #000000 !important;
         background: #ffffff !important;
-        padding: 4px 6px 14px 4px !important;
+        padding: 0 4px 12px 2px !important;
         margin: 0 !important;
         width: 100% !important;
+        max-width: 100% !important;
         box-sizing: border-box !important;
       }
       .slip-center {
@@ -232,8 +240,11 @@
         margin: 5px 0 !important;
       }
       .slip-item {
-        margin: 3px 0 !important;
-        word-break: break-word !important;
+        display: block !important;
+        margin: 4px 0 !important;
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
       }
       .slip-total {
         font-weight: 700 !important;
@@ -249,7 +260,7 @@
 </head>
 <body>
   <div id="vistaLogin" class="login-box">
-    <h1>Acceso al Sistema</h1>
+    <h1>Acceso al Sistema <span style="font-size:0.78rem; color:#94a3b8; font-weight:600;">v1.1</span></h1>
     <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
     <label for="usuarioLoginInput">Usuario / Código</label>
     <input id="usuarioLoginInput" type="text" placeholder="Ej: SUPER2026, ADMIN1, SUB1, TAQ1" autocomplete="username" />
@@ -260,17 +271,17 @@
 
     <div class="summary" style="font-size: 0.8rem;">
       <strong>Claves de prueba:</strong><br/>
-      • Superadministrador: <strong>SUPER2026</strong><br/>
-      • Administrativo 1: <strong>ADMIN1</strong><br/>
-      • Subadministrativo 1: <strong>SUB1</strong><br/>
-      • Taquilla 1: <strong>TAQ1</strong>
+      - Superadministrador: <strong>SUPER2026</strong><br/>
+      - Administrativo 1: <strong>ADMIN1</strong><br/>
+      - Subadministrativo 1: <strong>SUB1</strong><br/>
+      - Taquilla 1: <strong>TAQ1</strong>
     </div>
   </div>
 
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
-        <h1>Sorteos Venezuela</h1>
+        <h1>Sorteos Venezuela <span style="font-size:0.78rem; color:#94a3b8; font-weight:600;">v1.1</span></h1>
         <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -398,7 +409,6 @@
 
           <label for="multGlobalSuper">Multiplicador Pago Animalitos (exclusivo Superadmin)</label>
           <input id="multGlobalSuper" type="number" step="0.01" min="0" value="30" />
-
           <button id="btnGuardarTopes" type="button">Guardar Topes Globales</button>
           <div id="estadoTopes" class="summary">Topes vigentes aplicados al sistema.</div>
         </div>
@@ -897,7 +907,6 @@
         els.estadoUsuario.innerHTML = `<span class="warn">No tienes permiso para modificar ese usuario.</span>`;
         return;
       }
-
       codigoEditando = objetivo.codigo;
       els.tituloFormUsuario.textContent = `Modificar Usuario: ${objetivo.codigo}`;
       els.codigoUsuarioNuevo.value = objetivo.codigo;
@@ -1397,7 +1406,7 @@
 
         els.tbodyDrill.querySelectorAll("[data-ver-taq]").forEach(btn => {
           btn.addEventListener("click", () => {
-            drillEstado.taqSel = btn.dataset.verTaq;
+    drillEstado.taqSel = btn.dataset.verTaq;
             drillEstado.ticketSel = null;
             renderJerarquiaDrill();
           });
@@ -1798,7 +1807,7 @@
 
     els.btnReiniciarDrill.addEventListener("click", () => {
       inicializarDrillParaPerfil();
-      renderJerarquiaDrill();
+    renderJerarquiaDrill();
     });
 
     els.tipoUsuarioNuevo.addEventListener("change", actualizarCamposTipoUsuario);
