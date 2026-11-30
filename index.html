@@ -17,7 +17,7 @@
       --danger: #ef4444;
       --active-tab: #2563eb;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+- { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
     .container { max-width: 1280px; margin: 0 auto; }
     .login-box {
@@ -187,7 +187,9 @@
   <!-- LOGIN -->
   <div id="vistaLogin" class="login-box">
     <h1>Acceso al Sistema</h1>
-    <p class="sub">Ingresa tu clave para abrir tu sesión.</p>
+    <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
+    <label for="usuarioLoginInput">Usuario / Código</label>
+    <input id="usuarioLoginInput" type="text" placeholder="Ej: SUPER2026, ADMIN1, SUB1, TAQ1" autocomplete="username" />
     <label for="claveInput">Clave de acceso</label>
     <input id="claveInput" type="password" placeholder="Escribe tu clave" autocomplete="current-password" />
     <div id="errorClave" class="error"></div>
@@ -195,10 +197,10 @@
 
     <div class="summary" style="font-size: 0.8rem;">
       <strong>Claves de prueba:</strong><br/>
-      • Superadministrador: <strong>SUPER2026</strong><br/>
-      • Administrativo 1: <strong>ADMIN1</strong><br/>
-      • Subadministrativo 1: <strong>SUB1</strong><br/>
-      • Taquilla 1: <strong>TAQ1</strong>
+- Superadministrador: <strong>SUPER2026</strong><br/>
+- Administrativo 1: <strong>ADMIN1</strong><br/>
+- Subadministrativo 1: <strong>SUB1</strong><br/>
+- Taquilla 1: <strong>TAQ1</strong>
     </div>
   </div>
 
@@ -209,8 +211,11 @@
         <h1>Sorteos Venezuela</h1>
         <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
       </div>
-      <div style="display: flex; align-items: center; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <span id="rolBadge" class="badge">TAQUILLA</span>
+        <button id="btnExportarJson" class="btn-link" type="button">Respaldar JSON</button>
+        <button id="btnImportarJson" class="btn-link" type="button">Restaurar JSON</button>
+        <input id="inputRestaurarJson" type="file" accept="application/json,.json" class="hidden" />
         <button id="btnSalir" class="btn-secondary btn-small" type="button">Salir</button>
       </div>
     </div>
@@ -268,6 +273,9 @@
 
           <label for="codigoUsuarioNuevo">Código / Usuario</label>
           <input id="codigoUsuarioNuevo" type="text" placeholder="Ej: ADMIN2, SUB2 o TAQ2" />
+
+          <label for="nombreUsuarioNuevo">Nombre (Grupo / Banca / Taquilla)</label>
+          <input id="nombreUsuarioNuevo" type="text" placeholder="Ej: Banca Central, Taquilla Norte" />
 
           <label for="claveUsuarioNuevo">Clave de Acceso</label>
           <input id="claveUsuarioNuevo" type="text" placeholder="Escribe la clave de acceso" />
@@ -342,6 +350,7 @@
           <thead>
             <tr>
               <th>Usuario / Código</th>
+              <th>Nombre</th>
               <th>Tipo</th>
               <th>Clave</th>
               <th>Superior</th>
@@ -563,10 +572,10 @@
     };
 
     const USUARIOS_INICIALES = [
-      { codigo: "SUPER2026", tipo: "SUPERADMINISTRATIVO", clave: "SUPER2026", superior: "-", comision: 16, participa: 0, limite: 10000 },
-      { codigo: "ADMIN1", tipo: "ADMINISTRATIVO", clave: "ADMIN1", superior: "SUPER2026", comision: 16, participa: 0, limite: 10000 },
-      { codigo: "SUB1", tipo: "SUBADMINISTRATIVO", clave: "SUB1", superior: "ADMIN1", comision: 16, participa: 0, limite: 10000 },
-      { codigo: "TAQ1", tipo: "TAQUILLA", clave: "TAQ1", superior: "SUB1", comision: 16, participa: 0, limite: 10000 }
+      { codigo: "SUPER2026", nombre: "Superadministrador", tipo: "SUPERADMINISTRATIVO", clave: "SUPER2026", superior: "-", comision: 16, participa: 0, limite: 10000 },
+      { codigo: "ADMIN1", nombre: "Administrativo 1", tipo: "ADMINISTRATIVO", clave: "ADMIN1", superior: "SUPER2026", comision: 16, participa: 0, limite: 10000 },
+      { codigo: "SUB1", nombre: "Subadministrativo 1", tipo: "SUBADMINISTRATIVO", clave: "SUB1", superior: "ADMIN1", comision: 16, participa: 0, limite: 10000 },
+      { codigo: "TAQ1", nombre: "Taquilla 1", tipo: "TAQUILLA", clave: "TAQ1", superior: "SUB1", comision: 16, participa: 0, limite: 10000 }
     ];
 
     let perfilActual = null;
@@ -579,9 +588,13 @@
     const els = {
       vistaLogin: document.getElementById("vistaLogin"),
       vistaPanel: document.getElementById("vistaPanel"),
+      usuarioLoginInput: document.getElementById("usuarioLoginInput"),
       claveInput: document.getElementById("claveInput"),
       errorClave: document.getElementById("errorClave"),
       btnEntrar: document.getElementById("btnEntrar"),
+      btnExportarJson: document.getElementById("btnExportarJson"),
+      btnImportarJson: document.getElementById("btnImportarJson"),
+      inputRestaurarJson: document.getElementById("inputRestaurarJson"),
       btnSalir: document.getElementById("btnSalir"),
       rolBadge: document.getElementById("rolBadge"),
       alcanceTexto: document.getElementById("alcanceTexto"),
@@ -607,6 +620,7 @@
       tituloFormUsuario: document.getElementById("tituloFormUsuario"),
       tipoUsuarioNuevo: document.getElementById("tipoUsuarioNuevo"),
       codigoUsuarioNuevo: document.getElementById("codigoUsuarioNuevo"),
+      nombreUsuarioNuevo: document.getElementById("nombreUsuarioNuevo"),
       claveUsuarioNuevo: document.getElementById("claveUsuarioNuevo"),
       bloquePadreAdmin: document.getElementById("bloquePadreAdmin"),
       padreAdminSelect: document.getElementById("padreAdminSelect"),
@@ -715,12 +729,35 @@
     function cargarUsuarios() {
       try {
         const list = JSON.parse(localStorage.getItem(STORAGE_USUARIOS));
-        if (Array.isArray(list) && list.length) return list;
+        if (Array.isArray(list) && list.length) {
+          const vistos = new Set();
+          const depurados = [];
+          for (const u of list) {
+            const cod = String(u.codigo || "").trim().toUpperCase();
+            if (!cod || vistos.has(cod)) continue;
+            vistos.add(cod);
+            depurados.push({
+              ...u,
+              codigo: cod,
+              nombre: u.nombre || cod
+            });
+          }
+          if (depurados.length) return depurados;
+        }
       } catch {}
       localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(USUARIOS_INICIALES));
       return [...USUARIOS_INICIALES];
     }
-    function guardarUsuarios(list) { localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(list)); }
+    function guardarUsuarios(list) {
+      const vistos = new Set();
+      const unicos = (Array.isArray(list) ? list : []).filter(u => {
+        const cod = String(u.codigo || "").trim().toUpperCase();
+        if (!cod || vistos.has(cod)) return false;
+        vistos.add(cod);
+        return true;
+      });
+      localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(unicos));
+    }
 
     function cargarTickets() {
       try { return JSON.parse(localStorage.getItem(STORAGE_TICKETS)) || []; }
@@ -790,6 +827,7 @@
       els.tituloFormUsuario.textContent = "Crear Usuario Inferior";
       els.codigoUsuarioNuevo.readOnly = false;
       els.codigoUsuarioNuevo.value = "";
+      els.nombreUsuarioNuevo.value = "";
       els.claveUsuarioNuevo.value = "";
       els.btnGuardarUsuario.textContent = "Guardar Usuario";
       els.btnCancelarEdicionUsuario.classList.add("hidden");
@@ -807,6 +845,7 @@
       els.tituloFormUsuario.textContent = `Modificar Usuario: ${objetivo.codigo}`;
       els.codigoUsuarioNuevo.value = objetivo.codigo;
       els.codigoUsuarioNuevo.readOnly = true;
+      els.nombreUsuarioNuevo.value = objetivo.nombre || objetivo.codigo;
       els.claveUsuarioNuevo.value = objetivo.clave;
       els.btnGuardarUsuario.textContent = "Guardar Cambios";
       els.btnCancelarEdicionUsuario.classList.remove("hidden");
@@ -1480,6 +1519,7 @@
         return `
           <tr>
             <td><strong>${u.codigo}</strong></td>
+            <td>${u.nombre || u.codigo}</td>
             <td>${u.tipo}</td>
             <td>${perfilActual && perfilActual.tipo === "SUPERADMINISTRATIVO" ? u.clave : "•••"}</td>
             <td>${u.superior}</td>
@@ -1562,10 +1602,11 @@
     function mostrarPanel(usuario) {
       perfilActual = usuario;
       limpiarModoEdicionUsuario();
-      els.rolBadge.textContent = usuario.tipo === "TAQUILLA" ? `TAQUILLA (${usuario.codigo})` : `${usuario.tipo} (${usuario.codigo})`;
+      const nombreMostrar = usuario.nombre || usuario.codigo;
+      els.rolBadge.textContent = usuario.tipo === "TAQUILLA" ? `TAQUILLA (${nombreMostrar})` : `${usuario.tipo} (${nombreMostrar})`;
       els.alcanceTexto.textContent = usuario.tipo === "TAQUILLA"
-        ? `Taquilla abierta: ${usuario.codigo}`
-        : `Sesión activa: ${usuario.codigo}`;
+        ? `Taquilla abierta: ${nombreMostrar} (${usuario.codigo})`
+        : `Sesión activa: ${nombreMostrar} (${usuario.codigo})`;
       els.vistaLogin.classList.add("hidden");
       els.vistaPanel.classList.remove("hidden");
       els.errorClave.textContent = "";
@@ -1582,15 +1623,24 @@
       sessionStorage.removeItem(SESSION_KEY);
       els.vistaPanel.classList.add("hidden");
       els.vistaLogin.classList.remove("hidden");
+      els.usuarioLoginInput.value = "";
       els.claveInput.value = "";
-      els.claveInput.focus();
+      els.usuarioLoginInput.focus();
     }
 
     function intentarLogin() {
+      const usuarioIngresado = els.usuarioLoginInput.value.trim().toUpperCase();
       const clave = els.claveInput.value.trim();
-      const encontrado = cargarUsuarios().find(u => u.clave === clave);
+      const usuarios = cargarUsuarios();
+      const encontrado = usuarios.find(u => u.codigo === usuarioIngresado && u.clave === clave);
       if (!encontrado) {
-        els.errorClave.textContent = "Clave no válida. Verifica e intenta de nuevo.";
+        if (!usuarioIngresado) {
+          els.errorClave.textContent = "Indica tu usuario / código y clave.";
+        } else if (usuarios.some(u => u.codigo === usuarioIngresado)) {
+          els.errorClave.textContent = "Clave no válida para ese usuario.";
+        } else {
+          els.errorClave.textContent = "Usuario o clave no válidos. Verifica e intenta de nuevo.";
+        }
         return;
       }
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(encontrado));
@@ -1598,8 +1648,64 @@
     }
 
     els.btnEntrar.addEventListener("click", intentarLogin);
+    els.usuarioLoginInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); els.claveInput.focus(); } });
     els.claveInput.addEventListener("keydown", e => { if (e.key === "Enter") intentarLogin(); });
     els.btnSalir.addEventListener("click", mostrarLogin);
+
+    function exportarRespaldoJson() {
+      const respaldo = {
+        exportadoEn: new Date().toISOString(),
+        usuarios: cargarUsuarios(),
+        sorteos: cargarSorteos(),
+        tickets: cargarTickets(),
+        topes: cargarTopes(),
+        resultados: cargarResultados()
+      };
+      const blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `respaldo-sorteos-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    els.btnExportarJson.addEventListener("click", exportarRespaldoJson);
+
+    function restaurarRespaldoJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "{}"));
+          if (Array.isArray(data.usuarios) && data.usuarios.length) guardarUsuarios(data.usuarios);
+          if (Array.isArray(data.sorteos) && data.sorteos.length) guardarSorteos(data.sorteos);
+          if (Array.isArray(data.tickets)) guardarTickets(data.tickets);
+          if (data.topes && typeof data.topes === "object") guardarTopes({ ...TOPES_DEFAULT, ...data.topes });
+          if (data.resultados && typeof data.resultados === "object") guardarResultados(data.resultados);
+          recalcularPremiosTickets();
+          refrescarSelectsYTablas();
+          renderJerarquiaDrill();
+          els.estadoUsuario.innerHTML = `<span class="ok">Respaldo JSON restaurado correctamente.</span>`;
+        } catch {
+          els.estadoUsuario.innerHTML = `<span class="warn">Archivo JSON inválido. Verifica el respaldo.</span>`;
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    els.btnImportarJson.addEventListener("click", () => {
+      els.inputRestaurarJson.value = "";
+      els.inputRestaurarJson.click();
+    });
+
+    els.inputRestaurarJson.addEventListener("change", e => {
+      const f = e.target.files && e.target.files[0];
+      restaurarRespaldoJson(f);
+    });
+
 
     els.tabJerarquia.addEventListener("click", () => cambiarPestana("jerarquia"));
     els.tabUsuarios.addEventListener("click", () => cambiarPestana("usuarios"));
@@ -1672,6 +1778,7 @@
     els.btnGuardarUsuario.addEventListener("click", () => {
       if (!perfilActual || perfilActual.tipo === "TAQUILLA") return;
       const usuarios = cargarUsuarios();
+      const nombre = els.nombreUsuarioNuevo.value.trim();
       const clave = els.claveUsuarioNuevo.value.trim();
 
       if (codigoEditando) {
@@ -1684,12 +1791,10 @@
           els.estadoUsuario.innerHTML = `<span class="warn">Debes indicar la clave de acceso.</span>`;
           return;
         }
-        if (usuarios.some(u => u.codigo !== codigoEditando && u.clave === clave)) {
-          els.estadoUsuario.innerHTML = `<span class="warn">Esa clave ya está en uso por otro usuario.</span>`;
-          return;
-        }
+
 
         const actualObj = usuarios[idx];
+        const nombreFinal = nombre || actualObj.nombre || actualObj.codigo;
         const topeComEf = obtenerTopeComisionEfectivo();
         const topePartEf = obtenerTopeParticipaEfectivo();
         const cupoMaxEf = obtenerCupoMaxEfectivo();
@@ -1709,19 +1814,30 @@
           superior = els.padreSubSelect.value || actualObj.superior;
         }
 
-        usuarios[idx] = {
+        const usuarioActualizado = {
           ...actualObj,
+          nombre: nombreFinal,
           clave,
           superior,
           comision: com,
           participa: part,
           limite: lim
         };
+        usuarios[idx] = usuarioActualizado;
         guardarUsuarios(usuarios);
+        if (perfilActual.codigo === actualObj.codigo) {
+          perfilActual = usuarioActualizado;
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(usuarioActualizado));
+          const nombreMostrar = usuarioActualizado.nombre || usuarioActualizado.codigo;
+          els.rolBadge.textContent = usuarioActualizado.tipo === "TAQUILLA" ? `TAQUILLA (${nombreMostrar})` : `${usuarioActualizado.tipo} (${nombreMostrar})`;
+          els.alcanceTexto.textContent = usuarioActualizado.tipo === "TAQUILLA"
+            ? `Taquilla abierta: ${nombreMostrar} (${usuarioActualizado.codigo})`
+            : `Sesión activa: ${nombreMostrar} (${usuarioActualizado.codigo})`;
+        }
         const editadoCod = codigoEditando;
         limpiarModoEdicionUsuario();
         refrescarSelectsYTablas();
-        els.estadoUsuario.innerHTML = `<span class="ok">Usuario ${editadoCod} modificado correctamente.</span>`;
+        els.estadoUsuario.innerHTML = `<span class="ok">Usuario ${editadoCod} (${nombreFinal}) modificado correctamente.</span>`;
         return;
       }
 
@@ -1742,14 +1858,11 @@
         return;
       }
       if (usuarios.some(u => u.codigo === codigo)) {
-        els.estadoUsuario.innerHTML = `<span class="warn">Ya existe un usuario con el código ${codigo}.</span>`;
-        return;
-      }
-      if (usuarios.some(u => u.clave === clave)) {
-        els.estadoUsuario.innerHTML = `<span class="warn">Esa clave ya está en uso. Usa otra clave.</span>`;
+        els.estadoUsuario.innerHTML = `<span class="warn">Ya ese usuario (${codigo}) existe. Agrega algo o usa otro.</span>`;
         return;
       }
 
+      const nombreFinal = nombre || codigo;
       const topeComEf = obtenerTopeComisionEfectivo();
       const topePartEf = obtenerTopeParticipaEfectivo();
       const cupoMaxEf = obtenerCupoMaxEfectivo();
@@ -1768,12 +1881,13 @@
         superior = perfilActual.tipo === "SUBADMINISTRATIVO" ? perfilActual.codigo : (els.padreSubSelect.value || "SUB1");
       }
 
-      usuarios.push({ codigo, tipo, clave, superior, comision: com, participa: part, limite: lim });
+      usuarios.push({ codigo, nombre: nombreFinal, tipo, clave, superior, comision: com, participa: part, limite: lim });
       guardarUsuarios(usuarios);
       refrescarSelectsYTablas();
       els.codigoUsuarioNuevo.value = "";
+      els.nombreUsuarioNuevo.value = "";
       els.claveUsuarioNuevo.value = "";
-      els.estadoUsuario.innerHTML = `<span class="ok">${tipo} ${codigo} guardado bajo ${superior}.</span>`;
+      els.estadoUsuario.innerHTML = `<span class="ok">${tipo} ${codigo} (${nombreFinal}) guardado bajo ${superior}.</span>`;
     });
 
     els.sorteoPremiarSelect.addEventListener("change", () => {
