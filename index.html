@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Administrativo - Apuesta VZLA v1.4</title>
+  <title>Panel Administrativo - Apuesta VZLA v1.5</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -314,7 +314,7 @@
 </head>
 <body>
   <div id="vistaLogin" class="login-box">
-    <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.4</span></h1>
+    <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.5</span></h1>
     <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
     <label for="usuarioLoginInput">Usuario / Código</label>
     <input id="usuarioLoginInput" type="text" placeholder="Ej: SUPER2026, ADMIN1, SUB1, TAQ1" autocomplete="username" />
@@ -335,7 +335,7 @@
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
-        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.4</span></h1>
+        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.5</span></h1>
         <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -998,7 +998,7 @@
         els.estadoUsuario.innerHTML = `<span class="warn">No tienes permiso para modificar ese usuario.</span>`;
         return;
       }
-      codigoEditando = objetivo.codigo;
+              codigoEditando = objetivo.codigo;
       els.tituloFormUsuario.textContent = `Modificar Usuario: ${objetivo.codigo}`;
       els.codigoUsuarioNuevo.value = objetivo.codigo;
       els.codigoUsuarioNuevo.readOnly = true;
@@ -1415,6 +1415,14 @@
       `;
     }
 
+    function extraerHoraDeFechaHora(fechaHoraStr) {
+      const txt = String(fechaHoraStr || "").trim();
+      const partes = txt.split(",");
+      if (partes.length > 1) return partes.slice(1).join(",").trim();
+      const matchHora = txt.match(/\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?\s*m\.?)?/i);
+      return matchHora ? matchHora[0].trim() : txt;
+    }
+
     function guardarTicketSinImprimir() {
       if (!carritoTicket.length) {
         els.avisoPos.innerHTML = `<span class="warn">No hay jugadas en el ticket para guardar.</span>`;
@@ -1434,12 +1442,15 @@
 
       const ahoraMs = Date.now();
       const codigoTicket = `TCK-${ahoraMs.toString().slice(-6)}`;
-      const fechaHora = new Date(ahoraMs).toLocaleString("es-VE");
+      const fechaObj = new Date(ahoraMs);
+      const fechaHora = fechaObj.toLocaleString("es-VE");
+      const horaTicket = fechaObj.toLocaleTimeString("es-VE");
       const tickets = cargarTickets();
       const nuevoTicket = {
         ticketId: codigoTicket,
         taquilla: taq,
         fechaHora,
+        horaTicket,
         creadoEnMs: ahoraMs,
         anulado: false,
         jugadas: carritoTicket.map(j => ({
@@ -1460,7 +1471,7 @@
       renderComprobanteImpresion(ultimoTicketEmitido);
       els.comprobanteGuardado.classList.remove("hidden");
       els.comprobanteGuardado.innerHTML = `
-        <span class="ok">Ticket guardado: <strong>${nuevoTicket.ticketId}</strong></span> · Total: <strong>${totalBs.toFixed(2)}</strong><br/>
+        <span class="ok">Ticket guardado: <strong>${nuevoTicket.ticketId}</strong></span> (${horaTicket}) · Total: <strong>${totalBs.toFixed(2)}</strong><br/>
         ${nuevoTicket.jugadas.map(j => `• ${j.sorteo} — <strong>${j.jugada}</strong>: ${j.monto.toFixed(2)}`).join("  |  ")}
       `;
 
@@ -1568,9 +1579,12 @@
       const rows = [];
       tickets.forEach(t => {
         const rama = obtenerRamaTaquilla(t.taquilla);
+        const horaFmt = t.horaTicket || extraerHoraDeFechaHora(t.fechaHora) || "-";
         (t.jugadas || []).forEach(j => {
           rows.push({
             ticketId: t.ticketId,
+            horaTicket: horaFmt,
+            fechaHora: t.fechaHora || "-",
             taquilla: t.taquilla,
             subadmin: rama.subadmin,
             admin: rama.admin,
@@ -1643,8 +1657,11 @@
       }
       const tickets = cargarTickets();
       const t = tickets.find(x => x.ticketId === ticketId);
+      const horaFmt = t ? (t.horaTicket || extraerHoraDeFechaHora(t.fechaHora) || "") : "";
       els.cardDetalleTicket.classList.remove("hidden");
-      els.tituloDetalleTicket.textContent = `Detalle de Jugadas — Ticket ${ticketId}`;
+      els.tituloDetalleTicket.textContent = horaFmt
+        ? `Detalle de Jugadas — Ticket ${ticketId} (${horaFmt})`
+        : `Detalle de Jugadas — Ticket ${ticketId}`;
       const jugadas = (t && t.jugadas) || [];
       els.tbodyDetalleTicket.innerHTML = jugadas.length ? jugadas.map(j => `
         <tr>
@@ -1688,6 +1705,7 @@
           if (!mapaTickets[r.ticketId]) {
             mapaTickets[r.ticketId] = {
               ticketId: r.ticketId,
+              horaTicket: r.horaTicket || "-",
               jugadasCount: 0,
               totalBs: 0,
               premioLiq: 0,
@@ -1713,7 +1731,7 @@
           ? "Tickets Anulados"
           : "Tickets Vendidos";
         els.tituloTablaDrill.textContent = `Relación de ${etiquetaFiltro} (${listaTickets.length})`;
-        els.theadDrill.innerHTML = `<tr><th>Ticket</th><th>Jugadas</th><th>Total</th><th>Premio Liq.</th><th>Estado</th><th>Acción</th></tr>`;
+        els.theadDrill.innerHTML = `<tr><th>Ticket</th><th>Hora</th><th>Jugadas</th><th>Total</th><th>Premio Liq.</th><th>Estado</th><th>Acción</th></tr>`;
         els.tbodyDrill.innerHTML = listaTickets.length ? listaTickets.map(tk => {
           const tReal = todosTickets.find(x => x.ticketId === tk.ticketId);
           const permAnular = puedeAnularTicket(tReal);
@@ -1728,6 +1746,7 @@
           return `
             <tr>
               <td><strong>${tk.ticketId}</strong></td>
+              <td>${tk.horaTicket}</td>
               <td>${tk.jugadasCount}</td>
               <td>${tk.totalBs.toFixed(2)}</td>
               <td>${tk.premioLiq.toFixed(2)}</td>
@@ -1740,7 +1759,7 @@
               </td>
             </tr>
           `;
-        }).join("") : `<tr><td colspan="6" style="color:#94a3b8;">No hay tickets para este filtro.</td></tr>`;
+        }).join("") : `<tr><td colspan="7" style="color:#94a3b8;">No hay tickets para este filtro.</td></tr>`;
 
         els.tbodyDrill.querySelectorAll("[data-ver-ticket]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -1782,7 +1801,7 @@
 
         els.tbodyDrill.querySelectorAll("[data-ver-taq]").forEach(btn => {
           btn.addEventListener("click", () => {
-    drillEstado.taqSel = btn.dataset.verTaq;
+  drillEstado.taqSel = btn.dataset.verTaq;
             drillEstado.ticketSel = null;
             renderJerarquiaDrill();
           });
@@ -2186,7 +2205,7 @@
 
     els.btnReiniciarDrill.addEventListener("click", () => {
       inicializarDrillParaPerfil();
-      renderJerarquiaDrill();
+    renderJerarquiaDrill();
     });
 
     if (els.rolBadge) {
