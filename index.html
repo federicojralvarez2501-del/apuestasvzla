@@ -262,7 +262,7 @@
     <div id="seccionUsuarios" class="hidden">
       <div class="grid">
         <div class="card">
-          <h2>Crear Usuario Inferior</h2>
+          <h2 id="tituloFormUsuario">Crear Usuario Inferior</h2>
           <label for="tipoUsuarioNuevo">Tipo de Usuario a Crear</label>
           <select id="tipoUsuarioNuevo"></select>
 
@@ -305,7 +305,8 @@
           </div>
 
           <button id="btnGuardarUsuario" type="button">Guardar Usuario</button>
-          <div id="estadoUsuario" class="summary">Cada nivel solo puede crear usuarios por debajo de su jerarquía.</div>
+          <button id="btnCancelarEdicionUsuario" class="btn-secondary hidden" type="button">Cancelar Modificación</button>
+          <div id="estadoUsuario" class="summary">Cada nivel solo puede crear o modificar usuarios por debajo de su jerarquía.</div>
         </div>
 
         <div id="cardLimitesSuper" class="card hidden">
@@ -347,6 +348,7 @@
               <th>% Com.</th>
               <th>% Part.</th>
               <th>Cupo Máx.</th>
+              <th>Acción</th>
             </tr>
           </thead>
           <tbody id="tbodyUsuarios"></tbody>
@@ -572,6 +574,7 @@
     let carritoTicket = [];
     let ultimoTicketEmitido = null;
     let drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
+    let codigoEditando = null;
 
     const els = {
       vistaLogin: document.getElementById("vistaLogin"),
@@ -601,6 +604,7 @@
       cardDetalleTicket: document.getElementById("cardDetalleTicket"),
       tituloDetalleTicket: document.getElementById("tituloDetalleTicket"),
       tbodyDetalleTicket: document.getElementById("tbodyDetalleTicket"),
+      tituloFormUsuario: document.getElementById("tituloFormUsuario"),
       tipoUsuarioNuevo: document.getElementById("tipoUsuarioNuevo"),
       codigoUsuarioNuevo: document.getElementById("codigoUsuarioNuevo"),
       claveUsuarioNuevo: document.getElementById("claveUsuarioNuevo"),
@@ -613,6 +617,7 @@
       limiteApuestaNuevo: document.getElementById("limiteApuestaNuevo"),
       multPagoNuevo: document.getElementById("multPagoNuevo"),
       btnGuardarUsuario: document.getElementById("btnGuardarUsuario"),
+      btnCancelarEdicionUsuario: document.getElementById("btnCancelarEdicionUsuario"),
       estadoUsuario: document.getElementById("estadoUsuario"),
       cardLimitesSuper: document.getElementById("cardLimitesSuper"),
       topeComision: document.getElementById("topeComision"),
@@ -757,6 +762,70 @@
       if (!perfilActual || perfilActual.tipo === "SUPERADMINISTRATIVO") return maxGlobal;
       const limUsuario = Number(perfilActual.limite) || maxGlobal;
       return Math.min(maxGlobal, limUsuario);
+    }
+
+    function puedeGestionarUsuario(objetivo) {
+      if (!perfilActual || !objetivo) return false;
+      if (perfilActual.tipo === "SUPERADMINISTRATIVO") {
+        return objetivo.codigo !== "SUPER2026";
+      }
+      if (perfilActual.tipo === "ADMINISTRATIVO") {
+        if (objetivo.tipo === "SUBADMINISTRATIVO") return objetivo.superior === perfilActual.codigo;
+        if (objetivo.tipo === "TAQUILLA") {
+          const subsAdmin = cargarUsuarios()
+            .filter(u => u.tipo === "SUBADMINISTRATIVO" && u.superior === perfilActual.codigo)
+            .map(s => s.codigo);
+          return subsAdmin.includes(objetivo.superior);
+        }
+        return false;
+      }
+      if (perfilActual.tipo === "SUBADMINISTRATIVO") {
+        return objetivo.tipo === "TAQUILLA" && objetivo.superior === perfilActual.codigo;
+      }
+      return false;
+    }
+
+    function limpiarModoEdicionUsuario() {
+      codigoEditando = null;
+      els.tituloFormUsuario.textContent = "Crear Usuario Inferior";
+      els.codigoUsuarioNuevo.readOnly = false;
+      els.codigoUsuarioNuevo.value = "";
+      els.claveUsuarioNuevo.value = "";
+      els.btnGuardarUsuario.textContent = "Guardar Usuario";
+      els.btnCancelarEdicionUsuario.classList.add("hidden");
+    }
+
+    function iniciarEdicionUsuario(codigo) {
+      const usuarios = cargarUsuarios();
+      const objetivo = usuarios.find(u => u.codigo === codigo);
+      if (!objetivo || !puedeGestionarUsuario(objetivo)) {
+        els.estadoUsuario.innerHTML = `<span class="warn">No tienes permiso para modificar ese usuario.</span>`;
+        return;
+      }
+
+      codigoEditando = objetivo.codigo;
+      els.tituloFormUsuario.textContent = `Modificar Usuario: ${objetivo.codigo}`;
+      els.codigoUsuarioNuevo.value = objetivo.codigo;
+      els.codigoUsuarioNuevo.readOnly = true;
+      els.claveUsuarioNuevo.value = objetivo.clave;
+      els.btnGuardarUsuario.textContent = "Guardar Cambios";
+      els.btnCancelarEdicionUsuario.classList.remove("hidden");
+
+      refrescarSelectsYTablas();
+      els.tipoUsuarioNuevo.value = objetivo.tipo;
+      actualizarCamposTipoUsuario();
+
+      if (objetivo.tipo === "SUBADMINISTRATIVO" && objetivo.superior && objetivo.superior !== "SUPER2026") {
+        els.padreAdminSelect.value = objetivo.superior;
+      }
+      if (objetivo.tipo === "TAQUILLA" && objetivo.superior) {
+        els.padreSubSelect.value = objetivo.superior;
+      }
+
+      els.pctComisionNuevo.value = String(objetivo.comision);
+      els.pctParticipaNuevo.value = String(objetivo.participa);
+      els.limiteApuestaNuevo.value = String(objetivo.limite);
+      els.estadoUsuario.innerHTML = `<span class="warn">Modificando <strong>${objetivo.codigo}</strong> (${objetivo.tipo}).</span>`;
     }
 
     function recalcularPremiosTickets() {
@@ -1345,6 +1414,7 @@
       } else if (opciones.length) {
         els.tipoUsuarioNuevo.value = opciones[0].val;
       }
+      els.tipoUsuarioNuevo.disabled = Boolean(codigoEditando);
     }
 
     function refrescarSelectsYTablas() {
@@ -1405,17 +1475,25 @@
         ) :
         usuarios.filter(u => u.codigo === perfilActual.codigo);
 
-      els.tbodyUsuarios.innerHTML = usuariosVisibles.map(u => `
-        <tr>
-          <td><strong>${u.codigo}</strong></td>
-          <td>${u.tipo}</td>
-          <td>${perfilActual && perfilActual.tipo === "SUPERADMINISTRATIVO" ? u.clave : "•••"}</td>
-          <td>${u.superior}</td>
-          <td>${Number(u.comision).toFixed(0)}%</td>
-          <td>${Number(u.participa).toFixed(0)}%</td>
-          <td>${Number(u.limite).toFixed(2)}</td>
-        </tr>
-      `).join("");
+      els.tbodyUsuarios.innerHTML = usuariosVisibles.map(u => {
+        const editable = puedeGestionarUsuario(u);
+        return `
+          <tr>
+            <td><strong>${u.codigo}</strong></td>
+            <td>${u.tipo}</td>
+            <td>${perfilActual && perfilActual.tipo === "SUPERADMINISTRATIVO" ? u.clave : "•••"}</td>
+            <td>${u.superior}</td>
+            <td>${Number(u.comision).toFixed(0)}%</td>
+            <td>${Number(u.participa).toFixed(0)}%</td>
+            <td>${Number(u.limite).toFixed(2)}</td>
+            <td>${editable ? `<button type="button" class="btn-link" data-edit-user="${u.codigo}">Modificar</button>` : `<span style="color:#64748b;">-</span>`}</td>
+          </tr>
+        `;
+      }).join("");
+
+      els.tbodyUsuarios.querySelectorAll("[data-edit-user]").forEach(btn => {
+        btn.addEventListener("click", () => iniciarEdicionUsuario(btn.dataset.editUser));
+      });
 
       const esSuper = perfilActual && perfilActual.tipo === "SUPERADMINISTRATIVO";
       const esTaquilla = perfilActual && perfilActual.tipo === "TAQUILLA";
@@ -1483,6 +1561,7 @@
 
     function mostrarPanel(usuario) {
       perfilActual = usuario;
+      limpiarModoEdicionUsuario();
       els.rolBadge.textContent = usuario.tipo === "TAQUILLA" ? `TAQUILLA (${usuario.codigo})` : `${usuario.tipo} (${usuario.codigo})`;
       els.alcanceTexto.textContent = usuario.tipo === "TAQUILLA"
         ? `Taquilla abierta: ${usuario.codigo}`
@@ -1499,6 +1578,7 @@
 
     function mostrarLogin() {
       perfilActual = null;
+      limpiarModoEdicionUsuario();
       sessionStorage.removeItem(SESSION_KEY);
       els.vistaPanel.classList.add("hidden");
       els.vistaLogin.classList.remove("hidden");
@@ -1532,6 +1612,11 @@
     });
 
     els.tipoUsuarioNuevo.addEventListener("change", actualizarCamposTipoUsuario);
+    els.btnCancelarEdicionUsuario.addEventListener("click", () => {
+      limpiarModoEdicionUsuario();
+      refrescarSelectsYTablas();
+      els.estadoUsuario.innerHTML = "Modificación cancelada.";
+    });
 
     els.jugada.addEventListener("input", () => {
       const tokens = els.jugada.value.split(",").map(s => s.trim()).filter(Boolean);
@@ -1586,9 +1671,62 @@
 
     els.btnGuardarUsuario.addEventListener("click", () => {
       if (!perfilActual || perfilActual.tipo === "TAQUILLA") return;
+      const usuarios = cargarUsuarios();
+      const clave = els.claveUsuarioNuevo.value.trim();
+
+      if (codigoEditando) {
+        const idx = usuarios.findIndex(u => u.codigo === codigoEditando);
+        if (idx === -1 || !puedeGestionarUsuario(usuarios[idx])) {
+          els.estadoUsuario.innerHTML = `<span class="warn">No se puede modificar este usuario.</span>`;
+          return;
+        }
+        if (!clave) {
+          els.estadoUsuario.innerHTML = `<span class="warn">Debes indicar la clave de acceso.</span>`;
+          return;
+        }
+        if (usuarios.some(u => u.codigo !== codigoEditando && u.clave === clave)) {
+          els.estadoUsuario.innerHTML = `<span class="warn">Esa clave ya está en uso por otro usuario.</span>`;
+          return;
+        }
+
+        const actualObj = usuarios[idx];
+        const topeComEf = obtenerTopeComisionEfectivo();
+        const topePartEf = obtenerTopeParticipaEfectivo();
+        const cupoMaxEf = obtenerCupoMaxEfectivo();
+        const cupoMinGlobal = Number(cargarTopes().cupoMinAnimal) || 0;
+
+        const com = Math.min(Math.max(0, parseFloat(els.pctComisionNuevo.value) || 0), topeComEf);
+        const part = Math.min(Math.max(0, parseFloat(els.pctParticipaNuevo.value) || 0), topePartEf);
+        const limRaw = parseFloat(els.limiteApuestaNuevo.value);
+        const lim = Math.min(Math.max(cupoMinGlobal, isNaN(limRaw) ? cupoMaxEf : limRaw), cupoMaxEf);
+
+        let superior = actualObj.superior;
+        if (perfilActual.tipo === "SUPERADMINISTRATIVO") {
+          if (actualObj.tipo === "ADMINISTRATIVO") superior = "SUPER2026";
+          if (actualObj.tipo === "SUBADMINISTRATIVO") superior = els.padreAdminSelect.value || actualObj.superior;
+          if (actualObj.tipo === "TAQUILLA") superior = els.padreSubSelect.value || actualObj.superior;
+        } else if (perfilActual.tipo === "ADMINISTRATIVO" && actualObj.tipo === "TAQUILLA") {
+          superior = els.padreSubSelect.value || actualObj.superior;
+        }
+
+        usuarios[idx] = {
+          ...actualObj,
+          clave,
+          superior,
+          comision: com,
+          participa: part,
+          limite: lim
+        };
+        guardarUsuarios(usuarios);
+        const editadoCod = codigoEditando;
+        limpiarModoEdicionUsuario();
+        refrescarSelectsYTablas();
+        els.estadoUsuario.innerHTML = `<span class="ok">Usuario ${editadoCod} modificado correctamente.</span>`;
+        return;
+      }
+
       const tipo = els.tipoUsuarioNuevo.value;
       const codigo = els.codigoUsuarioNuevo.value.trim().toUpperCase();
-      const clave = els.claveUsuarioNuevo.value.trim();
 
       if (perfilActual.tipo === "ADMINISTRATIVO" && tipo === "ADMINISTRATIVO") {
         els.estadoUsuario.innerHTML = `<span class="warn">Un Administrativo solo puede crear Subadministradores o Taquillas.</span>`;
@@ -1603,7 +1741,6 @@
         els.estadoUsuario.innerHTML = `<span class="warn">Debes escribir código/usuario y clave.</span>`;
         return;
       }
-      const usuarios = cargarUsuarios();
       if (usuarios.some(u => u.codigo === codigo)) {
         els.estadoUsuario.innerHTML = `<span class="warn">Ya existe un usuario con el código ${codigo}.</span>`;
         return;
