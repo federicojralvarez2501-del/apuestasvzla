@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Administrativo - Apuesta VZLA v1.3</title>
+  <title>Panel Administrativo - Apuesta VZLA v1.4</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -226,8 +226,8 @@
         color: #000000 !important;
         padding: 0 !important;
         margin: 0 !important;
-        width: 30ch !important;
-        max-width: 30ch !important;
+        width: 100% !important;
+        max-width: 100% !important;
         height: auto !important;
         zoom: 100% !important;
         transform: none !important;
@@ -237,8 +237,8 @@
       }
       .container, .pos-main-grid, .right-pos-screen {
         display: block !important;
-        width: 30ch !important;
-        max-width: 30ch !important;
+        width: 100% !important;
+        max-width: 100% !important;
         min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -256,16 +256,14 @@
         font-family: "Courier New", Consolas, monospace !important;
         font-weight: 600 !important;
         font-size: 8pt !important;
-        line-height: 1.25 !important;
+        line-height: 1.24 !important;
         color: #000000 !important;
         background: #ffffff !important;
         padding: 0 0 8px 0 !important;
         margin: 0 !important;
-        width: 30ch !important;
-        max-width: 30ch !important;
+        width: 100% !important;
+        max-width: 100% !important;
         box-sizing: border-box !important;
-        overflow-wrap: break-word !important;
-        word-break: normal !important;
       }
       .slip-brand {
         font-weight: 700 !important;
@@ -296,6 +294,10 @@
         font-size: 8pt !important;
         line-height: 1.24 !important;
       }
+      .slip-play-item {
+        display: inline-block !important;
+        white-space: nowrap !important;
+      }
       .slip-total {
         font-weight: 700 !important;
         font-size: 8.5pt !important;
@@ -312,7 +314,7 @@
 </head>
 <body>
   <div id="vistaLogin" class="login-box">
-    <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.3</span></h1>
+    <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.4</span></h1>
     <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
     <label for="usuarioLoginInput">Usuario / Código</label>
     <input id="usuarioLoginInput" type="text" placeholder="Ej: SUPER2026, ADMIN1, SUB1, TAQ1" autocomplete="username" />
@@ -333,7 +335,7 @@
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
-        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.3</span></h1>
+        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.4</span></h1>
         <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -468,6 +470,9 @@
 
           <label for="minutosCierreSuper">Cierre de Sorteo (Minutos Antes)</label>
           <input id="minutosCierreSuper" type="number" step="1" min="5" value="5" readonly />
+
+          <label for="minutosAnularSuper">Tiempo Máximo para Anular Ticket (Minutos)</label>
+          <input id="minutosAnularSuper" type="number" step="1" min="0" value="5" />
 
           <label for="multGlobalSuper">Multiplicador Pago Animalitos (exclusivo Superadmin)</label>
           <input id="multGlobalSuper" type="number" step="0.01" min="0" value="30" />
@@ -704,6 +709,7 @@
       maxLimiteApuesta: 10000,
       cupoMinAnimal: 50,
       cupoMaxAnimal: 10000,
+      minutosAnular: 5,
       multiplicadorGlobal: 30
     };
 
@@ -778,6 +784,7 @@
       cupoMinAnimalSuper: document.getElementById("cupoMinAnimalSuper"),
       cupoMaxAnimalSuper: document.getElementById("cupoMaxAnimalSuper"),
       minutosCierreSuper: document.getElementById("minutosCierreSuper"),
+      minutosAnularSuper: document.getElementById("minutosAnularSuper"),
       multGlobalSuper: document.getElementById("multGlobalSuper"),
       btnGuardarTopes: document.getElementById("btnGuardarTopes"),
       estadoTopes: document.getElementById("estadoTopes"),
@@ -1384,10 +1391,13 @@
 
       const gruposHtml = bloques.map(b => {
         const tagMod = b.modalidad === "Tripletas" ? " [TRP 50X]" : "";
+        const itemsHtml = b.items
+          .map((it, idx) => `<span class="slip-play-item">${it}${idx < b.items.length - 1 ? ", " : ""}</span>`)
+          .join("");
         return `
           <div class="slip-group">
             <div class="slip-draw-title">${b.titulo}${tagMod}</div>
-            <div class="slip-plays">${b.items.join(" , ")}</div>
+            <div class="slip-plays">${itemsHtml}</div>
           </div>
         `;
       }).join("");
@@ -1422,13 +1432,15 @@
         }
       }
 
-      const codigoTicket = `TCK-${Date.now().toString().slice(-6)}`;
-      const fechaHora = new Date().toLocaleString("es-VE");
+      const ahoraMs = Date.now();
+      const codigoTicket = `TCK-${ahoraMs.toString().slice(-6)}`;
+      const fechaHora = new Date(ahoraMs).toLocaleString("es-VE");
       const tickets = cargarTickets();
       const nuevoTicket = {
         ticketId: codigoTicket,
         taquilla: taq,
         fechaHora,
+        creadoEnMs: ahoraMs,
         anulado: false,
         jugadas: carritoTicket.map(j => ({
           modalidad: j.modalidad,
@@ -1493,6 +1505,62 @@
         comisionPct: taq ? Number(taq.comision) : 16,
         participaPct: taq ? Number(taq.participa) : 0
       };
+    }
+
+    function puedeAnularTicket(ticket) {
+      if (!perfilActual || !ticket || ticket.anulado) {
+        return { ok: false, motivo: "Ya anulado" };
+      }
+      const rama = obtenerRamaTaquilla(ticket.taquilla);
+      if (perfilActual.tipo === "ADMINISTRATIVO" && rama.admin !== perfilActual.codigo) {
+        return { ok: false, motivo: "Fuera de tu rama" };
+      }
+      if (perfilActual.tipo === "SUBADMINISTRATIVO" && rama.subadmin !== perfilActual.codigo) {
+        return { ok: false, motivo: "Fuera de tu rama" };
+      }
+      if (perfilActual.tipo === "TAQUILLA" && ticket.taquilla !== perfilActual.codigo) {
+        return { ok: false, motivo: "Otra taquilla" };
+      }
+
+      const sorteos = cargarSorteos();
+      for (const j of (ticket.jugadas || [])) {
+        const sObj = sorteos.find(s => s.id === j.sorteoId);
+        if (sObj && estaSorteoCerrado(sObj.hora)) {
+          return { ok: false, motivo: "Sorteo cerrado" };
+        }
+      }
+
+      const topes = cargarTopes();
+      const maxMinAnular = Number(topes.minutosAnular);
+      if (!isNaN(maxMinAnular) && maxMinAnular > 0) {
+        const creadoMs = Number(ticket.creadoEnMs) || 0;
+        if (creadoMs > 0) {
+          const transcurridosMin = (Date.now() - creadoMs) / 60000;
+          if (transcurridosMin > maxMinAnular) {
+            return { ok: false, motivo: `Venció (${maxMinAnular}m)` };
+          }
+        }
+      }
+
+      return { ok: true, motivo: "" };
+    }
+
+    function anularTicketPorId(ticketId) {
+      const tickets = cargarTickets();
+      const idx = tickets.findIndex(t => t.ticketId === ticketId);
+      if (idx === -1) return;
+      const check = puedeAnularTicket(tickets[idx]);
+      if (!check.ok) return;
+
+      tickets[idx] = {
+        ...tickets[idx],
+        anulado: true,
+        anuladoPor: perfilActual.codigo,
+        anuladoEn: new Date().toLocaleString("es-VE")
+      };
+      guardarTickets(tickets);
+      recalcularPremiosTickets();
+      renderJerarquiaDrill();
     }
 
     function aplanarJugadasConTicket() {
@@ -1592,6 +1660,7 @@
     function renderJerarquiaDrill() {
       const visibles = filtrarJugadasPorPerfil(aplanarJugadasConTicket());
       const usuarios = cargarUsuarios();
+      const todosTickets = cargarTickets();
       renderDetalleTicket(drillEstado.ticketSel);
       const esVistaTaquilla = Boolean(perfilActual && perfilActual.tipo === "TAQUILLA" && drillEstado.taqSel);
       els.filtroTicketsTaquillaBox.classList.toggle("hidden", !esVistaTaquilla);
@@ -1646,11 +1715,16 @@
         els.tituloTablaDrill.textContent = `Relación de ${etiquetaFiltro} (${listaTickets.length})`;
         els.theadDrill.innerHTML = `<tr><th>Ticket</th><th>Jugadas</th><th>Total</th><th>Premio Liq.</th><th>Estado</th><th>Acción</th></tr>`;
         els.tbodyDrill.innerHTML = listaTickets.length ? listaTickets.map(tk => {
+          const tReal = todosTickets.find(x => x.ticketId === tk.ticketId);
+          const permAnular = puedeAnularTicket(tReal);
           const estadoHtml = tk.anulado
             ? `<span class="pill-anulado">ANULADO</span>`
             : tk.premioLiq > 0
             ? `<span class="pill-abierto">GANADOR</span>`
             : `<span style="color:#94a3b8;">Vendido</span>`;
+          const btnAnularHtml = permAnular.ok
+            ? `<button class="btn-danger" type="button" data-anular-ticket="${tk.ticketId}">Anular</button>`
+            : (tk.anulado ? "" : `<span style="color:#64748b; font-size:0.75rem;">${permAnular.motivo}</span>`);
           return `
             <tr>
               <td><strong>${tk.ticketId}</strong></td>
@@ -1658,7 +1732,12 @@
               <td>${tk.totalBs.toFixed(2)}</td>
               <td>${tk.premioLiq.toFixed(2)}</td>
               <td>${estadoHtml}</td>
-              <td><button class="btn-link" type="button" data-ver-ticket="${tk.ticketId}">Ver Jugadas</button></td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                  <button class="btn-link" type="button" data-ver-ticket="${tk.ticketId}">Ver Jugadas</button>
+                  ${btnAnularHtml}
+                </div>
+              </td>
             </tr>
           `;
         }).join("") : `<tr><td colspan="6" style="color:#94a3b8;">No hay tickets para este filtro.</td></tr>`;
@@ -1667,6 +1746,12 @@
           btn.addEventListener("click", () => {
             drillEstado.ticketSel = btn.dataset.verTicket;
             renderJerarquiaDrill();
+          });
+        });
+
+        els.tbodyDrill.querySelectorAll("[data-anular-ticket]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            anularTicketPorId(btn.dataset.anularTicket);
           });
         });
         return;
@@ -1697,7 +1782,7 @@
 
         els.tbodyDrill.querySelectorAll("[data-ver-taq]").forEach(btn => {
           btn.addEventListener("click", () => {
-            drillEstado.taqSel = btn.dataset.verTaq;
+    drillEstado.taqSel = btn.dataset.verTaq;
             drillEstado.ticketSel = null;
             renderJerarquiaDrill();
           });
@@ -1948,6 +2033,7 @@
       els.cupoMinAnimalSuper.value = topes.cupoMinAnimal;
       els.cupoMaxAnimalSuper.value = topes.cupoMaxAnimal;
       els.minutosCierreSuper.value = MINUTOS_CIERRE;
+      els.minutosAnularSuper.value = topes.minutosAnular !== undefined ? topes.minutosAnular : 5;
       els.multGlobalSuper.value = topes.multiplicadorGlobal;
 
       if (esSuper) renderSorteosSuper();
@@ -2100,7 +2186,7 @@
 
     els.btnReiniciarDrill.addEventListener("click", () => {
       inicializarDrillParaPerfil();
-    renderJerarquiaDrill();
+      renderJerarquiaDrill();
     });
 
     if (els.rolBadge) {
@@ -2187,12 +2273,15 @@
       if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
       const minCupo = Math.max(0, parseFloat(els.cupoMinAnimalSuper.value) || 0);
       const maxCupo = Math.max(minCupo, parseFloat(els.cupoMaxAnimalSuper.value) || 0);
+      const minsAnularRaw = parseFloat(els.minutosAnularSuper.value);
+      const minsAnular = isNaN(minsAnularRaw) ? 5 : Math.max(0, minsAnularRaw);
       const nuevosTopes = {
         maxComision: Math.max(0, parseFloat(els.topeComision.value) || 0),
         maxParticipa: Math.max(0, parseFloat(els.topeParticipa.value) || 0),
         maxLimiteApuesta: maxCupo,
         cupoMinAnimal: minCupo,
         cupoMaxAnimal: maxCupo,
+        minutosAnular: minsAnular,
         multiplicadorGlobal: Math.max(0, parseFloat(els.multGlobalSuper.value) || 0)
       };
       guardarTopes(nuevosTopes);
