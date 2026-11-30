@@ -195,7 +195,7 @@
 
     <div class="summary" style="font-size: 0.8rem;">
       <strong>Claves de prueba:</strong><br/>
-      • Superadministrativo: <strong>SUPER2026</strong><br/>
+      • Superadministrador: <strong>SUPER2026</strong><br/>
       • Administrativo 1: <strong>ADMIN1</strong><br/>
       • Subadministrativo 1: <strong>SUB1</strong><br/>
       • Taquilla 1: <strong>TAQ1</strong>
@@ -262,13 +262,9 @@
     <div id="seccionUsuarios" class="hidden">
       <div class="grid">
         <div class="card">
-          <h2>Crear Usuario / Nivel / Taquilla</h2>
+          <h2>Crear Usuario Inferior</h2>
           <label for="tipoUsuarioNuevo">Tipo de Usuario a Crear</label>
-          <select id="tipoUsuarioNuevo">
-            <option value="ADMINISTRATIVO">Administrativo</option>
-            <option value="SUBADMINISTRATIVO">Subadministrativo</option>
-            <option value="TAQUILLA">Taquilla</option>
-          </select>
+          <select id="tipoUsuarioNuevo"></select>
 
           <label for="codigoUsuarioNuevo">Código / Usuario</label>
           <input id="codigoUsuarioNuevo" type="text" placeholder="Ej: ADMIN2, SUB2 o TAQ2" />
@@ -277,12 +273,12 @@
           <input id="claveUsuarioNuevo" type="text" placeholder="Escribe la clave de acceso" />
 
           <div id="bloquePadreAdmin" class="hidden">
-            <label for="padreAdminSelect">Administrativo Superior</label>
+            <label for="padreAdminSelect">Administrador Superior</label>
             <select id="padreAdminSelect"></select>
           </div>
 
           <div id="bloquePadreSub" class="hidden">
-            <label for="padreSubSelect">Subadministrativo Superior</label>
+            <label for="padreSubSelect">Subadministrador Superior</label>
             <select id="padreSubSelect"></select>
           </div>
 
@@ -299,8 +295,8 @@
 
           <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0;">
             <div>
-              <label for="limiteApuestaNuevo">Límite Máximo por Apuesta</label>
-              <input id="limiteApuestaNuevo" type="number" step="0.01" min="0" value="5000" />
+              <label for="limiteApuestaNuevo">Cupo Máximo por Animalito (Bs.)</label>
+              <input id="limiteApuestaNuevo" type="number" step="0.01" min="0" value="10000" />
             </div>
             <div>
               <label for="multPagoNuevo">Pago Animalitos (solo Superadmin)</label>
@@ -309,24 +305,24 @@
           </div>
 
           <button id="btnGuardarUsuario" type="button">Guardar Usuario</button>
-          <div id="estadoUsuario" class="summary">Crea administrativos, subadministrativos o taquillas.</div>
+          <div id="estadoUsuario" class="summary">Cada nivel solo puede crear usuarios por debajo de su jerarquía.</div>
         </div>
 
         <div id="cardLimitesSuper" class="card hidden">
-          <h2>Topes Globales del Superadministrativo</h2>
+          <h2>Topes Globales del Superadministrador</h2>
           <p class="sub">Animalitos paga según multiplicador base; Tripletas (3 animales) paga fijo 50x. Cierre: 5 min antes.</p>
 
           <label for="topeComision">Tope Máximo % Comisión</label>
-          <input id="topeComision" type="number" step="0.01" min="0" value="30" />
+          <input id="topeComision" type="number" step="0.01" min="0" value="16" />
 
           <label for="topeParticipa">Tope Máximo % Participación</label>
-          <input id="topeParticipa" type="number" step="0.01" min="0" value="50" />
+          <input id="topeParticipa" type="number" step="0.01" min="0" value="0" />
 
           <label for="cupoMinAnimalSuper">Cupo Mínimo por Animalito (Bs.)</label>
           <input id="cupoMinAnimalSuper" type="number" step="0.01" min="0" value="50" />
 
           <label for="cupoMaxAnimalSuper">Cupo Máximo por Animalito (Bs.)</label>
-          <input id="cupoMaxAnimalSuper" type="number" step="0.01" min="0" value="5000" />
+          <input id="cupoMaxAnimalSuper" type="number" step="0.01" min="0" value="10000" />
 
           <label for="minutosCierreSuper">Cierre de Sorteo (Minutos Antes)</label>
           <input id="minutosCierreSuper" type="number" step="1" min="5" value="5" readonly />
@@ -350,7 +346,7 @@
               <th>Superior</th>
               <th>% Com.</th>
               <th>% Part.</th>
-              <th>Límite</th>
+              <th>Cupo Máx.</th>
             </tr>
           </thead>
           <tbody id="tbodyUsuarios"></tbody>
@@ -510,12 +506,12 @@
   </div>
 
   <script>
-    const STORAGE_USUARIOS = "sorteos_vzla_usuarios_v7";
-    const STORAGE_TICKETS = "sorteos_vzla_tickets_v7";
-    const STORAGE_TOPES = "sorteos_vzla_topes_v7";
-    const STORAGE_SORTEOS = "sorteos_vzla_sorteos_v7";
-    const STORAGE_RESULTADOS = "sorteos_vzla_resultados_v7";
-    const SESSION_KEY = "sorteos_vzla_sesion_v7";
+    const STORAGE_USUARIOS = "sorteos_vzla_usuarios_v8";
+    const STORAGE_TICKETS = "sorteos_vzla_tickets_v8";
+    const STORAGE_TOPES = "sorteos_vzla_topes_v8";
+    const STORAGE_SORTEOS = "sorteos_vzla_sorteos_v8";
+    const STORAGE_RESULTADOS = "sorteos_vzla_resultados_v8";
+    const SESSION_KEY = "sorteos_vzla_sesion_v8";
     const MONTO_BASE = 50;
     const MINUTOS_CIERRE = 5;
 
@@ -556,19 +552,19 @@
     ];
 
     const TOPES_DEFAULT = {
-      maxComision: 30,
-      maxParticipa: 50,
-      maxLimiteApuesta: 5000,
+      maxComision: 16,
+      maxParticipa: 0,
+      maxLimiteApuesta: 10000,
       cupoMinAnimal: 50,
-      cupoMaxAnimal: 5000,
+      cupoMaxAnimal: 10000,
       multiplicadorGlobal: 30
     };
 
     const USUARIOS_INICIALES = [
-      { codigo: "SUPER2026", tipo: "SUPERADMINISTRATIVO", clave: "SUPER2026", superior: "-", comision: 30, participa: 50, limite: 5000 },
-      { codigo: "ADMIN1", tipo: "ADMINISTRATIVO", clave: "ADMIN1", superior: "SUPER2026", comision: 20, participa: 10, limite: 5000 },
-      { codigo: "SUB1", tipo: "SUBADMINISTRATIVO", clave: "SUB1", superior: "ADMIN1", comision: 18, participa: 5, limite: 5000 },
-      { codigo: "TAQ1", tipo: "TAQUILLA", clave: "TAQ1", superior: "SUB1", comision: 16, participa: 0, limite: 5000 }
+      { codigo: "SUPER2026", tipo: "SUPERADMINISTRATIVO", clave: "SUPER2026", superior: "-", comision: 16, participa: 0, limite: 10000 },
+      { codigo: "ADMIN1", tipo: "ADMINISTRATIVO", clave: "ADMIN1", superior: "SUPER2026", comision: 16, participa: 0, limite: 10000 },
+      { codigo: "SUB1", tipo: "SUBADMINISTRATIVO", clave: "SUB1", superior: "ADMIN1", comision: 16, participa: 0, limite: 10000 },
+      { codigo: "TAQ1", tipo: "TAQUILLA", clave: "TAQ1", superior: "SUB1", comision: 16, participa: 0, limite: 10000 }
     ];
 
     let perfilActual = null;
@@ -742,6 +738,26 @@
       catch { return {}; }
     }
     function guardarResultados(obj) { localStorage.setItem(STORAGE_RESULTADOS, JSON.stringify(obj)); }
+
+    function obtenerTopeComisionEfectivo() {
+      const topes = cargarTopes();
+      if (!perfilActual || perfilActual.tipo === "SUPERADMINISTRATIVO") return Number(topes.maxComision) || 0;
+      return Math.min(Number(topes.maxComision) || 0, Number(perfilActual.comision) || 0);
+    }
+
+    function obtenerTopeParticipaEfectivo() {
+      const topes = cargarTopes();
+      if (!perfilActual || perfilActual.tipo === "SUPERADMINISTRATIVO") return Number(topes.maxParticipa) || 0;
+      return Math.min(Number(topes.maxParticipa) || 0, Number(perfilActual.participa) || 0);
+    }
+
+    function obtenerCupoMaxEfectivo() {
+      const topes = cargarTopes();
+      const maxGlobal = Number(topes.cupoMaxAnimal) || 0;
+      if (!perfilActual || perfilActual.tipo === "SUPERADMINISTRATIVO") return maxGlobal;
+      const limUsuario = Number(perfilActual.limite) || maxGlobal;
+      return Math.min(maxGlobal, limUsuario);
+    }
 
     function recalcularPremiosTickets() {
       const resultados = cargarResultados();
@@ -1233,7 +1249,7 @@
       }
 
       const mGlobal = metricasDeLista(visibles);
-      els.tituloNivelActual.textContent = "Resumen Superadministrativo";
+      els.tituloNivelActual.textContent = "Resumen Superadministrador";
       renderResumenCards(mGlobal, "Global");
 
       const admins = usuarios.filter(u => u.tipo === "ADMINISTRATIVO");
@@ -1302,6 +1318,35 @@
       }).join("");
     }
 
+    function configurarOpcionesCreacionSegunRol() {
+      const rol = perfilActual ? perfilActual.tipo : "";
+      let opciones = [];
+      if (rol === "SUPERADMINISTRATIVO") {
+        opciones = [
+          { val: "ADMINISTRATIVO", txt: "Administrativo" },
+          { val: "SUBADMINISTRATIVO", txt: "Subadministrativo" },
+          { val: "TAQUILLA", txt: "Taquilla" }
+        ];
+      } else if (rol === "ADMINISTRATIVO") {
+        opciones = [
+          { val: "SUBADMINISTRATIVO", txt: "Subadministrativo" },
+          { val: "TAQUILLA", txt: "Taquilla" }
+        ];
+      } else if (rol === "SUBADMINISTRATIVO") {
+        opciones = [
+          { val: "TAQUILLA", txt: "Taquilla" }
+        ];
+      }
+
+      const prevTipo = els.tipoUsuarioNuevo.value;
+      els.tipoUsuarioNuevo.innerHTML = opciones.map(o => `<option value="${o.val}">${o.txt}</option>`).join("");
+      if (prevTipo && opciones.some(o => o.val === prevTipo)) {
+        els.tipoUsuarioNuevo.value = prevTipo;
+      } else if (opciones.length) {
+        els.tipoUsuarioNuevo.value = opciones[0].val;
+      }
+    }
+
     function refrescarSelectsYTablas() {
       const usuarios = cargarUsuarios();
       const topes = cargarTopes();
@@ -1310,8 +1355,22 @@
       const subs = usuarios.filter(u => u.tipo === "SUBADMINISTRATIVO");
       const taqs = usuarios.filter(u => u.tipo === "TAQUILLA");
 
-      els.padreAdminSelect.innerHTML = admins.map(a => `<option value="${a.codigo}">${a.codigo}</option>`).join("");
-      els.padreSubSelect.innerHTML = subs.map(s => `<option value="${s.codigo}">${s.codigo}</option>`).join("");
+      configurarOpcionesCreacionSegunRol();
+
+      if (perfilActual && perfilActual.tipo === "ADMINISTRATIVO") {
+        els.padreAdminSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.codigo}</option>`;
+        els.padreAdminSelect.value = perfilActual.codigo;
+        els.padreSubSelect.innerHTML = subs
+          .filter(s => s.superior === perfilActual.codigo)
+          .map(s => `<option value="${s.codigo}">${s.codigo}</option>`)
+          .join("");
+      } else if (perfilActual && perfilActual.tipo === "SUBADMINISTRATIVO") {
+        els.padreSubSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.codigo}</option>`;
+        els.padreSubSelect.value = perfilActual.codigo;
+      } else {
+        els.padreAdminSelect.innerHTML = admins.map(a => `<option value="${a.codigo}">${a.codigo}</option>`).join("");
+        els.padreSubSelect.innerHTML = subs.map(s => `<option value="${s.codigo}">${s.codigo}</option>`).join("");
+      }
 
       const prevSorteo = els.sorteoSel.value;
       els.sorteoSel.innerHTML = sorteos.map(s => {
@@ -1334,7 +1393,19 @@
         if (prevTaq && taqs.some(t => t.codigo === prevTaq)) els.taquillaOrigen.value = prevTaq;
       }
 
-      els.tbodyUsuarios.innerHTML = usuarios.map(u => `
+      const usuariosVisibles = !perfilActual ? [] :
+        perfilActual.tipo === "SUPERADMINISTRATIVO" ? usuarios :
+        perfilActual.tipo === "ADMINISTRATIVO" ? usuarios.filter(u =>
+          u.codigo === perfilActual.codigo ||
+          u.superior === perfilActual.codigo ||
+          taqs.some(t => t.codigo === u.codigo && subs.some(s => s.codigo === t.superior && s.superior === perfilActual.codigo))
+        ) :
+        perfilActual.tipo === "SUBADMINISTRATIVO" ? usuarios.filter(u =>
+          u.codigo === perfilActual.codigo || u.superior === perfilActual.codigo
+        ) :
+        usuarios.filter(u => u.codigo === perfilActual.codigo);
+
+      els.tbodyUsuarios.innerHTML = usuariosVisibles.map(u => `
         <tr>
           <td><strong>${u.codigo}</strong></td>
           <td>${u.tipo}</td>
@@ -1355,6 +1426,18 @@
       els.cardLimitesSuper.classList.toggle("hidden", !esSuper);
       els.multPagoNuevo.readOnly = true;
 
+      const topeComEf = obtenerTopeComisionEfectivo();
+      const topePartEf = obtenerTopeParticipaEfectivo();
+      const cupoMaxEf = obtenerCupoMaxEfectivo();
+
+      els.pctComisionNuevo.max = String(topeComEf);
+      els.pctParticipaNuevo.max = String(topePartEf);
+      els.limiteApuestaNuevo.max = String(cupoMaxEf);
+
+      if (parseFloat(els.pctComisionNuevo.value) > topeComEf) els.pctComisionNuevo.value = String(topeComEf);
+      if (parseFloat(els.pctParticipaNuevo.value) > topePartEf) els.pctParticipaNuevo.value = String(topePartEf);
+      if (parseFloat(els.limiteApuestaNuevo.value) > cupoMaxEf) els.limiteApuestaNuevo.value = String(cupoMaxEf);
+
       els.multPagoNuevo.value = topes.multiplicadorGlobal;
       els.topeComision.value = topes.maxComision;
       els.topeParticipa.value = topes.maxParticipa;
@@ -1370,8 +1453,10 @@
 
     function actualizarCamposTipoUsuario() {
       const tipo = els.tipoUsuarioNuevo.value;
-      els.bloquePadreAdmin.classList.toggle("hidden", tipo !== "SUBADMINISTRATIVO");
-      els.bloquePadreSub.classList.toggle("hidden", tipo !== "TAQUILLA");
+      const esAdmin = perfilActual && perfilActual.tipo === "ADMINISTRATIVO";
+      const esSub = perfilActual && perfilActual.tipo === "SUBADMINISTRATIVO";
+      els.bloquePadreAdmin.classList.toggle("hidden", tipo !== "SUBADMINISTRATIVO" || esAdmin);
+      els.bloquePadreSub.classList.toggle("hidden", tipo !== "TAQUILLA" || esSub);
     }
 
     function cambiarPestana(pestana) {
@@ -1500,9 +1585,20 @@
     });
 
     els.btnGuardarUsuario.addEventListener("click", () => {
+      if (!perfilActual || perfilActual.tipo === "TAQUILLA") return;
       const tipo = els.tipoUsuarioNuevo.value;
       const codigo = els.codigoUsuarioNuevo.value.trim().toUpperCase();
       const clave = els.claveUsuarioNuevo.value.trim();
+
+      if (perfilActual.tipo === "ADMINISTRATIVO" && tipo === "ADMINISTRATIVO") {
+        els.estadoUsuario.innerHTML = `<span class="warn">Un Administrativo solo puede crear Subadministradores o Taquillas.</span>`;
+        return;
+      }
+      if (perfilActual.tipo === "SUBADMINISTRATIVO" && tipo !== "TAQUILLA") {
+        els.estadoUsuario.innerHTML = `<span class="warn">Un Subadministrativo solo puede crear Taquillas.</span>`;
+        return;
+      }
+
       if (!codigo || !clave) {
         els.estadoUsuario.innerHTML = `<span class="warn">Debes escribir código/usuario y clave.</span>`;
         return;
@@ -1517,14 +1613,23 @@
         return;
       }
 
-      const topes = cargarTopes();
-      const com = Math.min(Math.max(0, parseFloat(els.pctComisionNuevo.value) || 0), topes.maxComision);
-      const part = Math.min(Math.max(0, parseFloat(els.pctParticipaNuevo.value) || 0), topes.maxParticipa);
-      const lim = Math.min(Math.max(0, parseFloat(els.limiteApuestaNuevo.value) || 0), topes.cupoMaxAnimal);
+      const topeComEf = obtenerTopeComisionEfectivo();
+      const topePartEf = obtenerTopeParticipaEfectivo();
+      const cupoMaxEf = obtenerCupoMaxEfectivo();
+      const cupoMinGlobal = Number(cargarTopes().cupoMinAnimal) || 0;
+
+      const com = Math.min(Math.max(0, parseFloat(els.pctComisionNuevo.value) || 0), topeComEf);
+      const part = Math.min(Math.max(0, parseFloat(els.pctParticipaNuevo.value) || 0), topePartEf);
+      const limRaw = parseFloat(els.limiteApuestaNuevo.value);
+      const lim = Math.min(Math.max(cupoMinGlobal, isNaN(limRaw) ? cupoMaxEf : limRaw), cupoMaxEf);
 
       let superior = "SUPER2026";
-      if (tipo === "SUBADMINISTRATIVO") superior = els.padreAdminSelect.value || "ADMIN1";
-      if (tipo === "TAQUILLA") superior = els.padreSubSelect.value || "SUB1";
+      if (tipo === "SUBADMINISTRATIVO") {
+        superior = perfilActual.tipo === "ADMINISTRATIVO" ? perfilActual.codigo : (els.padreAdminSelect.value || "ADMIN1");
+      }
+      if (tipo === "TAQUILLA") {
+        superior = perfilActual.tipo === "SUBADMINISTRATIVO" ? perfilActual.codigo : (els.padreSubSelect.value || "SUB1");
+      }
 
       usuarios.push({ codigo, tipo, clave, superior, comision: com, participa: part, limite: lim });
       guardarUsuarios(usuarios);
