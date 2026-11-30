@@ -178,6 +178,39 @@
       margin-top: 10px; background: #0f172a; border: 1px solid #22c55e;
       border-radius: 8px; padding: 10px 12px; font-size: 0.85rem;
     }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .topbar, .tabs, .pos-top-bar, .left-animals-rail, .capture-strip,
+      .pos-bottom-bar, #avisoPos, .ticket-table-box th:last-child,
+      .ticket-table-box td:last-child {
+        display: none !important;
+      }
+      .pos-main-grid {
+        display: block !important;
+      }
+      .right-pos-screen, .ticket-saved-box {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: none !important;
+        box-shadow: none !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .ticket-saved-box {
+        display: block !important;
+        font-size: 12pt !important;
+        line-height: 1.5 !important;
+      }
+      .ticket-saved-box .ok, .ticket-saved-box strong {
+        color: #000000 !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -495,7 +528,7 @@
             <div class="pos-bottom-actions">
               <button id="btnVaciarCarrito" class="btn-secondary btn-small" type="button">Borrar Todo</button>
               <button id="btnWhatsappTicket" class="btn-wa-ticket" type="button">WhatsApp</button>
-              <button id="btnGuardarTicket" class="btn-save-ticket" type="button">Guardar Ticket</button>
+              <button id="btnGuardarTicket" class="btn-save-ticket" type="button">Guardar e Imprimir</button>
             </div>
           </div>
 
@@ -1098,6 +1131,9 @@
       renderCarritoTicket();
       resetearCapturaRapida();
       els.avisoPos.innerHTML = `<span class="ok">Ticket ${codigoTicket} guardado (${totalBs.toFixed(2)} Bs.).</span>`;
+      setTimeout(() => {
+        window.print();
+      }, 150);
       return ultimoTicketEmitido;
     }
 
