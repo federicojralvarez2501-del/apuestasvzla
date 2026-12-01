@@ -374,7 +374,6 @@
       - Taquilla 1: <strong>TAQ1</strong>
     </div>
   </div>
-
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
@@ -556,10 +555,9 @@
             </tr>
           </thead>
           <tbody id="tbodyUsuarios"></tbody>
-          </table>
+        </table>
       </div>
     </div>
-
     <div id="seccionSorteos" class="hidden">
       <div class="grid">
         <div class="card">
@@ -711,7 +709,6 @@
       </div>
     </div>
   </div>
-
   <script>
     const STORAGE_USUARIOS = "sorteos_vzla_usuarios_v8";
     const STORAGE_TICKETS = "sorteos_vzla_tickets_v8";
@@ -1109,7 +1106,7 @@
         els.estadoUsuario.innerHTML = `<span class="warn">No tienes permiso para modificar ese usuario.</span>`;
         return;
       }
-    els.tituloFormUsuario.textContent = `Modificar Usuario (${objetivo.codigo})`;
+      els.tituloFormUsuario.textContent = `Modificar Usuario (${objetivo.codigo})`;
       els.codigoUsuarioNuevo.value = objetivo.codigo;
       els.codigoUsuarioNuevo.readOnly = true;
       els.nombreUsuarioNuevo.value = objetivo.nombre || objetivo.codigo;
@@ -1118,7 +1115,6 @@
       els.pctParticipaNuevo.value = String(Number(objetivo.participa) || 0);
       els.limiteApuestaNuevo.value = String(Number(objetivo.limite) || 0);
 
-      const usuarios = cargarUsuarios();
       const admins = usuarios.filter(u => u.tipo === "ADMINISTRATIVO");
       const subs = usuarios.filter(u => u.tipo === "SUBADMINISTRATIVO");
 
@@ -1159,7 +1155,6 @@
       els.btnCancelarEdicionUsuario.classList.remove("hidden");
       els.estadoUsuario.innerHTML = `Editando <strong>${objetivo.nombre || objetivo.codigo} (${objetivo.codigo})</strong>.`;
     }
-
     function renderFigurasRapidas() {
       els.contadorSeleccion.textContent = `${seleccionFiguras.size} sel.`;
       els.figurasGrid.innerHTML = FIGURAS_RAPIDAS.map(f => {
@@ -1946,7 +1941,6 @@
         });
       });
     }
-
     function renderSorteosSuper() {
       if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
       const sorteos = ordenarSorteosCronologicamente(cargarSorteos());
@@ -2136,7 +2130,7 @@
           u.codigo === perfilActual.codigo ||
           u.superior === perfilActual.codigo ||
           taqs.some(t => t.codigo === u.codigo && subs.some(s => s.codigo === t.superior && s.superior === perfilActual.codigo))
-    ) :
+        ) :
         perfilActual.tipo === "SUBADMINISTRATIVO" ? usuarios.filter(u =>
           u.codigo === perfilActual.codigo || u.superior === perfilActual.codigo
         ) :
