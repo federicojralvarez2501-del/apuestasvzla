@@ -168,7 +168,7 @@
       margin-bottom: 6px; display: flex; justify-content: space-between; padding: 2px 4px;
     }
     .animals-vertical-list {
-      max-height: 515px; overflow-y: auto; display: flex; flex-direction: column;
+      max-height: 495px; overflow-y: auto; display: flex; flex-direction: column;
       gap: 3px; background: var(--panel-dark); border: 1px solid var(--border);
       border-radius: 8px; padding: 5px;
     }
@@ -217,7 +217,7 @@
       gap: 8px; margin-bottom: 6px; font-size: 0.76rem; color: var(--muted); font-weight: 700;
     }
     .multi-draws-chips {
-      display: flex; flex-wrap: wrap; gap: 5px; max-height: 92px; overflow-y: auto;
+      display: flex; flex-wrap: wrap; gap: 5px; max-height: 82px; overflow-y: auto;
     }
     .draw-chip-btn {
       width: auto; margin: 0; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem;
@@ -232,7 +232,7 @@
 
     .ticket-table-box {
       overflow-y: auto; border: 1px solid var(--border); border-radius: 10px;
-      background: var(--panel-dark); height: 185px; max-height: 185px;
+      background: var(--panel-dark); height: 215px; max-height: 215px;
     }
     .ticket-table-box th { background: #16233b; position: sticky; top: 0; z-index: 1; }
 
@@ -644,14 +644,14 @@
           <div class="capture-strip">
             <div class="cap-field">
               <label for="modalidad">Modalidad</label>
-              <select id="modalidad" style="width:135px;">
+              <select id="modalidad" style="width:140px;">
                 <option value="Animalitos">Animalitos</option>
                 <option value="Tripletas">Tripleta (3 · 50x)</option>
               </select>
             </div>
             <div class="cap-field">
               <label for="sorteoSel">Sorteo Base</label>
-              <select id="sorteoSel" style="width:190px;"></select>
+              <select id="sorteoSel" style="width:210px;"></select>
             </div>
             <div class="cap-field">
               <label for="jugada">Número / Animal (Enter)</label>
@@ -667,7 +667,7 @@
 
           <div class="multi-draws-bar">
             <div class="multi-draws-header">
-              <span>VARIAS HORAS / SORTEOS (marca 2 o más para cargar los mismos animales; se desmarcan al imprimir): <strong id="contadorHorasMulti" class="ok">0 marcadas</strong></span>
+              <span>VARIAS HORAS / SORTEOS (ordenados por sorteo y hora · marca 2 o más para cargar los mismos animales): <strong id="contadorHorasMulti" class="ok">0 marcadas</strong></span>
               <button id="btnLimpiarHorasMulti" type="button" class="btn-link" style="padding:3px 8px; font-size:0.74rem;">Limpiar horas</button>
             </div>
             <div id="listaHorasMulti" class="multi-draws-chips"></div>
@@ -1109,7 +1109,7 @@
         els.estadoUsuario.innerHTML = `<span class="warn">No tienes permiso para modificar ese usuario.</span>`;
         return;
       }
-    els.tituloFormUsuario.textContent = `Modificar Usuario (${objetivo.codigo})`;
+      els.tituloFormUsuario.textContent = `Modificar Usuario (${objetivo.codigo})`;
       els.codigoUsuarioNuevo.value = objetivo.codigo;
       els.codigoUsuarioNuevo.readOnly = true;
       els.nombreUsuarioNuevo.value = objetivo.nombre || objetivo.codigo;
@@ -1528,35 +1528,7 @@
       window.print();
       els.jugada.focus();
     }
-
-    function enviarTicketWhatsapp() {
-      const ticketBase = carritoTicket.length
-        ? {
-            ticketId: "BORRADOR",
-            fechaHora: new Date().toLocaleString("es-VE"),
-            taquilla: perfilActual && perfilActual.tipo === "TAQUILLA" ? perfilActual.codigo : (els.taquillaOrigen.value || "TAQ1"),
-            jugadas: carritoTicket
-          }
-        : ultimoTicketEmitido;
-
-      if (!ticketBase || !(ticketBase.jugadas || []).length) {
-        notificarPos(`<span class="warn">No hay jugadas en el ticket actual ni un ticket reciente para enviar por WhatsApp.</span>`);
-        return;
-      }
-
-      const usuarios = cargarUsuarios();
-      const uTaq = usuarios.find(u => u.codigo === ticketBase.taquilla);
-      const nombreTaq = ticketBase.taquillaNombre || (uTaq && uTaq.nombre) || ticketBase.taquilla;
-      const totalBs = (ticketBase.jugadas || []).reduce((s, j) => s + (Number(j.monto) || 0), 0);
-      const bloques = construirBloquesAgrupadosTicket(ticketBase.jugadas || []);
-      const lineas = [
-        `*APUESTA VZLA*`,
-        `Ticket: *${ticketBase.ticketId}*`,
-        `Taquilla: *${nombreTaq}*`,
-        `Fecha/Hora: ${ticketBase.fechaHora}`,
-        `------------------------`,
-        ...bloques.flatMap(b => [`*${b.sorteo}*`, b.items.join("  ")]),
-        `------------------------`,
+    `------------------------`,
         `*TOTAL: ${totalBs.toFixed(2)}*`
       ];
       window.open(`https://wa.me/?text=${encodeURIComponent(lineas.join("\n"))}`, "_blank");
@@ -2136,7 +2108,7 @@
           u.codigo === perfilActual.codigo ||
           u.superior === perfilActual.codigo ||
           taqs.some(t => t.codigo === u.codigo && subs.some(s => s.codigo === t.superior && s.superior === perfilActual.codigo))
-    ) :
+                                                                 ) :
         perfilActual.tipo === "SUBADMINISTRATIVO" ? usuarios.filter(u =>
           u.codigo === perfilActual.codigo || u.superior === perfilActual.codigo
         ) :
