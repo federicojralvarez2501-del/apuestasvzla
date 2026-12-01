@@ -3,125 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Administrativo - Apuesta VZLA v1.6</title>
+  <title>Panel Administrativo - Apuesta VZLA v1.5</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #162238;
-      --panel-dark: #09101d;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --panel-dark: #0b1220;
       --text: #f8fafc;
-      --muted: #9fb0c7;
+      --muted: #94a3b8;
       --accent: #22c55e;
       --accent-hover: #16a34a;
-      --border: #2c3f5e;
+      --border: #334155;
       --danger: #ef4444;
       --active-tab: #2563eb;
-      --shadow-soft: 0 8px 22px rgba(2, 6, 23, 0.35);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; padding: 12px; color: var(--text);
-      background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.14), transparent 45%),
-                  linear-gradient(180deg, #090f1d 0%, #0f172a 100%);
-    }
+    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
     .container { max-width: 1280px; margin: 0 auto; }
     .login-box {
-      max-width: 440px; margin: 50px auto;
-      background: linear-gradient(180deg, #1b2a44 0%, #131e33 100%);
-      border: 1px solid var(--border); border-radius: 14px; padding: 24px;
-      box-shadow: var(--shadow-soft);
+      max-width: 440px; margin: 50px auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; padding: 24px;
     }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 10px; padding: 10px 14px; border-radius: 12px;
-      background: linear-gradient(90deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.92));
-      border: 1px solid var(--border); box-shadow: var(--shadow-soft);
+      gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
     }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab-btn {
-      width: auto; margin-top: 0; padding: 7px 14px;
-      background: linear-gradient(180deg, #1e2d47 0%, #142034 100%);
+      width: auto; margin-top: 0; padding: 7px 14px; background: var(--card);
       color: var(--muted); border: 1px solid var(--border); font-weight: 700;
-      border-radius: 8px; transition: all 0.15s ease;
     }
-    .tab-btn:hover { color: #ffffff; border-color: #4b658e; }
-    .tab-btn.active {
-      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
-      color: #ffffff; border-color: #60a5fa;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
-    }
+    .tab-btn.active { background: var(--active-tab); color: #ffffff; border-color: var(--active-tab); }
     .badge {
-      display: inline-block; background: rgba(34, 197, 94, 0.16); color: #4ade80;
-      border: 1px solid rgba(74, 222, 128, 0.45); padding: 4px 11px; border-radius: 999px;
-      font-size: 0.8rem; font-weight: 700; box-shadow: 0 2px 8px rgba(34, 197, 94, 0.12);
+      display: inline-block; background: rgba(34, 197, 94, 0.15); color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35); padding: 4px 10px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700;
     }
     .pill-cerrado {
-      display: inline-block; background: rgba(239, 68, 68, 0.2); color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.45); padding: 2px 8px; border-radius: 999px;
+      display: inline-block; background: rgba(239, 68, 68, 0.18); color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4); padding: 2px 8px; border-radius: 999px;
       font-size: 0.75rem; font-weight: 700;
     }
     .pill-abierto {
-      display: inline-block; background: rgba(34, 197, 94, 0.18); color: #4ade80;
-      border: 1px solid rgba(74, 222, 128, 0.45); padding: 2px 8px; border-radius: 999px;
+      display: inline-block; background: rgba(34, 197, 94, 0.15); color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35); padding: 2px 8px; border-radius: 999px;
       font-size: 0.75rem; font-weight: 700;
     }
-    h1 { margin: 0 0 2px; font-size: 1.3rem; letter-spacing: 0.2px; }
+    h1 { margin: 0 0 2px; font-size: 1.3rem; }
     .sub { color: var(--muted); margin: 0 0 10px; font-size: 0.86rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
     .card {
-      background: linear-gradient(180deg, #19263d 0%, #121c2f 100%);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 12px; box-shadow: var(--shadow-soft);
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin-bottom: 12px;
     }
-    .card h2 { margin: 0 0 8px; font-size: 1rem; color: #f1f5f9; }
+    .card h2 { margin: 0 0 8px; font-size: 1rem; color: #e2e8f0; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 6px; margin-bottom: 3px; }
     input, select, button {
-      width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border);
-      background: #0b1322; color: var(--text); font-size: 0.92rem; transition: border-color 0.15s ease, background 0.15s ease;
+      width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.92rem;
     }
-    input:focus, select:focus { outline: none; border-color: #60a5fa; }
     input[readonly], select:disabled { opacity: 0.75; cursor: not-allowed; }
     button {
-      margin-top: 10px;
-      background: linear-gradient(180deg, #2dd46b 0%, #16a34a 100%);
-      color: #052e16; font-weight: 800; border: none; cursor: pointer;
+      margin-top: 10px; background: var(--accent); color: #052e16; font-weight: 700;
+      border: none; cursor: pointer;
     }
-    button:hover { background: linear-gradient(180deg, #4ade80 0%, #15803d 100%); }
-    .btn-secondary {
-      background: linear-gradient(180deg, #3b4c68 0%, #273449 100%);
-      color: var(--text); margin-top: 6px; border: 1px solid #475d80;
-    }
-    .btn-secondary:hover { background: linear-gradient(180deg, #4b5f80 0%, #33435e 100%); }
+    button:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #334155; color: var(--text); margin-top: 6px; }
+    .btn-secondary:hover { background: #475569; }
     .btn-danger {
-      background: rgba(239, 68, 68, 0.22); color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.45); margin-top: 0; padding: 4px 8px;
+      background: rgba(239, 68, 68, 0.2); color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4); margin-top: 0; padding: 4px 8px;
       width: auto; font-size: 0.78rem;
     }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.34); }
     .btn-link {
-      width: auto; margin-top: 0; padding: 5px 10px;
-      background: linear-gradient(180deg, rgba(59, 130, 246, 0.28), rgba(29, 78, 216, 0.24));
-      color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.45); font-size: 0.82rem; font-weight: 700;
+      width: auto; margin-top: 0; padding: 5px 10px; background: rgba(37, 99, 235, 0.2);
+      color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.82rem; font-weight: 700;
     }
-    .btn-link:hover { background: linear-gradient(180deg, rgba(59, 130, 246, 0.42), rgba(29, 78, 216, 0.36)); }
     .btn-small { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.84rem; }
     .summary {
-      background: #0b1322; border: 1px solid var(--border); border-radius: 8px;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
       padding: 8px 12px; margin-top: 8px; font-size: 0.86rem; line-height: 1.45;
     }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { border-bottom: 1px solid rgba(51, 65, 85, 0.75); padding: 7px 6px; text-align: left; }
-    th { color: #b8c7dc; font-weight: 700; }
-    tbody tr:hover { background: rgba(59, 130, 246, 0.06); }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
     .warn { color: #fbbf24; font-weight: 600; }
     .ok { color: #4ade80; font-weight: 600; }
     .error { color: var(--danger); font-size: 0.86rem; margin-top: 8px; min-height: 18px; }
     .hidden { display: none !important; }
-    .ruta-bar {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      margin-bottom: 8px; font-size: 0.86rem; color: var(--muted);
-      background: rgba(11, 19, 34, 0.75); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
-    }
+    .ruta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.86rem; color: var(--muted); }
     .taq-report-toolbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 10px; margin: 10px 0 8px;
@@ -130,26 +100,22 @@
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
     }
     .taq-filter-group select {
-      width: auto; min-width: 195px; padding: 6px 10px; font-size: 0.85rem;
+      width: auto; min-width: 210px; padding: 6px 10px; font-size: 0.85rem;
     }
     .pill-anulado {
-      display: inline-block; background: rgba(245, 158, 11, 0.2); color: #fcd34d;
-      border: 1px solid rgba(251, 191, 36, 0.45); padding: 2px 8px; border-radius: 999px;
+      display: inline-block; background: rgba(245, 158, 11, 0.18); color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4); padding: 2px 8px; border-radius: 999px;
       font-size: 0.75rem; font-weight: 700;
     }
 
     .pos-top-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; background: linear-gradient(90deg, #192740 0%, #121c2f 100%);
-      border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; margin-bottom: 10px;
-      box-shadow: var(--shadow-soft);
+      gap: 10px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; margin-bottom: 10px;
     }
     .pos-meta-group { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.86rem; }
-    .pos-kpi-group {
-      display: flex; gap: 16px; align-items: center;
-      background: rgba(9, 16, 29, 0.7); padding: 5px 12px; border-radius: 9px; border: 1px solid rgba(74, 222, 128, 0.25);
-    }
-    .pos-kpi-label { font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 800; letter-spacing: 0.4px; }
+    .pos-kpi-group { display: flex; gap: 16px; align-items: center; }
+    .pos-kpi-label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
     .pos-kpi-val { font-size: 1.25rem; font-weight: 800; color: #4ade80; }
 
     .pos-main-grid {
@@ -160,56 +126,51 @@
     }
 
     .left-animals-rail {
-      background: linear-gradient(180deg, #19263d 0%, #121c2f 100%);
-      border: 1px solid var(--border); border-radius: 12px; padding: 8px; box-shadow: var(--shadow-soft);
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px;
     }
     .left-rail-title {
-      font-size: 0.78rem; font-weight: 800; color: #f1f5f9;
-      margin-bottom: 6px; display: flex; justify-content: space-between; padding: 2px 4px;
+      font-size: 0.78rem; font-weight: 800; color: #e2e8f0;
+      margin-bottom: 6px; display: flex; justify-content: space-between;
     }
     .animals-vertical-list {
-      max-height: 495px; overflow-y: auto; display: flex; flex-direction: column;
+      max-height: 520px; overflow-y: auto; display: flex; flex-direction: column;
       gap: 3px; background: var(--panel-dark); border: 1px solid var(--border);
-      border-radius: 8px; padding: 5px;
+      border-radius: 7px; padding: 5px;
     }
     .animal-row-btn {
-      margin: 0; padding: 5px 8px; border-radius: 6px; border: 1px solid transparent;
-      background: #121d33; color: #e2e8f0; font-size: 0.8rem; font-weight: 600;
+      margin: 0; padding: 5px 8px; border-radius: 5px; border: 1px solid transparent;
+      background: #131c31; color: #e2e8f0; font-size: 0.8rem; font-weight: 600;
       text-align: left; display: flex; justify-content: space-between; align-items: center;
     }
-    .animal-row-btn:hover { background: #1e2f4d; border-color: #4b658e; }
+    .animal-row-btn:hover { background: #1e293b; border-color: #475569; }
     .animal-row-btn.selected {
-      background: linear-gradient(90deg, rgba(34, 197, 94, 0.3), rgba(22, 163, 74, 0.2));
-      border-color: #4ade80; color: #86efac; font-weight: 800;
+      background: rgba(34, 197, 94, 0.25); border-color: #22c55e; color: #86efac; font-weight: 800;
     }
 
     .right-pos-screen {
-      background: linear-gradient(180deg, #19263d 0%, #121c2f 100%);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; display: flex; flex-direction: column; box-shadow: var(--shadow-soft);
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; display: flex; flex-direction: column; min-height: 560px;
     }
     .capture-strip {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
-      background: rgba(11, 19, 34, 0.88); border: 1px solid var(--border); border-radius: 10px;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
       padding: 10px; margin-bottom: 8px;
     }
     .cap-field { display: flex; flex-direction: column; }
-    .cap-field label { margin: 0 0 3px; font-size: 0.76rem; font-weight: 700; color: #cbd5e1; }
+    .cap-field label { margin: 0 0 3px; font-size: 0.76rem; font-weight: 700; }
     .cap-field input, .cap-field select { margin: 0; height: 38px; font-size: 0.92rem; font-weight: 700; }
     .input-num { width: 135px; }
     .input-monto { width: 125px; }
     .btn-add-pos {
       margin: 0; height: 38px; width: auto; padding: 0 16px;
-      background: linear-gradient(180deg, #34d399 0%, #16a34a 100%);
-      color: #052e16; font-size: 0.95rem;
+      background: #22c55e; color: #052e16; font-size: 0.95rem;
     }
     .btn-clr-pos {
       margin: 0; height: 38px; width: auto; padding: 0 12px;
-      background: linear-gradient(180deg, #3b4c68 0%, #263348 100%);
-      color: #f8fafc; font-size: 0.85rem; border: 1px solid #475d80;
+      background: #334155; color: #f8fafc; font-size: 0.85rem;
     }
     .multi-draws-bar {
-      background: rgba(11, 19, 34, 0.88); border: 1px solid var(--border); border-radius: 10px;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
       padding: 8px 10px; margin-bottom: 10px;
     }
     .multi-draws-header {
@@ -217,44 +178,40 @@
       gap: 8px; margin-bottom: 6px; font-size: 0.76rem; color: var(--muted); font-weight: 700;
     }
     .multi-draws-chips {
-      display: flex; flex-wrap: wrap; gap: 5px; max-height: 82px; overflow-y: auto;
+      display: flex; flex-wrap: wrap; gap: 5px; max-height: 74px; overflow-y: auto;
     }
     .draw-chip-btn {
-      width: auto; margin: 0; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem;
-      font-weight: 700; background: #121d33; color: #cbd5e1; border: 1px solid #334666;
+      width: auto; margin: 0; padding: 4px 8px; border-radius: 5px; font-size: 0.75rem;
+      font-weight: 700; background: #131c31; color: #cbd5e1; border: 1px solid #334155;
     }
-    .draw-chip-btn:hover:not(:disabled) { border-color: #60a5fa; color: #ffffff; background: #1b2b4a; }
+    .draw-chip-btn:hover:not(:disabled) { border-color: #60a5fa; color: #ffffff; }
     .draw-chip-btn.active {
-      background: linear-gradient(180deg, rgba(59, 130, 246, 0.42), rgba(29, 78, 216, 0.35));
-      border-color: #93c5fd; color: #ffffff;
+      background: rgba(37, 99, 235, 0.32); border-color: #60a5fa; color: #ffffff;
     }
-    .draw-chip-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .draw-chip-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .ticket-table-box {
-      overflow-y: auto; border: 1px solid var(--border); border-radius: 10px;
-      background: var(--panel-dark); height: 215px; max-height: 215px;
+      flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--panel-dark); min-height: 300px;
     }
-    .ticket-table-box th { background: #16233b; position: sticky; top: 0; z-index: 1; }
+    .ticket-table-box th { background: #162033; position: sticky; top: 0; z-index: 1; }
 
     .pos-bottom-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-      background: rgba(11, 19, 34, 0.9); border: 1px solid rgba(74, 222, 128, 0.3);
+      gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
     }
     .pos-bottom-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-save-ticket {
       margin: 0; width: auto; padding: 10px 18px;
-      background: linear-gradient(180deg, #34d399 0%, #16a34a 100%);
-      color: #052e16; font-size: 0.95rem;
+      background: #22c55e; color: #052e16; font-size: 0.95rem;
     }
     .btn-wa-ticket {
       margin: 0; width: auto; padding: 10px 14px;
-      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
-      color: #ffffff; font-size: 0.88rem;
+      background: #16a34a; color: #ffffff; font-size: 0.88rem;
     }
     .ticket-saved-box {
-      margin-top: 10px; background: #0b1322; border: 1px solid rgba(74, 222, 128, 0.55);
-      border-radius: 10px; padding: 10px 12px; font-size: 0.85rem;
+      margin-top: 10px; background: #0f172a; border: 1px solid #22c55e;
+      border-radius: 8px; padding: 10px 12px; font-size: 0.85rem;
     }
     .print-ticket-slip {
       display: none;
@@ -290,7 +247,7 @@
         box-shadow: none !important;
       }
       .topbar, .tabs, .pos-top-bar, .left-animals-rail, .capture-strip, .multi-draws-bar,
-      .ticket-table-box, .pos-bottom-bar, #comprobanteGuardado {
+      .ticket-table-box, .pos-bottom-bar, #avisoPos, #comprobanteGuardado {
         display: none !important;
       }
       .print-ticket-slip {
@@ -357,7 +314,7 @@
 </head>
 <body>
   <div id="vistaLogin" class="login-box">
-    <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.6</span></h1>
+    <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.5</span></h1>
     <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
     <label for="usuarioLoginInput">Usuario / Código</label>
     <input id="usuarioLoginInput" type="text" placeholder="Ej: SUPER2026, ADMIN1, SUB1, TAQ1" autocomplete="username" />
@@ -378,7 +335,7 @@
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
-        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.6</span></h1>
+        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.5</span></h1>
         <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -525,21 +482,7 @@
       </div>
 
       <div class="card">
-        <div class="taq-report-toolbar">
-          <h2 style="margin:0;">Usuarios y Niveles Registrados</h2>
-          <div class="taq-filter-group">
-            <select id="filtroAdminUsuarios" title="Filtrar por Administrador">
-              <option value="TODOS">Todos los Administradores</option>
-            </select>
-            <select id="filtroSubUsuarios" title="Filtrar por Subadministrador">
-              <option value="TODOS">Todos los Subadministradores</option>
-            </select>
-            <select id="filtroTaqUsuarios" title="Filtrar por Taquilla">
-              <option value="TODOS">Todas las Taquillas</option>
-            </select>
-            <button id="btnLimpiarFiltrosUsuarios" type="button" class="btn-link">Limpiar filtros</button>
-          </div>
-        </div>
+        <h2>Usuarios y Niveles Registrados</h2>
         <table>
           <thead>
             <tr>
@@ -651,7 +594,7 @@
             </div>
             <div class="cap-field">
               <label for="sorteoSel">Sorteo Base</label>
-              <select id="sorteoSel" style="width:210px;"></select>
+              <select id="sorteoSel" style="width:190px;"></select>
             </div>
             <div class="cap-field">
               <label for="jugada">Número / Animal (Enter)</label>
@@ -667,7 +610,7 @@
 
           <div class="multi-draws-bar">
             <div class="multi-draws-header">
-              <span>VARIAS HORAS / SORTEOS (ordenados por sorteo y hora · marca 2 o más para cargar los mismos animales): <strong id="contadorHorasMulti" class="ok">0 marcadas</strong></span>
+              <span>VARIAS HORAS / SORTEOS (marca 2 o más para cargar los mismos animales a todas esas horas): <strong id="contadorHorasMulti" class="ok">0 marcadas</strong></span>
               <button id="btnLimpiarHorasMulti" type="button" class="btn-link" style="padding:3px 8px; font-size:0.74rem;">Limpiar horas</button>
             </div>
             <div id="listaHorasMulti" class="multi-draws-chips"></div>
@@ -686,12 +629,16 @@
               </thead>
               <tbody id="tbodyCarrito">
                 <tr>
-                  <td colspan="5" style="color:#94a3b8; text-align:center; padding:18px;">
+                  <td colspan="5" style="color:#94a3b8; text-align:center; padding:24px;">
                     Selecciona un animal a la izquierda o escribe el número y presiona Enter.
                   </td>
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          <div id="avisoPos" class="summary">
+            Modalidad: <strong>Animalitos</strong> · Monto base: <strong>50 Bs.</strong>
           </div>
 
           <div class="pos-bottom-bar">
@@ -842,10 +789,6 @@
       multGlobalSuper: document.getElementById("multGlobalSuper"),
       btnGuardarTopes: document.getElementById("btnGuardarTopes"),
       estadoTopes: document.getElementById("estadoTopes"),
-      filtroAdminUsuarios: document.getElementById("filtroAdminUsuarios"),
-      filtroSubUsuarios: document.getElementById("filtroSubUsuarios"),
-      filtroTaqUsuarios: document.getElementById("filtroTaqUsuarios"),
-      btnLimpiarFiltrosUsuarios: document.getElementById("btnLimpiarFiltrosUsuarios"),
       tbodyUsuarios: document.getElementById("tbodyUsuarios"),
       sorteoPremiarSelect: document.getElementById("sorteoPremiarSelect"),
       animalGanadorSelect: document.getElementById("animalGanadorSelect"),
@@ -875,6 +818,7 @@
       contadorSeleccion: document.getElementById("contadorSeleccion"),
       figurasGrid: document.getElementById("figurasGrid"),
       tbodyCarrito: document.getElementById("tbodyCarrito"),
+      avisoPos: document.getElementById("avisoPos"),
       footerTotalBs: document.getElementById("footerTotalBs"),
       footerCount: document.getElementById("footerCount"),
       btnVaciarCarrito: document.getElementById("btnVaciarCarrito"),
@@ -883,12 +827,6 @@
       comprobanteGuardado: document.getElementById("comprobanteGuardado"),
       comprobanteImpresion: document.getElementById("comprobanteImpresion")
     };
-
-    function notificarPos(html) {
-      if (!els.comprobanteGuardado) return;
-      els.comprobanteGuardado.classList.remove("hidden");
-      els.comprobanteGuardado.innerHTML = html;
-    }
 
     function actualizarReloj() {
       const ahora = new Date();
@@ -933,14 +871,6 @@
       const minsActual = ahora.getHours() * 60 + ahora.getMinutes();
       const minsCierre = hhmmToMinutos(horaSorteo) - MINUTOS_CIERRE;
       return minsActual >= minsCierre;
-    }
-
-    function ordenarSorteosCronologicamente(lista) {
-      return [...(Array.isArray(lista) ? lista : [])].sort((a, b) => {
-        const cmpNombre = String(a.nombre || "").localeCompare(String(b.nombre || ""), "es", { sensitivity: "base" });
-        if (cmpNombre !== 0) return cmpNombre;
-        return hhmmToMinutos(a.hora) - hhmmToMinutos(b.hora);
-      });
     }
 
     function extraerCodigosDeJugada(jugadaStr) {
@@ -1000,22 +930,6 @@
       localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(unicos));
     }
 
-    function nombreUsuarioPorCodigo(codigo, usuariosList = null) {
-      if (!codigo || codigo === "-") return "-";
-      const lista = usuariosList || cargarUsuarios();
-      const found = lista.find(u => u.codigo === codigo);
-      if (!found) return codigo;
-      return found.nombre ? `${found.nombre} (${found.codigo})` : found.codigo;
-    }
-
-    function etiquetaNivel(codigo, usuariosList = null) {
-      if (!codigo || codigo === "-") return "-";
-      const lista = usuariosList || cargarUsuarios();
-      const found = lista.find(u => u.codigo === codigo);
-      if (!found) return codigo;
-      return found.nombre || found.codigo;
-    }
-
     function cargarTickets() {
       try { return JSON.parse(localStorage.getItem(STORAGE_TICKETS)) || []; }
       catch { return []; }
@@ -1026,21 +940,20 @@
       try {
         const list = JSON.parse(localStorage.getItem(STORAGE_SORTEOS));
         if (Array.isArray(list) && list.length) {
-          return ordenarSorteosCronologicamente(list.map(s => ({
+          return list.map(s => ({
             ...s,
             activo: s.activo !== false
-          })));
+          }));
         }
       } catch {}
-      const inicial = ordenarSorteosCronologicamente(SORTEOS_INICIALES);
-      localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(inicial));
-      return inicial;
+      localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(SORTEOS_INICIALES));
+      return [...SORTEOS_INICIALES];
     }
     function guardarSorteos(list) {
-      const limpios = ordenarSorteosCronologicamente((Array.isArray(list) ? list : []).map(s => ({
+      const limpios = (Array.isArray(list) ? list : []).map(s => ({
         ...s,
         activo: s.activo !== false
-      })));
+      }));
       localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(limpios));
     }
 
@@ -1109,114 +1022,116 @@
         els.estadoUsuario.innerHTML = `<span class="warn">No tienes permiso para modificar ese usuario.</span>`;
         return;
       }
-      els.tituloFormUsuario.textContent = `Modificar Usuario (${objetivo.codigo})`;
+      codigoEditando = objetivo.codigo;
+      els.tituloFormUsuario.textContent = `Modificar Usuario: ${objetivo.codigo}`;
       els.codigoUsuarioNuevo.value = objetivo.codigo;
       els.codigoUsuarioNuevo.readOnly = true;
       els.nombreUsuarioNuevo.value = objetivo.nombre || objetivo.codigo;
-      els.claveUsuarioNuevo.value = objetivo.clave || "";
-      els.pctComisionNuevo.value = String(Number(objetivo.comision) || 0);
-      els.pctParticipaNuevo.value = String(Number(objetivo.participa) || 0);
-      els.limiteApuestaNuevo.value = String(Number(objetivo.limite) || 0);
-
-      const usuarios = cargarUsuarios();
-      const admins = usuarios.filter(u => u.tipo === "ADMINISTRATIVO");
-      const subs = usuarios.filter(u => u.tipo === "SUBADMINISTRATIVO");
-
-      if (objetivo.tipo === "SUBADMINISTRATIVO") {
-        els.tipoUsuarioNuevo.value = "SUBADMINISTRATIVO";
-        els.bloquePadreAdmin.classList.remove("hidden");
-        els.bloquePadreSub.classList.add("hidden");
-        if (perfilActual.tipo === "ADMINISTRATIVO") {
-          els.padreAdminSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.nombre || perfilActual.codigo} (${perfilActual.codigo})</option>`;
-          els.padreAdminSelect.value = perfilActual.codigo;
-        } else {
-          els.padreAdminSelect.innerHTML = admins.map(a => `<option value="${a.codigo}">${a.nombre || a.codigo} (${a.codigo})</option>`).join("");
-          if (admins.some(a => a.codigo === objetivo.superior)) els.padreAdminSelect.value = objetivo.superior;
-        }
-      } else if (objetivo.tipo === "TAQUILLA") {
-        els.tipoUsuarioNuevo.value = "TAQUILLA";
-        els.bloquePadreAdmin.classList.add("hidden");
-        els.bloquePadreSub.classList.remove("hidden");
-        if (perfilActual.tipo === "SUBADMINISTRATIVO") {
-          els.padreSubSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.nombre || perfilActual.codigo} (${perfilActual.codigo})</option>`;
-          els.padreSubSelect.value = perfilActual.codigo;
-        } else if (perfilActual.tipo === "ADMINISTRATIVO") {
-          const subsAdmin = subs.filter(s => s.superior === perfilActual.codigo);
-          els.padreSubSelect.innerHTML = subsAdmin.map(s => `<option value="${s.codigo}">${s.nombre || s.codigo} (${s.codigo})</option>`).join("");
-          if (subsAdmin.some(s => s.codigo === objetivo.superior)) els.padreSubSelect.value = objetivo.superior;
-        } else {
-          els.padreSubSelect.innerHTML = subs.map(s => `<option value="${s.codigo}">${s.nombre || s.codigo} (${s.codigo})</option>`).join("");
-          if (subs.some(s => s.codigo === objetivo.superior)) els.padreSubSelect.value = objetivo.superior;
-        }
-      } else {
-        els.tipoUsuarioNuevo.value = objetivo.tipo;
-        els.bloquePadreAdmin.classList.add("hidden");
-        els.bloquePadreSub.classList.add("hidden");
-      }
-
-      els.tipoUsuarioNuevo.disabled = true;
+      els.claveUsuarioNuevo.value = objetivo.clave;
       els.btnGuardarUsuario.textContent = "Guardar Cambios";
       els.btnCancelarEdicionUsuario.classList.remove("hidden");
-      els.estadoUsuario.innerHTML = `Editando <strong>${objetivo.nombre || objetivo.codigo} (${objetivo.codigo})</strong>.`;
+
+      refrescarSelectsYTablas();
+      els.tipoUsuarioNuevo.value = objetivo.tipo;
+      actualizarCamposTipoUsuario();
+
+      if (objetivo.tipo === "SUBADMINISTRATIVO" && objetivo.superior && objetivo.superior !== "SUPER2026") {
+        els.padreAdminSelect.value = objetivo.superior;
+      }
+      if (objetivo.tipo === "TAQUILLA" && objetivo.superior) {
+        els.padreSubSelect.value = objetivo.superior;
+      }
+
+      els.pctComisionNuevo.value = String(objetivo.comision);
+      els.pctParticipaNuevo.value = String(objetivo.participa);
+      els.limiteApuestaNuevo.value = String(objetivo.limite);
+      els.estadoUsuario.innerHTML = `<span class="warn">Modificando <strong>${objetivo.codigo}</strong> (${objetivo.tipo}).</span>`;
+    }
+
+    function recalcularPremiosTickets() {
+      const resultados = cargarResultados();
+      const multAnimal = Number(cargarTopes().multiplicadorGlobal) || 30;
+      const tickets = cargarTickets().map(t => {
+        if (t.anulado) {
+          return {
+            ...t,
+            jugadas: (t.jugadas || []).map(j => ({ ...j, premio: 0 }))
+          };
+        }
+        return {
+          ...t,
+          jugadas: (t.jugadas || []).map(j => {
+            const ganador = resultados[j.sorteoId];
+            if (!ganador) return { ...j, premio: 0 };
+            const acerto = extraerCodigosDeJugada(j.jugada).includes(ganador);
+            if (!acerto) return { ...j, premio: 0 };
+            const mult = j.modalidad === "Tripletas" ? 50 : multAnimal;
+            return { ...j, premio: Number(((Number(j.monto) || 0) * mult).toFixed(2)) };
+          })
+        };
+      });
+      guardarTickets(tickets);
     }
 
     function renderFigurasRapidas() {
       els.contadorSeleccion.textContent = `${seleccionFiguras.size} sel.`;
       els.figurasGrid.innerHTML = FIGURAS_RAPIDAS.map(f => {
-        const active = seleccionFiguras.has(f.code) ? "selected" : "";
-        return `<button type="button" class="animal-row-btn ${active}" data-code="${f.code}"><span><strong>${f.code}</strong> · ${f.name}</span><span>${active ? "✓" : "+"}</span></button>`;
+        const sel = seleccionFiguras.has(f.code);
+        return `
+          <button type="button" class="animal-row-btn ${sel ? "selected" : ""}" data-fig="${f.code}">
+            <span><strong>${f.code}</strong> · ${f.name}</span>
+            <span>${sel ? "✓" : ""}</span>
+          </button>
+        `;
       }).join("");
 
-      els.figurasGrid.querySelectorAll(".animal-row-btn").forEach(btn => {
+      els.figurasGrid.querySelectorAll("[data-fig]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const code = btn.dataset.code;
-          if (seleccionFiguras.has(code)) seleccionFiguras.delete(code);
-          else seleccionFiguras.add(code);
+          const code = btn.dataset.fig;
+          if (seleccionFiguras.has(code)) {
+            seleccionFiguras.delete(code);
+          } else {
+            if (els.modalidad.value === "Tripletas" && seleccionFiguras.size >= 3) {
+              els.avisoPos.innerHTML = `<span class="warn">La Tripleta lleva máximo 3 animales.</span>`;
+              return;
+            }
+            seleccionFiguras.add(code);
+          }
           els.jugada.value = Array.from(seleccionFiguras).join(", ");
           renderFigurasRapidas();
-          els.monto.focus();
-          els.monto.select();
         });
       });
     }
 
     function renderHorasMulti() {
       if (!els.listaHorasMulti || !els.contadorHorasMulti) return;
-      const sorteos = ordenarSorteosCronologicamente(cargarSorteos());
-      const idsDisponibles = new Set(sorteos.filter(s => !estaSorteoCerrado(s.hora, s.activo)).map(s => s.id));
+      const sorteos = cargarSorteos();
+      const idsValidos = new Set(sorteos.filter(s => s.activo !== false).map(s => s.id));
       Array.from(seleccionHorasMulti).forEach(id => {
-        if (!idsDisponibles.has(id)) seleccionHorasMulti.delete(id);
+        if (!idsValidos.has(id)) seleccionHorasMulti.delete(id);
       });
-      els.contadorHorasMulti.textContent = `${seleccionHorasMulti.size} marcadas`;
 
+      els.contadorHorasMulti.textContent = `${seleccionHorasMulti.size} marcadas`;
       els.listaHorasMulti.innerHTML = sorteos.map(s => {
         const inactivo = s.activo === false;
         const cerrado = estaSorteoCerrado(s.hora, s.activo);
-        const activa = !cerrado && seleccionHorasMulti.has(s.id);
-        const estadoTag = inactivo ? " [INACTIVO]" : cerrado ? " [CERRADO]" : "";
-        return `<button type="button" class="draw-chip-btn ${activa ? "active" : ""}" data-hora-id="${s.id}" ${cerrado ? "disabled" : ""}>${s.nombre} ${s.hora}${estadoTag}</button>`;
+        const activa = seleccionHorasMulti.has(s.id);
+        const etiquetaEstado = inactivo ? " (Inactivo)" : cerrado ? " (Cerr.)" : "";
+        return `
+          <button type="button" class="draw-chip-btn ${activa ? "active" : ""}" data-hora-multi="${s.id}" ${cerrado ? "disabled" : ""}>
+            ${s.nombre} ${s.hora}${etiquetaEstado}
+          </button>
+        `;
       }).join("");
 
-      els.listaHorasMulti.querySelectorAll(".draw-chip-btn").forEach(btn => {
+      els.listaHorasMulti.querySelectorAll("[data-hora-multi]").forEach(btn => {
         btn.addEventListener("click", () => {
-          if (btn.disabled) return;
-          const id = btn.dataset.horaId;
+          const id = btn.dataset.horaMulti;
           if (seleccionHorasMulti.has(id)) seleccionHorasMulti.delete(id);
           else seleccionHorasMulti.add(id);
           renderHorasMulti();
-          els.jugada.focus();
         });
       });
-    }
-
-    function obtenerSorteosObjetivo() {
-      const sorteos = cargarSorteos();
-      if (seleccionHorasMulti.size >= 2) {
-        const seleccionados = sorteos.filter(s => seleccionHorasMulti.has(s.id) && !estaSorteoCerrado(s.hora, s.activo));
-        if (seleccionados.length) return seleccionados;
-      }
-      const base = sorteos.find(s => s.id === els.sorteoSel.value);
-      return base ? [base] : [];
     }
 
     function resetearCapturaRapida() {
@@ -1227,53 +1142,8 @@
       els.jugada.focus();
     }
 
-    function calcularPremioJugada(modalidad, jugadaStr, monto, resultados, topes) {
-      const multAnimal = Number(topes.multiplicadorGlobal) || 30;
-      const multTripleta = 50;
-      if (modalidad === "Tripletas") {
-        const cods = extraerCodigosDeJugada(jugadaStr);
-        if (cods.length !== 3) return 0;
-        const sorteos = cargarSorteos();
-        const ganadores = sorteos.map(s => resultados[s.id]).filter(Boolean);
-        const aciertos = cods.filter(c => ganadores.includes(c)).length;
-        return aciertos >= 3 ? monto * multTripleta : 0;
-      }
-      const cod = String(jugadaStr || "").trim().split(/\s+/)[0];
-      const sorteos = cargarSorteos();
-      let premioTotal = 0;
-      sorteos.forEach(s => {
-        if (resultados[s.id] && resultados[s.id] === cod) {
-          premioTotal += monto * multAnimal;
-        }
-      });
-      return premioTotal;
-    }
-
-    function recalcularPremiosTickets() {
-      const tickets = cargarTickets();
-      const resultados = cargarResultados();
-      const topes = cargarTopes();
-      const actualizados = tickets.map(t => {
-        if (t.anulado) {
-          return {
-            ...t,
-            totalPremio: 0,
-            jugadas: (t.jugadas || []).map(j => ({ ...j, premio: 0 }))
-          };
-        }
-        let totalPremio = 0;
-        const jugadasCalc = (t.jugadas || []).map(j => {
-          const premio = calcularPremioJugada(j.modalidad, j.jugada, Number(j.monto) || 0, resultados, topes);
-          totalPremio += premio;
-          return { ...j, premio };
-        });
-        return { ...t, totalPremio, jugadas: jugadasCalc };
-      });
-      guardarTickets(actualizados);
-    }
-
     function renderCarritoTicket() {
-      const totalBs = carritoTicket.reduce((acc, item) => acc + item.monto, 0);
+      const totalBs = carritoTicket.reduce((s, item) => s + item.monto, 0);
       els.posKpiJugadas.textContent = String(carritoTicket.length);
       els.posKpiTotal.textContent = totalBs.toFixed(2);
       els.footerTotalBs.textContent = `${totalBs.toFixed(2)} Bs.`;
@@ -1282,7 +1152,7 @@
       if (!carritoTicket.length) {
         els.tbodyCarrito.innerHTML = `
           <tr>
-            <td colspan="5" style="color:#94a3b8; text-align:center; padding:18px;">
+            <td colspan="5" style="color:#94a3b8; text-align:center; padding:24px;">
               Selecciona un animal a la izquierda o escribe el número y presiona Enter.
             </td>
           </tr>
@@ -1294,8 +1164,8 @@
         <tr>
           <td>${item.modalidad}</td>
           <td>${item.sorteo}</td>
-          <td><strong>${item.jugada}</strong></td>
-          <td>${item.monto.toFixed(2)}</td>
+          <td><strong>${item.jugadaVisual}</strong></td>
+          <td><strong>${item.monto.toFixed(2)}</strong></td>
           <td><button type="button" class="btn-danger" data-del-idx="${idx}">X</button></td>
         </tr>
       `).join("");
@@ -1308,227 +1178,361 @@
       });
     }
 
+    function validarCupoAnimal(sorteoId, code, monto) {
+      const topes = cargarTopes();
+      const minCupo = Number(topes.cupoMinAnimal) || 0;
+      const maxCupo = Number(topes.cupoMaxAnimal) || Infinity;
+      if (monto < minCupo) return `Cupo mínimo por animalito: ${minCupo.toFixed(2)} Bs.`;
+      if (monto > maxCupo) return `Cupo máximo por animalito: ${maxCupo.toFixed(2)} Bs.`;
+
+      let acumulado = monto;
+      cargarTickets().forEach(t => {
+        if (t.anulado) return;
+        (t.jugadas || []).forEach(j => {
+          if (j.sorteoId === sorteoId && extraerCodigosDeJugada(j.jugada).includes(code)) {
+            acumulado += Number(j.monto) || 0;
+          }
+        });
+      });
+      carritoTicket.forEach(item => {
+        if (item.sorteoId === sorteoId && extraerCodigosDeJugada(item.jugadaVisual).includes(code)) {
+          acumulado += Number(item.monto) || 0;
+        }
+      });
+      if (acumulado > maxCupo) {
+        return `Excede el cupo máximo (${maxCupo.toFixed(2)} Bs.) para ${etiquetaAnimal(code)} en este sorteo.`;
+      }
+      return null;
+    }
+
     function agregarJugadasAlCarrito() {
       const mod = els.modalidad.value;
-      const sorteosObj = obtenerSorteosObjetivo();
-      const rawJugada = els.jugada.value.trim();
-      const monto = parseFloat(els.monto.value);
+      const sorteosCatalogo = cargarSorteos();
+      const idsDestino = seleccionHorasMulti.size
+        ? Array.from(seleccionHorasMulti)
+        : [els.sorteoSel.value].filter(Boolean);
 
-      if (!sorteosObj.length) {
-        notificarPos(`<span class="warn">Selecciona un sorteo válido.</span>`);
-        return;
-      }
-      for (const sObj of sorteosObj) {
+      const sorteosDestino = idsDestino
+        .map(id => sorteosCatalogo.find(s => s.id === id))
+        .filter(Boolean);
+
+      if (!sorteosDestino.length) return;
+
+      for (const sObj of sorteosDestino) {
+        if (sObj.activo === false) {
+          els.avisoPos.innerHTML = `<span class="warn">El sorteo ${sObj.nombre} ${sObj.hora} está desactivado.</span>`;
+          return;
+        }
         if (estaSorteoCerrado(sObj.hora, sObj.activo)) {
-          notificarPos(`<span class="warn">El sorteo ${sObj.nombre} ${sObj.hora} está cerrado o inactivo.</span>`);
+          els.avisoPos.innerHTML = `<span class="warn">El sorteo ${sObj.nombre} ${sObj.hora} ya cerró (5 minutos antes).</span>`;
           return;
         }
       }
-      if (!rawJugada) {
-        notificarPos(`<span class="warn">Selecciona o escribe un animalito o número.</span>`);
+
+      const monto = parseFloat(els.monto.value) || 0;
+      const rawTokens = els.jugada.value
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (monto <= 0) {
+        els.avisoPos.innerHTML = `<span class="warn">Ingresa un monto mayor a 0.</span>`;
+        els.monto.focus();
+        els.monto.select();
+        return;
+      }
+      if (!rawTokens.length) {
+        els.avisoPos.innerHTML = `<span class="warn">Selecciona o escribe el número de animal.</span>`;
         els.jugada.focus();
         return;
       }
-      if (isNaN(monto) || monto <= 0) {
-        notificarPos(`<span class="warn">Ingresa un monto válido mayor a 0.</span>`);
-        els.monto.focus();
+
+      const invalidos = rawTokens.filter(tok => !FIGURAS_RAPIDAS.some(f => f.code === tok));
+      if (invalidos.length) {
+        els.avisoPos.innerHTML = `<span class="warn">Número no válido: ${invalidos.join(", ")}. Usa 00, 0 o del 1 al 36.</span>`;
+        els.jugada.focus();
         return;
       }
-
-      const usuarios = cargarUsuarios();
-      const topes = cargarTopes();
-      const codTaq = perfilActual && perfilActual.tipo === "TAQUILLA" ? perfilActual.codigo : els.taquillaOrigen.value;
-      const objTaq = usuarios.find(u => u.codigo === codTaq && u.tipo === "TAQUILLA");
-      if (objTaq && normalizarEstadoUsuario(objTaq.estado) !== "ACTIVO") {
-        notificarPos(`<span class="warn">La taquilla ${objTaq.nombre || objTaq.codigo} está ${normalizarEstadoUsuario(objTaq.estado)}.</span>`);
-        return;
-      }
-
-      const cupoMin = Number(topes.cupoMinAnimal) || 0;
-      const cupoMaxTaq = objTaq ? Number(objTaq.limite) : Number(topes.cupoMaxAnimal);
-      const cupoMax = Math.min(Number(topes.cupoMaxAnimal) || cupoMaxTaq, cupoMaxTaq || Number(topes.cupoMaxAnimal));
-
-      if (monto < cupoMin) {
-        notificarPos(`<span class="warn">El monto mínimo por animalito es ${cupoMin.toFixed(2)} Bs.</span>`);
-        return;
-      }
-      if (monto > cupoMax) {
-        notificarPos(`<span class="warn">El monto excede el cupo máximo permitido (${cupoMax.toFixed(2)} Bs.).</span>`);
-        return;
-      }
-
-      const partes = rawJugada.split(",").map(s => s.trim()).filter(Boolean);
-      const codigosValidos = partes.filter(p => FIGURAS_RAPIDAS.some(f => f.code === p));
-      const items = codigosValidos.length ? codigosValidos : [rawJugada];
 
       if (mod === "Tripletas") {
-        if (items.length !== 3) {
-          notificarPos(`<span class="warn">Una Tripleta requiere exactamente 3 animalitos (ej: 01, 15, 28).</span>`);
+        const unicos = Array.from(new Set(rawTokens));
+        if (unicos.length !== 3) {
+          els.avisoPos.innerHTML = `<span class="warn">La Tripleta requiere 3 animales distintos (tienes ${unicos.length}).</span>`;
           return;
         }
-        const etiquetaTripleta = items.map(etiquetaAnimal).join(" · ");
-        sorteosObj.forEach(sObj => {
+        for (const sObj of sorteosDestino) {
+          for (const c of unicos) {
+            const err = validarCupoAnimal(sObj.id, c, monto);
+            if (err) { els.avisoPos.innerHTML = `<span class="warn">${err}</span>`; return; }
+          }
+        }
+        sorteosDestino.forEach(sObj => {
+          const sorteoTexto = `${sObj.nombre} ${sObj.hora}`;
           carritoTicket.push({
             modalidad: "Tripletas",
             sorteoId: sObj.id,
-            sorteo: `${sObj.nombre} ${sObj.hora} · Tripleta (50x)`,
-            jugada: etiquetaTripleta,
-            monto
+            sorteo: `${sorteoTexto} · Tripleta (50x)`,
+            jugadaVisual: unicos.map(etiquetaAnimal).join(" · "),
+            monto,
+            premio: 0
           });
         });
+        els.avisoPos.innerHTML = `<span class="ok">Agregada Tripleta en ${sorteosDestino.length} hora(s) a ${monto.toFixed(2)} Bs.</span>`;
       } else {
-        items.forEach(code => {
-          sorteosObj.forEach(sObj => {
+        for (const sObj of sorteosDestino) {
+          for (const c of rawTokens) {
+            const err = validarCupoAnimal(sObj.id, c, monto);
+            if (err) { els.avisoPos.innerHTML = `<span class="warn">${err}</span>`; return; }
+          }
+        }
+        sorteosDestino.forEach(sObj => {
+          const sorteoTexto = `${sObj.nombre} ${sObj.hora}`;
+          rawTokens.forEach(code => {
             carritoTicket.push({
               modalidad: "Animalitos",
               sorteoId: sObj.id,
-              sorteo: `${sObj.nombre} ${sObj.hora}`,
-              jugada: etiquetaAnimal(code),
-              monto
+              sorteo: sorteoTexto,
+              jugadaVisual: etiquetaAnimal(code),
+              monto,
+              premio: 0
             });
           });
         });
+        const horasResumen = sorteosDestino.map(s => `${s.nombre} ${s.hora}`).join(", ");
+        els.avisoPos.innerHTML = `<span class="ok">Agregadas ${rawTokens.length} jugada(s) en [${horasResumen}] a ${monto.toFixed(2)} Bs.</span>`;
       }
 
       renderCarritoTicket();
       resetearCapturaRapida();
     }
 
-    function extraerHoraDeFechaHora(fechaHoraStr) {
-      if (!fechaHoraStr) return "";
-      const partes = String(fechaHoraStr).split(",");
-      return partes.length > 1 ? partes[1].trim() : String(fechaHoraStr).trim();
+    function formatearJugadaAbreviada(j) {
+      const codigos = extraerCodigosDeJugada(j.jugada);
+      const base = codigos.length
+        ? codigos.map(abreviaturaAnimal).join(", ")
+        : String(j.jugada || "");
+      const prefijo = j.modalidad === "Tripletas" ? "TRP(" + base + ")" : base;
+      const montoFmt = Number(j.monto || 0).toFixed(2);
+      return `${prefijo} x${montoFmt}`;
     }
 
-    function formatearMontoCorto(monto) {
-      const num = Number(monto) || 0;
-      return Number.isInteger(num) ? `${num}` : num.toFixed(2);
-    }
-
-    function construirBloquesAgrupadosTicket(jugadas) {
-      const grupos = [];
-      const mapa = new Map();
-      (jugadas || []).forEach(j => {
-        const sorteoEtiqueta = j.sorteo || "SORTEO";
-        const jugStr = String(j.jugada || "").trim();
-        const esTripleta = j.modalidad === "Tripletas" || jugStr.includes("·");
-        const jugadaCorta = esTripleta
-          ? extraerCodigosDeJugada(jugStr).map(abreviaturaAnimal).join("-")
-          : abreviaturaAnimal(jugStr.split(/\s+/)[0]);
-        const itemTexto = `${jugadaCorta}x${formatearMontoCorto(j.monto)}`;
-        if (!mapa.has(sorteoEtiqueta)) {
-          const obj = { sorteo: sorteoEtiqueta, items: [] };
-          mapa.set(sorteoEtiqueta, obj);
-          grupos.push(obj);
-        }
-        mapa.get(sorteoEtiqueta).items.push(itemTexto);
+    function unirEtiquetasHoras(etiquetas) {
+      if (!etiquetas.length) return "";
+      if (etiquetas.length === 1) return etiquetas[0];
+      const parsed = etiquetas.map(txt => {
+        const m = txt.match(/^(.*?)\s+(\d{2}:\d{2})$/);
+        return m ? { nombre: m[1].trim(), hora: m[2], raw: txt } : { nombre: "", hora: "", raw: txt };
       });
-      return grupos;
+      const todosConHora = parsed.every(p => p.hora);
+      const mismoNombre = parsed.every(p => p.nombre && p.nombre === parsed[0].nombre);
+      if (todosConHora && mismoNombre) {
+        const horas = parsed.map(p => p.hora);
+        const ultima = horas.pop();
+        return `${parsed[0].nombre} ${horas.join(", ")} y ${ultima}`;
+      }
+      const copia = [...etiquetas];
+      const ult = copia.pop();
+      return `${copia.join(", ")} y ${ult}`;
+    }
+
+    function construirBloquesAgrupadosTicket(ticket) {
+      const porSorteo = [];
+      const mapaSorteo = new Map();
+
+      (ticket.jugadas || []).forEach(j => {
+        const sorteoBase = String(j.sorteo || "").replace(/\s*·\s*Tripleta.*$/i, "").trim();
+        const claveSorteo = `${j.sorteoId || ""}||${sorteoBase}||${j.modalidad || ""}`;
+        if (!mapaSorteo.has(claveSorteo)) {
+          const obj = {
+            sorteoId: j.sorteoId || "",
+            sorteo: sorteoBase,
+            modalidad: j.modalidad || "Animalitos",
+            items: []
+          };
+          mapaSorteo.set(claveSorteo, obj);
+          porSorteo.push(obj);
+        }
+        mapaSorteo.get(claveSorteo).items.push(formatearJugadaAbreviada(j));
+      });
+
+      const gruposFirmas = [];
+      const mapaFirma = new Map();
+
+      porSorteo.forEach(s => {
+        const firma = `${s.modalidad}||${s.items.join("|")}`;
+        if (!mapaFirma.has(firma)) {
+          const g = {
+            sorteos: [s.sorteo],
+            modalidad: s.modalidad,
+            items: [...s.items]
+          };
+          mapaFirma.set(firma, g);
+          gruposFirmas.push(g);
+        } else {
+          mapaFirma.get(firma).sorteos.push(s.sorteo);
+        }
+      });
+
+      const bloquesFinales = [];
+      gruposFirmas.forEach(g => {
+        if (g.sorteos.length > 1) {
+          const setComun = new Set(g.items);
+          const extrasPorHora = [];
+          g.sorteos.forEach(etqHora => {
+            const itemsHora = porSorteo
+              .filter(s => s.sorteo === etqHora && s.modalidad === g.modalidad)
+              .flatMap(s => s.items);
+            const distintos = itemsHora.filter(it => !setComun.has(it));
+            if (distintos.length) {
+              extrasPorHora.push({ sorteo: etqHora, modalidad: g.modalidad, items: distintos });
+            }
+          });
+          bloquesFinales.push({
+            titulo: unirEtiquetasHoras(g.sorteos),
+            modalidad: g.modalidad,
+            items: g.items
+          });
+          extrasPorHora.forEach(ex => {
+            bloquesFinales.push({
+              titulo: ex.sorteo,
+              modalidad: ex.modalidad,
+              items: ex.items
+            });
+          });
+        } else {
+          bloquesFinales.push({
+            titulo: g.sorteos[0],
+            modalidad: g.modalidad,
+            items: g.items
+          });
+        }
+      });
+
+      return bloquesFinales;
     }
 
     function renderComprobanteImpresion(ticket) {
-      if (!els.comprobanteImpresion || !ticket) return;
-      const totalBs = Number(ticket.totalBs) || 0;
-      const horaTxt = ticket.horaTicket || extraerHoraDeFechaHora(ticket.fechaHora) || "";
-      const grupos = construirBloquesAgrupadosTicket(ticket.jugadas || []);
-      const gruposHtml = grupos.map(g => `
-        <div class="slip-group">
-          <div class="slip-draw-title">${g.sorteo}</div>
-          <div class="slip-plays">${g.items.map(it => `<span class="slip-play-item">${it}</span>`).join(" ")}</div>
-        </div>
-      `).join("");
+      if (!ticket || !els.comprobanteImpresion) return;
+      const usuarios = cargarUsuarios();
+      const taqObj = usuarios.find(u => u.codigo === ticket.taquilla);
+      const nombreTaquilla = (taqObj && taqObj.nombre ? taqObj.nombre : ticket.taquilla).toUpperCase();
+      const totalBs = (ticket.jugadas || []).reduce((s, x) => s + (Number(x.monto) || 0), 0);
+      const bloques = construirBloquesAgrupadosTicket(ticket);
+
+      const gruposHtml = bloques.map(b => {
+        const tagMod = b.modalidad === "Tripletas" ? " [TRP 50X]" : "";
+        const itemsHtml = b.items
+          .map((it, idx) => `<span class="slip-play-item">${it}${idx < b.items.length - 1 ? ", " : ""}</span>`)
+          .join("");
+        return `
+          <div class="slip-group">
+            <div class="slip-draw-title">${b.titulo}${tagMod}</div>
+            <div class="slip-plays">${itemsHtml}</div>
+          </div>
+        `;
+      }).join("");
 
       els.comprobanteImpresion.innerHTML = `
         <div class="slip-brand">APUESTA VZLA</div>
-        <div class="slip-meta">TK:${ticket.ticketId} | ${ticket.taquillaNombre || ticket.taquilla}</div>
-        <div class="slip-meta">${horaTxt}</div>
+        <div class="slip-meta">Ticket: <strong>${ticket.ticketId}</strong></div>
+        <div class="slip-meta">Taquilla: ${nombreTaquilla}</div>
+        <div class="slip-meta">Fecha: ${ticket.fechaHora}</div>
         <div class="slip-sep"></div>
         ${gruposHtml}
         <div class="slip-sep"></div>
-        <div class="slip-total">TOTAL: ${totalBs.toFixed(2)} Bs</div>
-        <div class="slip-footer">Cierre 5m antes. Conserve su ticket.</div>
+        <div class="slip-total">TOTAL: ${totalBs.toFixed(2)}</div>
+        <div class="slip-footer">Caduca a los 3 dias. Conserve su ticket.</div>
       `;
+    }
+
+    function extraerHoraDeFechaHora(fechaHoraStr) {
+      const txt = String(fechaHoraStr || "").trim();
+      const partes = txt.split(",");
+      if (partes.length > 1) return partes.slice(1).join(",").trim();
+      const matchHora = txt.match(/\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?\s*m\.?)?/i);
+      return matchHora ? matchHora[0].trim() : txt;
     }
 
     function guardarTicketSinImprimir() {
       if (!carritoTicket.length) {
-        notificarPos(`<span class="warn">Agrega al menos una jugada antes de guardar el ticket.</span>`);
-        return;
+        els.avisoPos.innerHTML = `<span class="warn">No hay jugadas en el ticket para guardar.</span>`;
+        return null;
       }
-      const usuarios = cargarUsuarios();
-      const codTaq = perfilActual && perfilActual.tipo === "TAQUILLA" ? perfilActual.codigo : els.taquillaOrigen.value;
-      if (!codTaq) {
-        notificarPos(`<span class="warn">Selecciona una taquilla válida.</span>`);
-        return;
-      }
-      const objTaq = usuarios.find(u => u.codigo === codTaq && u.tipo === "TAQUILLA");
-      if (objTaq && normalizarEstadoUsuario(objTaq.estado) !== "ACTIVO") {
-        notificarPos(`<span class="warn">La taquilla ${objTaq.nombre || objTaq.codigo} está ${normalizarEstadoUsuario(objTaq.estado)}.</span>`);
-        return;
-      }
-      const nombreTaq = objTaq && objTaq.nombre ? objTaq.nombre : codTaq;
+      const taq = perfilActual && perfilActual.tipo === "TAQUILLA" ? perfilActual.codigo : els.taquillaOrigen.value;
+      if (!taq) return null;
 
       const sorteos = cargarSorteos();
       for (const item of carritoTicket) {
         const sObj = sorteos.find(s => s.id === item.sorteoId);
-        if (sObj && estaSorteoCerrado(sObj.hora, sObj.activo)) {
-          notificarPos(`<span class="warn">El sorteo ${sObj.nombre} ${sObj.hora} ya cerró o está inactivo.</span>`);
-          return;
+        if (!sObj || sObj.activo === false) {
+          els.avisoPos.innerHTML = `<span class="warn">Un sorteo del ticket está desactivado.</span>`;
+          return null;
+        }
+        if (estaSorteoCerrado(sObj.hora, sObj.activo)) {
+          els.avisoPos.innerHTML = `<span class="warn">Un sorteo del ticket ya cerró (5 minutos antes).</span>`;
+          return null;
         }
       }
 
-      const resultados = cargarResultados();
-      const topes = cargarTopes();
-      let totalBs = 0;
-      let totalPremio = 0;
-      const jugadasGuardadas = carritoTicket.map(item => {
-        const montoNum = Number(item.monto) || 0;
-        const premio = calcularPremioJugada(item.modalidad, item.jugada, montoNum, resultados, topes);
-        totalBs += montoNum;
-        totalPremio += premio;
-        return { ...item, monto: montoNum, premio };
-      });
-
-      const ahora = new Date();
-      const ticketId = `TK-${String(Date.now()).slice(-6)}`;
-      const fechaHora = ahora.toLocaleString("es-VE");
-      const horaTicket = ahora.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
+      const ahoraMs = Date.now();
+      const codigoTicket = `TCK-${ahoraMs.toString().slice(-6)}`;
+      const fechaObj = new Date(ahoraMs);
+      const fechaHora = fechaObj.toLocaleString("es-VE");
+      const horaTicket = fechaObj.toLocaleTimeString("es-VE");
+      const tickets = cargarTickets();
       const nuevoTicket = {
-        ticketId,
+        ticketId: codigoTicket,
+        taquilla: taq,
         fechaHora,
         horaTicket,
-        creadoEnMs: ahora.getTime(),
-        taquilla: codTaq,
-        taquillaNombre: nombreTaq,
-        usuario: perfilActual ? perfilActual.codigo : codTaq,
-        totalBs,
-        totalPremio,
+        creadoEnMs: ahoraMs,
         anulado: false,
-        jugadas: jugadasGuardadas
+        jugadas: carritoTicket.map(j => ({
+          modalidad: j.modalidad,
+          sorteoId: j.sorteoId,
+          sorteo: j.sorteo,
+          jugada: j.jugadaVisual,
+          monto: j.monto,
+          premio: 0
+        }))
       };
-
-      const tickets = cargarTickets();
-      tickets.push(nuevoTicket);
+      tickets.unshift(nuevoTicket);
       guardarTickets(tickets);
-      ultimoTicketEmitido = nuevoTicket;
+      recalcularPremiosTickets();
+      ultimoTicketEmitido = cargarTickets().find(x => x.ticketId === codigoTicket) || nuevoTicket;
 
+      const totalBs = nuevoTicket.jugadas.reduce((s, x) => s + x.monto, 0);
+      renderComprobanteImpresion(ultimoTicketEmitido);
       els.comprobanteGuardado.classList.remove("hidden");
       els.comprobanteGuardado.innerHTML = `
-        <div class="ok">Ticket ${ticketId} guardado e impreso — Total: ${totalBs.toFixed(2)} Bs.</div>
-        <div style="margin-top:4px; color:#cbd5e1;">Taquilla: <strong>${nombreTaq}</strong> · ${fechaHora}</div>
+        <span class="ok">Ticket guardado: <strong>${nuevoTicket.ticketId}</strong></span> (${horaTicket}) · Total: <strong>${totalBs.toFixed(2)}</strong><br/>
+        ${nuevoTicket.jugadas.map(j => `• ${j.sorteo} — <strong>${j.jugada}</strong>: ${j.monto.toFixed(2)}`).join("  |  ")}
       `;
 
-      renderComprobanteImpresion(nuevoTicket);
       carritoTicket = [];
-      seleccionHorasMulti.clear();
-      renderHorasMulti();
       renderCarritoTicket();
-      renderJerarquiaDrill();
-      window.print();
-      els.jugada.focus();
+      resetearCapturaRapida();
+      els.avisoPos.innerHTML = `<span class="ok">Ticket ${codigoTicket} guardado (${totalBs.toFixed(2)}).</span>`;
+      setTimeout(() => {
+        window.print();
+      }, 150);
+      return ultimoTicketEmitido;
     }
-    `------------------------`,
+
+    function enviarTicketWhatsapp() {
+      const ticket = carritoTicket.length ? guardarTicketSinImprimir() : ultimoTicketEmitido;
+      if (!ticket) {
+        els.avisoPos.innerHTML = `<span class="warn">Agrega jugadas primero para enviar por WhatsApp.</span>`;
+        return;
+      }
+      const totalBs = ticket.jugadas.reduce((s, x) => s + x.monto, 0);
+      const bloques = construirBloquesAgrupadosTicket(ticket);
+      const lineas = [
+        `*APUESTA VZLA · ${ticket.ticketId}*`,
+        `Fecha: ${ticket.fechaHora}`,
+        `------------------------`,
+        ...bloques.flatMap(b => [`*${b.titulo}*`, b.items.join(", ")]),
+        `------------------------`,
         `*TOTAL: ${totalBs.toFixed(2)}*`
       ];
       window.open(`https://wa.me/?text=${encodeURIComponent(lineas.join("\n"))}`, "_blank");
@@ -1541,11 +1545,8 @@
       const admin = sub ? usuarios.find(u => u.codigo === sub.superior && u.tipo === "ADMINISTRATIVO") : null;
       return {
         taquilla: taqCodigo,
-        taquillaNombre: taq && taq.nombre ? taq.nombre : taqCodigo,
         subadmin: sub ? sub.codigo : "SUB1",
-        subadminNombre: sub && sub.nombre ? sub.nombre : (sub ? sub.codigo : "SUB1"),
         admin: admin ? admin.codigo : "ADMIN1",
-        adminNombre: admin && admin.nombre ? admin.nombre : (admin ? admin.codigo : "ADMIN1"),
         comisionPct: taq ? Number(taq.comision) : 16,
         participaPct: taq ? Number(taq.participa) : 0
       };
@@ -1619,11 +1620,8 @@
             horaTicket: horaFmt,
             fechaHora: t.fechaHora || "-",
             taquilla: t.taquilla,
-            taquillaNombre: t.taquillaNombre || rama.taquillaNombre,
             subadmin: rama.subadmin,
-            subadminNombre: rama.subadminNombre,
             admin: rama.admin,
-            adminNombre: rama.adminNombre,
             comisionPct: rama.comisionPct,
             participaPct: rama.participaPct,
             anulado: Boolean(t.anulado),
@@ -1718,14 +1716,12 @@
       const esVistaTaquilla = Boolean(perfilActual && perfilActual.tipo === "TAQUILLA" && drillEstado.taqSel);
       els.filtroTicketsTaquillaBox.classList.toggle("hidden", !esVistaTaquilla);
 
-      const nombrePerfil = perfilActual.tipo === "TAQUILLA"
-        ? (perfilActual.nombre || perfilActual.codigo)
-        : (perfilActual.nombre || perfilActual.codigo);
-      const partesRuta = [nombrePerfil];
-      if (drillEstado.adminSel) partesRuta.push(`Admin: ${etiquetaNivel(drillEstado.adminSel, usuarios)}`);
-      if (drillEstado.subSel) partesRuta.push(`Subadmin: ${etiquetaNivel(drillEstado.subSel, usuarios)}`);
+      const partesRuta = [perfilActual.tipo === "TAQUILLA" ? (perfilActual.nombre || perfilActual.codigo) : perfilActual.codigo];
+      if (drillEstado.adminSel) partesRuta.push(`Admin: ${drillEstado.adminSel}`);
+      if (drillEstado.subSel) partesRuta.push(`Subadmin: ${drillEstado.subSel}`);
       if (drillEstado.taqSel) {
-        partesRuta.push(`Taquilla: ${etiquetaNivel(drillEstado.taqSel, usuarios)}`);
+        const tObj = usuarios.find(u => u.codigo === drillEstado.taqSel);
+        partesRuta.push(`Taquilla: ${tObj && tObj.nombre ? tObj.nombre : drillEstado.taqSel}`);
       }
       if (drillEstado.ticketSel) partesRuta.push(`Ticket: ${drillEstado.ticketSel}`);
       els.rutaDrill.innerHTML = `Ruta actual: <strong>${partesRuta.join(" → ")}</strong>`;
@@ -1817,18 +1813,17 @@
       if (drillEstado.subSel) {
         const jugadasSub = visibles.filter(r => r.subadmin === drillEstado.subSel);
         const m = metricasDeLista(jugadasSub);
-        const nombreSub = etiquetaNivel(drillEstado.subSel, usuarios);
-        els.tituloNivelActual.textContent = `Resumen ${nombreSub}`;
-        renderResumenCards(m, nombreSub);
+        els.tituloNivelActual.textContent = `Resumen ${drillEstado.subSel}`;
+        renderResumenCards(m, drillEstado.subSel);
 
         const taqs = usuarios.filter(u => u.tipo === "TAQUILLA" && u.superior === drillEstado.subSel);
-        els.tituloTablaDrill.textContent = `Taquillas bajo ${nombreSub}`;
+        els.tituloTablaDrill.textContent = `Taquillas bajo ${drillEstado.subSel}`;
         els.theadDrill.innerHTML = `<tr><th>Taquilla</th><th>Venta Total</th><th>Comisión</th><th>Premio Liq.</th><th>Saldo Final</th><th>Acción</th></tr>`;
         els.tbodyDrill.innerHTML = taqs.length ? taqs.map(t => {
           const mt = metricasDeLista(jugadasSub.filter(r => r.taquilla === t.codigo));
           return `
             <tr>
-              <td><strong>${t.nombre || t.codigo}</strong></td>
+              <td><strong>${t.codigo}</strong></td>
               <td>${mt.ventaTotal.toFixed(2)}</td>
               <td>${mt.comisionTotal.toFixed(2)}</td>
               <td>${mt.premioTotal.toFixed(2)}</td>
@@ -1851,21 +1846,18 @@
       if (drillEstado.adminSel) {
         const jugadasAdmin = visibles.filter(r => r.admin === drillEstado.adminSel);
         const m = metricasDeLista(jugadasAdmin);
-        const nombreAdmin = etiquetaNivel(drillEstado.adminSel, usuarios);
-        els.tituloNivelActual.textContent = `Resumen ${nombreAdmin}`;
-        renderResumenCards(m, nombreAdmin);
+        els.tituloNivelActual.textContent = `Resumen ${drillEstado.adminSel}`;
+        renderResumenCards(m, drillEstado.adminSel);
 
         const subs = usuarios.filter(u => u.tipo === "SUBADMINISTRATIVO" && u.superior === drillEstado.adminSel);
-        els.tituloTablaDrill.textContent = `Subadministrativos y Taquillas bajo ${nombreAdmin}`;
+        els.tituloTablaDrill.textContent = `Subadministrativos y Taquillas bajo ${drillEstado.adminSel}`;
         els.theadDrill.innerHTML = `<tr><th>Subadministrativo</th><th>Taquillas</th><th>Venta Total</th><th>Comisión</th><th>Premio Liq.</th><th>Saldo Final</th><th>Acción</th></tr>`;
         els.tbodyDrill.innerHTML = subs.length ? subs.map(s => {
-          const taqsSub = usuarios
-            .filter(u => u.tipo === "TAQUILLA" && u.superior === s.codigo)
-            .map(x => x.nombre || x.codigo);
+          const taqsSub = usuarios.filter(u => u.tipo === "TAQUILLA" && u.superior === s.codigo).map(x => x.codigo);
           const ms = metricasDeLista(jugadasAdmin.filter(r => r.subadmin === s.codigo));
           return `
             <tr>
-              <td><strong>${s.nombre || s.codigo}</strong></td>
+              <td><strong>${s.codigo}</strong></td>
               <td>${taqsSub.join(", ") || "-"}</td>
               <td>${ms.ventaTotal.toFixed(2)}</td>
               <td>${ms.comisionTotal.toFixed(2)}</td>
@@ -1898,7 +1890,7 @@
         const ma = metricasDeLista(visibles.filter(r => r.admin === a.codigo));
         return `
           <tr>
-            <td><strong>${a.nombre || a.codigo}</strong></td>
+            <td><strong>${a.codigo}</strong></td>
             <td>${ma.ventaTotal.toFixed(2)}</td>
             <td>${ma.comisionTotal.toFixed(2)}</td>
             <td>${ma.premioTotal.toFixed(2)}</td>
@@ -1921,7 +1913,7 @@
 
     function renderSorteosSuper() {
       if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
-      const sorteos = ordenarSorteosCronologicamente(cargarSorteos());
+      const sorteos = cargarSorteos();
       const resultados = cargarResultados();
       const jugadas = aplanarJugadasConTicket();
 
@@ -1987,74 +1979,10 @@
       els.tipoUsuarioNuevo.disabled = Boolean(codigoEditando);
     }
 
-    function sincronizarFiltrosCascadaUsuarios(usuariosVisibles) {
-      if (!els.filtroAdminUsuarios || !els.filtroSubUsuarios || !els.filtroTaqUsuarios) return;
-      const admins = usuariosVisibles.filter(u => u.tipo === "ADMINISTRATIVO");
-      const subs = usuariosVisibles.filter(u => u.tipo === "SUBADMINISTRATIVO");
-      const taqs = usuariosVisibles.filter(u => u.tipo === "TAQUILLA");
-
-      const prevAdmin = els.filtroAdminUsuarios.value || "TODOS";
-      els.filtroAdminUsuarios.innerHTML = `<option value="TODOS">Todos los Administradores</option>` + admins.map(a =>
-        `<option value="${a.codigo}">${a.nombre || a.codigo} (${a.codigo})</option>`
-      ).join("");
-      els.filtroAdminUsuarios.value = Array.from(els.filtroAdminUsuarios.options).some(o => o.value === prevAdmin) ? prevAdmin : "TODOS";
-
-      const adminSel = els.filtroAdminUsuarios.value;
-      const subsDisponibles = subs.filter(s => adminSel === "TODOS" || s.superior === adminSel);
-      const prevSub = els.filtroSubUsuarios.value || "TODOS";
-      els.filtroSubUsuarios.innerHTML = `<option value="TODOS">Todos los Subadministradores</option>` + subsDisponibles.map(s =>
-        `<option value="${s.codigo}">${s.nombre || s.codigo} (${s.codigo})</option>`
-      ).join("");
-      els.filtroSubUsuarios.value = Array.from(els.filtroSubUsuarios.options).some(o => o.value === prevSub) ? prevSub : "TODOS";
-
-      const subSel = els.filtroSubUsuarios.value;
-      const codigosSubValidos = new Set(subsDisponibles.map(s => s.codigo));
-      const taqsDisponibles = taqs.filter(t => {
-        if (subSel !== "TODOS") return t.superior === subSel;
-        if (adminSel !== "TODOS") return codigosSubValidos.has(t.superior);
-        return true;
-      });
-      const prevTaq = els.filtroTaqUsuarios.value || "TODOS";
-      els.filtroTaqUsuarios.innerHTML = `<option value="TODOS">Todas las Taquillas</option>` + taqsDisponibles.map(t =>
-        `<option value="${t.codigo}">${t.nombre || t.codigo} (${t.codigo})</option>`
-      ).join("");
-      els.filtroTaqUsuarios.value = Array.from(els.filtroTaqUsuarios.options).some(o => o.value === prevTaq) ? prevTaq : "TODOS";
-    }
-
-    function aplicarFiltrosCascadaAUsuarios(lista) {
-      if (!els.filtroAdminUsuarios || !els.filtroSubUsuarios || !els.filtroTaqUsuarios) return lista;
-      const adminSel = els.filtroAdminUsuarios.value;
-      const subSel = els.filtroSubUsuarios.value;
-      const taqSel = els.filtroTaqUsuarios.value;
-
-      if (adminSel === "TODOS" && subSel === "TODOS" && taqSel === "TODOS") {
-        return lista;
-      }
-
-      const subsDelAdmin = new Set(
-        lista.filter(u => u.tipo === "SUBADMINISTRATIVO" && (adminSel === "TODOS" || u.superior === adminSel)).map(s => s.codigo)
-      );
-
-      return lista.filter(u => {
-        if (taqSel !== "TODOS") {
-          return u.codigo === taqSel;
-        }
-        if (subSel !== "TODOS") {
-          return u.codigo === subSel || (u.tipo === "TAQUILLA" && u.superior === subSel);
-        }
-        if (adminSel !== "TODOS") {
-          return u.codigo === adminSel ||
-            (u.tipo === "SUBADMINISTRATIVO" && u.superior === adminSel) ||
-            (u.tipo === "TAQUILLA" && subsDelAdmin.has(u.superior));
-        }
-        return true;
-      });
-    }
-
     function refrescarSelectsYTablas() {
       const usuarios = cargarUsuarios();
       const topes = cargarTopes();
-      const sorteos = ordenarSorteosCronologicamente(cargarSorteos());
+      const sorteos = cargarSorteos();
       const admins = usuarios.filter(u => u.tipo === "ADMINISTRATIVO");
       const subs = usuarios.filter(u => u.tipo === "SUBADMINISTRATIVO");
       const taqs = usuarios.filter(u => u.tipo === "TAQUILLA");
@@ -2062,18 +1990,18 @@
       configurarOpcionesCreacionSegunRol();
 
       if (perfilActual && perfilActual.tipo === "ADMINISTRATIVO") {
-        els.padreAdminSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.nombre || perfilActual.codigo} (${perfilActual.codigo})</option>`;
+        els.padreAdminSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.codigo}</option>`;
         els.padreAdminSelect.value = perfilActual.codigo;
         els.padreSubSelect.innerHTML = subs
           .filter(s => s.superior === perfilActual.codigo)
-          .map(s => `<option value="${s.codigo}">${s.nombre || s.codigo} (${s.codigo})</option>`)
+          .map(s => `<option value="${s.codigo}">${s.codigo}</option>`)
           .join("");
       } else if (perfilActual && perfilActual.tipo === "SUBADMINISTRATIVO") {
-        els.padreSubSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.nombre || perfilActual.codigo} (${perfilActual.codigo})</option>`;
+        els.padreSubSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.codigo}</option>`;
         els.padreSubSelect.value = perfilActual.codigo;
       } else {
-        els.padreAdminSelect.innerHTML = admins.map(a => `<option value="${a.codigo}">${a.nombre || a.codigo} (${a.codigo})</option>`).join("");
-        els.padreSubSelect.innerHTML = subs.map(s => `<option value="${s.codigo}">${s.nombre || s.codigo} (${s.codigo})</option>`).join("");
+        els.padreAdminSelect.innerHTML = admins.map(a => `<option value="${a.codigo}">${a.codigo}</option>`).join("");
+        els.padreSubSelect.innerHTML = subs.map(s => `<option value="${s.codigo}">${s.codigo}</option>`).join("");
       }
 
       const prevSorteo = els.sorteoSel.value;
@@ -2095,11 +2023,8 @@
         els.taquillaOrigen.value = perfilActual.codigo;
       } else {
         const prevTaq = els.taquillaOrigen.value;
-        els.taquillaOrigen.innerHTML = taqs
-          .filter(t => normalizarEstadoUsuario(t.estado) === "ACTIVO")
-          .map(t => `<option value="${t.codigo}">${t.nombre || t.codigo}</option>`)
-          .join("");
-        if (prevTaq && Array.from(els.taquillaOrigen.options).some(o => o.value === prevTaq)) els.taquillaOrigen.value = prevTaq;
+        els.taquillaOrigen.innerHTML = taqs.map(t => `<option value="${t.codigo}">${t.nombre || t.codigo}</option>`).join("");
+        if (prevTaq && taqs.some(t => t.codigo === prevTaq)) els.taquillaOrigen.value = prevTaq;
       }
 
       const usuariosVisibles = !perfilActual ? [] :
@@ -2108,16 +2033,13 @@
           u.codigo === perfilActual.codigo ||
           u.superior === perfilActual.codigo ||
           taqs.some(t => t.codigo === u.codigo && subs.some(s => s.codigo === t.superior && s.superior === perfilActual.codigo))
-                                                                 ) :
+) :
         perfilActual.tipo === "SUBADMINISTRATIVO" ? usuarios.filter(u =>
           u.codigo === perfilActual.codigo || u.superior === perfilActual.codigo
         ) :
         usuarios.filter(u => u.codigo === perfilActual.codigo);
 
-      sincronizarFiltrosCascadaUsuarios(usuariosVisibles);
-      const usuariosFiltrados = aplicarFiltrosCascadaAUsuarios(usuariosVisibles);
-
-      els.tbodyUsuarios.innerHTML = usuariosFiltrados.map(u => {
+      els.tbodyUsuarios.innerHTML = usuariosVisibles.map(u => {
         const editable = puedeGestionarUsuario(u);
         const est = normalizarEstadoUsuario(u.estado);
         const badgeEstado = est === "ACTIVO"
@@ -2144,7 +2066,7 @@
             <td>${u.nombre || u.codigo}</td>
             <td>${u.tipo}</td>
             <td>${perfilActual && perfilActual.tipo === "SUPERADMINISTRATIVO" ? u.clave : "•••"}</td>
-            <td>${nombreUsuarioPorCodigo(u.superior, usuarios)}</td>
+            <td>${u.superior}</td>
             <td>${Number(u.comision).toFixed(0)}%</td>
             <td>${Number(u.participa).toFixed(0)}%</td>
             <td>${Number(u.limite).toFixed(2)}</td>
@@ -2436,36 +2358,6 @@
       });
     }
 
-    if (els.filtroAdminUsuarios) {
-      els.filtroAdminUsuarios.addEventListener("change", () => {
-        if (els.filtroSubUsuarios) els.filtroSubUsuarios.value = "TODOS";
-        if (els.filtroTaqUsuarios) els.filtroTaqUsuarios.value = "TODOS";
-        refrescarSelectsYTablas();
-      });
-    }
-
-    if (els.filtroSubUsuarios) {
-      els.filtroSubUsuarios.addEventListener("change", () => {
-        if (els.filtroTaqUsuarios) els.filtroTaqUsuarios.value = "TODOS";
-        refrescarSelectsYTablas();
-      });
-    }
-
-    if (els.filtroTaqUsuarios) {
-      els.filtroTaqUsuarios.addEventListener("change", () => {
-        refrescarSelectsYTablas();
-      });
-    }
-
-    if (els.btnLimpiarFiltrosUsuarios) {
-      els.btnLimpiarFiltrosUsuarios.addEventListener("click", () => {
-        if (els.filtroAdminUsuarios) els.filtroAdminUsuarios.value = "TODOS";
-        if (els.filtroSubUsuarios) els.filtroSubUsuarios.value = "TODOS";
-        if (els.filtroTaqUsuarios) els.filtroTaqUsuarios.value = "TODOS";
-        refrescarSelectsYTablas();
-      });
-    }
-
     if (els.btnLimpiarHorasMulti) {
       els.btnLimpiarHorasMulti.addEventListener("click", () => {
         seleccionHorasMulti.clear();
@@ -2516,7 +2408,7 @@
       seleccionHorasMulti.clear();
       renderHorasMulti();
       renderCarritoTicket();
-      notificarPos("Ticket en curso vaciado.");
+      els.avisoPos.innerHTML = "Ticket en curso vaciado.";
     });
     els.btnGuardarTicket.addEventListener("click", guardarTicketSinImprimir);
     els.btnWhatsappTicket.addEventListener("click", enviarTicketWhatsapp);
@@ -2706,6 +2598,7 @@
         return;
       }
       sorteos.push({ id, nombre, hora, activo: true });
+      sorteos.sort((a, b) => hhmmToMinutos(a.hora) - hhmmToMinutos(b.hora));
       guardarSorteos(sorteos);
       els.nuevoSorteoNombre.value = "";
       refrescarSelectsYTablas();
@@ -2740,6 +2633,7 @@
           const etiquetaAnterior = `${actual.nombre} ${actual.hora}`;
           const etiquetaNueva = `${nombreLimpio} ${horaLimpia}`;
           sorteos[idx] = { ...actual, nombre: nombreLimpio, hora: horaLimpia };
+          sorteos.sort((a, b) => hhmmToMinutos(a.hora) - hhmmToMinutos(b.hora));
           guardarSorteos(sorteos);
 
           if (etiquetaAnterior !== etiquetaNueva) {
@@ -2783,7 +2677,7 @@
     renderSorteosSuper = function() {
       _renderSorteosSuperOriginal();
       if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
-      const sorteos = ordenarSorteosCronologicamente(cargarSorteos());
+      const sorteos = cargarSorteos();
       const resultados = cargarResultados();
       const jugadas = aplanarJugadasConTicket();
 
@@ -2835,4 +2729,4 @@
     }
   </script>
 </body>
-</html>
+</html>                                                                 
