@@ -317,6 +317,7 @@
       color: #cbd5e1;
     }
     @media print {
+      @page { margin: 2mm; size: 58mm auto; }
       body * { visibility: hidden !important; }
       #areaImpresionTicket, #areaImpresionTicket * { visibility: visible !important; }
       #areaImpresionTicket {
@@ -332,6 +333,7 @@
         font-family: "Courier New", monospace !important;
         font-size: 10.5px !important;
         line-height: 1.28 !important;
+        white-space: pre-wrap !important;
       }
     }
   </style>
@@ -368,20 +370,18 @@
       </div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
         <span id="badgeRolActual" class="badge-rol"></span>
-        <button id="btnExportarJSON" class="btn btn-info btn-sm">Respaldar JSON</button>
-        <label class="btn btn-warn btn-sm" style="margin:0;">
-          Restaurar JSON
-          <input id="inputImportarJSON" type="file" accept=".json,application/json" class="hidden" />
-        </label>
-        <button id="btnSalir" class="btn btn-danger btn-sm">Salir</button>
+        <button id="btnExportarJSON" type="button" class="btn btn-info btn-sm">Respaldar JSON</button>
+        <button id="btnRestaurarJSONTrigger" type="button" class="btn btn-warn btn-sm">Restaurar JSON</button>
+        <input id="inputImportarJSON" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btnSalir" type="button" class="btn btn-danger btn-sm">Salir</button>
       </div>
     </div>
 
     <div class="nav-tabs">
-      <button class="tab-btn" data-tab="tabAdmin">Administrativo</button>
-      <button class="tab-btn" data-tab="tabUsuarios">Taquillas y Usuarios</button>
-      <button class="tab-btn" data-tab="tabSorteos">Sorteos y Premiar</button>
-      <button class="tab-btn active" data-tab="tabVenta">Taquilla / Venta</button>
+      <button class="tab-btn" type="button" data-tab="tabAdmin">Administrativo</button>
+      <button class="tab-btn" type="button" data-tab="tabUsuarios">Taquillas y Usuarios</button>
+      <button class="tab-btn" type="button" data-tab="tabSorteos">Sorteos y Premiar</button>
+      <button class="tab-btn active" type="button" data-tab="tabVenta">Taquilla / Venta</button>
     </div>
     <section id="tabAdmin" class="card hidden">
       <h2>Panel Administrativo y Cuadre</h2>
@@ -410,7 +410,7 @@
           <input id="filtroFechaAdmin" type="date" />
         </div>
         <div class="field">
-          <label for="filtroTaquillaAdmin">Taquilla</label>
+          <label for="filtroTaquillaAdmin">Taquilla / Nivel</label>
           <select id="filtroTaquillaAdmin"></select>
         </div>
         <div class="field">
@@ -515,8 +515,8 @@
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="btnGuardarUsuario" class="btn btn-primary">Guardar Usuario</button>
-            <button id="btnCancelarEdicionUsuario" class="btn hidden">Cancelar</button>
+            <button id="btnGuardarUsuario" type="button" class="btn btn-primary">Guardar Usuario</button>
+            <button id="btnCancelarEdicionUsuario" type="button" class="btn hidden">Cancelar</button>
           </div>
           <div id="estadoUsuario"></div>
         </div>
@@ -573,7 +573,7 @@
               </select>
             </div>
           </div>
-          <button id="btnGuardarSorteo" class="btn btn-primary">Guardar Sorteo</button>
+          <button id="btnGuardarSorteo" type="button" class="btn btn-primary">Guardar Sorteo</button>
           <div id="estadoSorteo"></div>
 
           <hr style="border-color:#243b5a;margin:16px 0;" />
@@ -592,7 +592,7 @@
               <input id="numeroGanadorInput" type="text" placeholder="Ej: 0, 00, 15" />
             </div>
           </div>
-          <button id="btnRegistrarPremio" class="btn btn-warn">Cargar Resultado y Calcular Premios</button>
+          <button id="btnRegistrarPremio" type="button" class="btn btn-warn">Cargar Resultado y Calcular Premios</button>
           <div id="estadoPremio"></div>
         </div>
 
@@ -819,6 +819,7 @@
     let sorteosMarcados = new Set();
     let jugadasActuales = [];
     let codigoEditando = null;
+    let guardandoEImprimiendo = false;
 
     function cargarEstado() {
       try {
@@ -888,6 +889,7 @@
       badgeRolActual: document.getElementById("badgeRolActual"),
       btnSalir: document.getElementById("btnSalir"),
       btnExportarJSON: document.getElementById("btnExportarJSON"),
+      btnRestaurarJSONTrigger: document.getElementById("btnRestaurarJSONTrigger"),
       inputImportarJSON: document.getElementById("inputImportarJSON"),
       relojVivo: document.getElementById("relojVivo"),
       fechaHoyTexto: document.getElementById("fechaHoyTexto"),
@@ -1247,31 +1249,51 @@
     }
 
     function construirTextoTicket(ticket) {
-      const lineas = [
+      const grupos = new Map();
+      ticket.jugadas.forEach(j => {
+        const clave = j.sorteoTexto || "SORTEO";
+        if (!grupos.has(clave)) grupos.set(clave, []);
+        grupos.get(clave).push(j);
+      });
+
+      const detalleAgrupado = [];
+      grupos.forEach((items, sorteoTitulo) => {
+        detalleAgrupado.push(`*** ${sorteoTitulo} ***`);
+        let subtotalSorteo = 0;
+        items.forEach(j => {
+          const m = Number(j.monto || 0);
+          subtotalSorteo += m;
+          detalleAgrupado.push(`  [${j.modalidad === "TRIPLETA" ? "TRP" : "ANI"}] ${j.numero} -> ${m.toFixed(2)} Bs.`);
+        });
+        detalleAgrupado.push(`  Subtotal: ${subtotalSorteo.toFixed(2)} Bs.`);
+        detalleAgrupado.push("----------------------------------");
+      });
+
+      return [
         "==================================",
         "         APUESTA VZLA v1.6        ",
         "==================================",
-        `Ticket : ${ticket.id}`,
-        `Fecha  : ${ticket.fecha}  ${ticket.hora}`,
+        `Ticket  : ${ticket.id}`,
+        `Fecha   : ${ticket.fecha}  ${ticket.hora}`,
         `Taquilla: ${ticket.taquillaNombre} (${ticket.taquillaCodigo})`,
-        `Estado : ${ticket.estado}`,
+        `Estado  : ${ticket.estado}`,
         "----------------------------------",
-        ...ticket.jugadas.map(j => `${j.sorteoTexto}\n  ${j.modalidad}: ${j.numero} -> ${Number(j.monto).toFixed(2)} Bs.`),
-        "----------------------------------",
+        ...detalleAgrupado,
         `TOTAL JUGADAS: ${ticket.jugadas.length}`,
-        `TOTAL A PAGAR: ${Number(ticket.total).toFixed(2)} Bs.`,
+        `TOTAL GLOBAL : ${Number(ticket.total).toFixed(2)} Bs.`,
         "=================================="
-      ];
-      return lineas.join("\n");
+      ].join("\n");
     }
 
     function guardarEImprimirTicket() {
+      if (guardandoEImprimiendo) return;
       els.estadoVenta.innerHTML = "";
       if (!jugadasActuales.length) {
         els.estadoVenta.innerHTML = `<div class="msg-err">Agrega al menos una jugada antes de guardar e imprimir.</div>`;
         return;
       }
 
+      guardandoEImprimiendo = true;
       const taqCodigo = els.selectTaquillaVenta.value;
       const taqObj = state.usuarios.find(u => u.codigo === taqCodigo) || { codigo: taqCodigo, nombre: taqCodigo };
       const total = jugadasActuales.reduce((acc, j) => acc + Number(j.monto || 0), 0);
@@ -1299,14 +1321,17 @@
 
       window.print();
 
-      els.areaImpresionTicket.classList.add("hidden");
-      jugadasActuales = [];
-      animalesSeleccionados.clear();
-      renderAnimalitos();
-      renderJugadasActuales();
-      desmarcarSorteosSeleccionados();
-      renderAdmin();
-      els.estadoVenta.innerHTML = `<div class="msg-ok">Ticket ${idTicket} guardado (${total.toFixed(2)} Bs.) y sorteos desmarcados.</div>`;
+      setTimeout(() => {
+        els.areaImpresionTicket.classList.add("hidden");
+        jugadasActuales = [];
+        animalesSeleccionados.clear();
+        renderAnimalitos();
+        renderJugadasActuales();
+        desmarcarSorteosSeleccionados();
+        renderAdmin();
+        guardandoEImprimiendo = false;
+        els.estadoVenta.innerHTML = `<div class="msg-ok">Ticket ${idTicket} guardado (${total.toFixed(2)} Bs.) y sorteos desmarcados.</div>`;
+      }, 250);
     }
 
     function enviarPorWhatsapp() {
@@ -1319,7 +1344,7 @@
         `*APUESTA VZLA v1.6*`,
         `Taquilla: ${els.selectTaquillaVenta.value}`,
         ...jugadasActuales.map(j => `- ${j.sorteoTexto} | ${j.numero}: *${Number(j.monto).toFixed(2)} Bs.*`),
-        `Total: *${total.toFixed(2)} Bs.*`
+        `Total Global: *${total.toFixed(2)} Bs.*`
       ].join("\n");
       window.open(`https://wa.me/?text=${encodeURIComponent(resumen)}`, "_blank", "noopener");
     }
@@ -1700,6 +1725,7 @@
     els.btnRegistrarPremio.addEventListener("click", registrarPremio);
 
     els.btnExportarJSON.addEventListener("click", exportarJSON);
+    els.btnRestaurarJSONTrigger.addEventListener("click", () => els.inputImportarJSON.click());
     els.inputImportarJSON.addEventListener("change", e => {
       importarJSON(e.target.files[0]);
       e.target.value = "";
