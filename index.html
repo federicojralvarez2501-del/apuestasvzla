@@ -92,6 +92,27 @@
     .error { color: var(--danger); font-size: 0.86rem; margin-top: 8px; min-height: 18px; }
     .hidden { display: none !important; }
     .ruta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.86rem; color: var(--muted); }
+    .nivel-header-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .filtro-fecha-box {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+    }
+    .filtro-fecha-box label {
+      margin: 0; font-size: 0.75rem; color: #cbd5e1; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .filtro-fecha-box input[type="date"] {
+      width: auto; padding: 4px 7px; font-size: 0.8rem;
+    }
+    .saldo-card-venta { border-color: rgba(59, 130, 246, 0.55) !important; }
+    .saldo-val-venta { color: #60a5fa; }
+    .saldo-card-com { border-color: rgba(245, 158, 11, 0.55) !important; }
+    .saldo-val-com { color: #fbbf24; }
+    .saldo-card-prem { border-color: rgba(239, 68, 68, 0.55) !important; }
+    .saldo-val-prem { color: #f87171; }
+    .saldo-card-final { border-color: rgba(34, 197, 94, 0.55) !important; }
+    .saldo-val-final { color: #4ade80; }
     .taq-report-toolbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 10px; margin: 10px 0 8px;
@@ -356,9 +377,17 @@
 
     <div id="seccionJerarquia">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div class="nivel-header-row">
           <h2 id="tituloNivelActual" style="margin:0;">Resumen del Nivel</h2>
-          <button id="btnReiniciarDrill" class="btn-link" type="button">Volver al Inicio del Nivel</button>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <div id="filtroFechaBox" class="filtro-fecha-box">
+              <label for="fechaDesdeInput">Desde <input id="fechaDesdeInput" type="date" /></label>
+              <label for="fechaHastaInput">Hasta <input id="fechaHastaInput" type="date" /></label>
+              <button id="btnFiltrarFecha" class="btn-link" type="button">Filtrar</button>
+              <button id="btnLimpiarFecha" class="btn-secondary btn-small" style="margin-top:0; padding:4px 8px; font-size:0.76rem;" type="button">Todo</button>
+            </div>
+            <button id="btnReiniciarDrill" class="btn-link" type="button">Volver al Inicio del Nivel</button>
+          </div>
         </div>
         <div id="rutaDrill" class="ruta-bar" style="margin-top:8px;"></div>
         <div id="resumenNivelGrid" class="grid" style="margin-bottom:0;"></div>
@@ -499,7 +528,7 @@
             </tr>
           </thead>
           <tbody id="tbodyUsuarios"></tbody>
-          </table>
+        </table>
       </div>
     </div>
 
@@ -561,6 +590,7 @@
           <span id="bloqueTaquillaOrigen">
             Taquilla: <select id="taquillaOrigen" style="width:auto; display:inline-block; padding:4px 8px;"></select>
           </span>
+          <button id="btnResumenTaquillaPos" class="btn-link hidden" type="button">Resumen y Tickets</button>
         </div>
         <div class="pos-kpi-group">
           <div>
@@ -727,6 +757,7 @@
     let carritoTicket = [];
     let ultimoTicketEmitido = null;
     let drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
+    let filtroFechaEstado = { desde: "", hasta: "" };
     let codigoEditando = null;
 
     const els = {
@@ -752,6 +783,10 @@
       seccionSorteos: document.getElementById("seccionSorteos"),
       seccionJugadas: document.getElementById("seccionJugadas"),
       tituloNivelActual: document.getElementById("tituloNivelActual"),
+      fechaDesdeInput: document.getElementById("fechaDesdeInput"),
+      fechaHastaInput: document.getElementById("fechaHastaInput"),
+      btnFiltrarFecha: document.getElementById("btnFiltrarFecha"),
+      btnLimpiarFecha: document.getElementById("btnLimpiarFecha"),
       btnReiniciarDrill: document.getElementById("btnReiniciarDrill"),
       rutaDrill: document.getElementById("rutaDrill"),
       resumenNivelGrid: document.getElementById("resumenNivelGrid"),
@@ -802,6 +837,7 @@
       tbodySorteosSuper: document.getElementById("tbodySorteosSuper"),
       bloqueTaquillaOrigen: document.getElementById("bloqueTaquillaOrigen"),
       taquillaOrigen: document.getElementById("taquillaOrigen"),
+      btnResumenTaquillaPos: document.getElementById("btnResumenTaquillaPos"),
       posReloj: document.getElementById("posReloj"),
       posFecha: document.getElementById("posFecha"),
       posKpiJugadas: document.getElementById("posKpiJugadas"),
@@ -878,6 +914,49 @@
         .split("·")
         .map(p => p.trim().split(/\s+/)[0])
         .filter(Boolean);
+    }
+
+    function obtenerNombreUsuario(codigo, usuariosLista = null) {
+      const cod = String(codigo || "").trim();
+      if (!cod || cod === "-") return cod || "-";
+      const lista = usuariosLista || cargarUsuarios();
+      const encontrado = lista.find(u => u.codigo === cod);
+      return encontrado && encontrado.nombre ? encontrado.nombre : cod;
+    }
+
+    function fechaIsoDesdeTicket(ticket) {
+      if (ticket && Number(ticket.creadoEnMs) > 0) {
+        const d = new Date(Number(ticket.creadoEnMs));
+        if (!isNaN(d.getTime())) {
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, "0");
+          const day = String(d.getDate()).padStart(2, "0");
+          return `${y}-${m}-${day}`;
+        }
+      }
+      const txt = String((ticket && ticket.fechaHora) || "").trim();
+      const matchDmy = txt.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (matchDmy) {
+        const day = matchDmy[1].padStart(2, "0");
+        const month = matchDmy[2].padStart(2, "0");
+        const year = matchDmy[3];
+        return `${year}-${month}-${day}`;
+      }
+      const matchIso = txt.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (matchIso) {
+        return `${matchIso[1]}-${matchIso[2].padStart(2, "0")}-${matchIso[3].padStart(2, "0")}`;
+      }
+      return "";
+    }
+
+    function pasaFiltroFecha(fechaIso) {
+      const desde = filtroFechaEstado.desde;
+      const hasta = filtroFechaEstado.hasta;
+      if (!desde && !hasta) return true;
+      if (!fechaIso) return false;
+      if (desde && fechaIso < desde) return false;
+      if (hasta && fechaIso > hasta) return false;
+      return true;
     }
 
     function cargarTopes() {
@@ -1023,7 +1102,7 @@
         return;
       }
       codigoEditando = objetivo.codigo;
-      els.tituloFormUsuario.textContent = `Modificar Usuario: ${objetivo.codigo}`;
+      els.tituloFormUsuario.textContent = `Modificar Usuario: ${objetivo.nombre || objetivo.codigo}`;
       els.codigoUsuarioNuevo.value = objetivo.codigo;
       els.codigoUsuarioNuevo.readOnly = true;
       els.nombreUsuarioNuevo.value = objetivo.nombre || objetivo.codigo;
@@ -1045,7 +1124,7 @@
       els.pctComisionNuevo.value = String(objetivo.comision);
       els.pctParticipaNuevo.value = String(objetivo.participa);
       els.limiteApuestaNuevo.value = String(objetivo.limite);
-      els.estadoUsuario.innerHTML = `<span class="warn">Modificando <strong>${objetivo.codigo}</strong> (${objetivo.tipo}).</span>`;
+      els.estadoUsuario.innerHTML = `<span class="warn">Modificando <strong>${objetivo.nombre || objetivo.codigo}</strong> (${objetivo.tipo}).</span>`;
     }
 
     function recalcularPremiosTickets() {
@@ -1612,6 +1691,8 @@
       const tickets = cargarTickets();
       const rows = [];
       tickets.forEach(t => {
+        const fechaIso = fechaIsoDesdeTicket(t);
+        if (!pasaFiltroFecha(fechaIso)) return;
         const rama = obtenerRamaTaquilla(t.taquilla);
         const horaFmt = t.horaTicket || extraerHoraDeFechaHora(t.fechaHora) || "-";
         (t.jugadas || []).forEach(j => {
@@ -1619,6 +1700,7 @@
             ticketId: t.ticketId,
             horaTicket: horaFmt,
             fechaHora: t.fechaHora || "-",
+            fechaIso,
             taquilla: t.taquilla,
             subadmin: rama.subadmin,
             admin: rama.admin,
@@ -1665,21 +1747,21 @@
 
     function renderResumenCards(m, subtitulo) {
       els.resumenNivelGrid.innerHTML = `
-        <div class="card" style="margin-bottom:0; background:#0f172a;">
+        <div class="card saldo-card-venta" style="margin-bottom:0; background:#0f172a;">
           <div class="sub" style="margin-bottom:4px;">Venta / Cuadre del Día (${subtitulo})</div>
-          <div style="font-size:1.25rem; font-weight:700;">${m.ventaTotal.toFixed(2)}</div>
+          <div class="saldo-val-venta" style="font-size:1.25rem; font-weight:700;">${m.ventaTotal.toFixed(2)}</div>
         </div>
-        <div class="card" style="margin-bottom:0; background:#0f172a;">
+        <div class="card saldo-card-com" style="margin-bottom:0; background:#0f172a;">
           <div class="sub" style="margin-bottom:4px;">Comisión Total</div>
-          <div style="font-size:1.25rem; font-weight:700;">${m.comisionTotal.toFixed(2)}</div>
+          <div class="saldo-val-com" style="font-size:1.25rem; font-weight:700;">${m.comisionTotal.toFixed(2)}</div>
         </div>
-        <div class="card" style="margin-bottom:0; background:#0f172a;">
+        <div class="card saldo-card-prem" style="margin-bottom:0; background:#0f172a;">
           <div class="sub" style="margin-bottom:4px;">Premio Liquidado</div>
-          <div style="font-size:1.25rem; font-weight:700;">${m.premioTotal.toFixed(2)}</div>
+          <div class="saldo-val-prem" style="font-size:1.25rem; font-weight:700;">${m.premioTotal.toFixed(2)}</div>
         </div>
-        <div class="card" style="margin-bottom:0; background:#0f172a;">
+        <div class="card saldo-card-final" style="margin-bottom:0; background:#0f172a;">
           <div class="sub" style="margin-bottom:4px;">Saldo Final</div>
-          <div style="font-size:1.25rem; font-weight:700;">${m.saldoFinal.toFixed(2)}</div>
+          <div class="saldo-val-final" style="font-size:1.25rem; font-weight:700;">${m.saldoFinal.toFixed(2)}</div>
         </div>
       `;
     }
@@ -1716,12 +1798,13 @@
       const esVistaTaquilla = Boolean(perfilActual && perfilActual.tipo === "TAQUILLA" && drillEstado.taqSel);
       els.filtroTicketsTaquillaBox.classList.toggle("hidden", !esVistaTaquilla);
 
-      const partesRuta = [perfilActual.tipo === "TAQUILLA" ? (perfilActual.nombre || perfilActual.codigo) : perfilActual.codigo];
-      if (drillEstado.adminSel) partesRuta.push(`Admin: ${drillEstado.adminSel}`);
-      if (drillEstado.subSel) partesRuta.push(`Subadmin: ${drillEstado.subSel}`);
+      const partesRuta = [perfilActual.tipo === "TAQUILLA"
+        ? obtenerNombreUsuario(perfilActual.codigo, usuarios)
+        : (perfilActual.tipo === "SUPERADMINISTRATIVO" ? obtenerNombreUsuario(perfilActual.codigo, usuarios) : obtenerNombreUsuario(perfilActual.codigo, usuarios))];
+      if (drillEstado.adminSel) partesRuta.push(`Admin: ${obtenerNombreUsuario(drillEstado.adminSel, usuarios)}`);
+      if (drillEstado.subSel) partesRuta.push(`Subadmin: ${obtenerNombreUsuario(drillEstado.subSel, usuarios)}`);
       if (drillEstado.taqSel) {
-        const tObj = usuarios.find(u => u.codigo === drillEstado.taqSel);
-        partesRuta.push(`Taquilla: ${tObj && tObj.nombre ? tObj.nombre : drillEstado.taqSel}`);
+        partesRuta.push(`Taquilla: ${obtenerNombreUsuario(drillEstado.taqSel, usuarios)}`);
       }
       if (drillEstado.ticketSel) partesRuta.push(`Ticket: ${drillEstado.ticketSel}`);
       els.rutaDrill.innerHTML = `Ruta actual: <strong>${partesRuta.join(" → ")}</strong>`;
@@ -1730,8 +1813,8 @@
         const jugadasTaq = visibles.filter(r => r.taquilla === drillEstado.taqSel);
         const m = metricasDeLista(jugadasTaq);
         const tObj = usuarios.find(u => u.codigo === drillEstado.taqSel);
-        const nombreTaq = tObj && tObj.nombre ? tObj.nombre : drillEstado.taqSel;
-        els.tituloNivelActual.textContent = `Cuadre y Venta del Día — ${nombreTaq}`;
+        const nombreTaq = obtenerNombreUsuario(drillEstado.taqSel, usuarios);
+        els.tituloNivelActual.textContent = `Cuadre y Venta — ${nombreTaq}`;
         renderResumenCards(m, `${nombreTaq} · Com. ${Number(tObj ? tObj.comision : 16).toFixed(0)}%`);
 
         const mapaTickets = {};
@@ -1813,17 +1896,18 @@
       if (drillEstado.subSel) {
         const jugadasSub = visibles.filter(r => r.subadmin === drillEstado.subSel);
         const m = metricasDeLista(jugadasSub);
-        els.tituloNivelActual.textContent = `Resumen ${drillEstado.subSel}`;
-        renderResumenCards(m, drillEstado.subSel);
+        const nombreSub = obtenerNombreUsuario(drillEstado.subSel, usuarios);
+        els.tituloNivelActual.textContent = `Resumen ${nombreSub}`;
+        renderResumenCards(m, nombreSub);
 
         const taqs = usuarios.filter(u => u.tipo === "TAQUILLA" && u.superior === drillEstado.subSel);
-        els.tituloTablaDrill.textContent = `Taquillas bajo ${drillEstado.subSel}`;
+        els.tituloTablaDrill.textContent = `Taquillas bajo ${nombreSub}`;
         els.theadDrill.innerHTML = `<tr><th>Taquilla</th><th>Venta Total</th><th>Comisión</th><th>Premio Liq.</th><th>Saldo Final</th><th>Acción</th></tr>`;
         els.tbodyDrill.innerHTML = taqs.length ? taqs.map(t => {
           const mt = metricasDeLista(jugadasSub.filter(r => r.taquilla === t.codigo));
           return `
             <tr>
-              <td><strong>${t.codigo}</strong></td>
+              <td><strong>${t.nombre || t.codigo}</strong></td>
               <td>${mt.ventaTotal.toFixed(2)}</td>
               <td>${mt.comisionTotal.toFixed(2)}</td>
               <td>${mt.premioTotal.toFixed(2)}</td>
@@ -1846,18 +1930,21 @@
       if (drillEstado.adminSel) {
         const jugadasAdmin = visibles.filter(r => r.admin === drillEstado.adminSel);
         const m = metricasDeLista(jugadasAdmin);
-        els.tituloNivelActual.textContent = `Resumen ${drillEstado.adminSel}`;
-        renderResumenCards(m, drillEstado.adminSel);
+        const nombreAdmin = obtenerNombreUsuario(drillEstado.adminSel, usuarios);
+        els.tituloNivelActual.textContent = `Resumen ${nombreAdmin}`;
+        renderResumenCards(m, nombreAdmin);
 
         const subs = usuarios.filter(u => u.tipo === "SUBADMINISTRATIVO" && u.superior === drillEstado.adminSel);
-        els.tituloTablaDrill.textContent = `Subadministrativos y Taquillas bajo ${drillEstado.adminSel}`;
+        els.tituloTablaDrill.textContent = `Subadministrativos y Taquillas bajo ${nombreAdmin}`;
         els.theadDrill.innerHTML = `<tr><th>Subadministrativo</th><th>Taquillas</th><th>Venta Total</th><th>Comisión</th><th>Premio Liq.</th><th>Saldo Final</th><th>Acción</th></tr>`;
         els.tbodyDrill.innerHTML = subs.length ? subs.map(s => {
-          const taqsSub = usuarios.filter(u => u.tipo === "TAQUILLA" && u.superior === s.codigo).map(x => x.codigo);
+          const taqsSub = usuarios
+            .filter(u => u.tipo === "TAQUILLA" && u.superior === s.codigo)
+            .map(x => x.nombre || x.codigo);
           const ms = metricasDeLista(jugadasAdmin.filter(r => r.subadmin === s.codigo));
           return `
             <tr>
-              <td><strong>${s.codigo}</strong></td>
+              <td><strong>${s.nombre || s.codigo}</strong></td>
               <td>${taqsSub.join(", ") || "-"}</td>
               <td>${ms.ventaTotal.toFixed(2)}</td>
               <td>${ms.comisionTotal.toFixed(2)}</td>
@@ -1890,7 +1977,7 @@
         const ma = metricasDeLista(visibles.filter(r => r.admin === a.codigo));
         return `
           <tr>
-            <td><strong>${a.codigo}</strong></td>
+            <td><strong>${a.nombre || a.codigo}</strong></td>
             <td>${ma.ventaTotal.toFixed(2)}</td>
             <td>${ma.comisionTotal.toFixed(2)}</td>
             <td>${ma.premioTotal.toFixed(2)}</td>
@@ -1990,18 +2077,18 @@
       configurarOpcionesCreacionSegunRol();
 
       if (perfilActual && perfilActual.tipo === "ADMINISTRATIVO") {
-        els.padreAdminSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.codigo}</option>`;
+        els.padreAdminSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.nombre || perfilActual.codigo}</option>`;
         els.padreAdminSelect.value = perfilActual.codigo;
         els.padreSubSelect.innerHTML = subs
           .filter(s => s.superior === perfilActual.codigo)
-          .map(s => `<option value="${s.codigo}">${s.codigo}</option>`)
+          .map(s => `<option value="${s.codigo}">${s.nombre || s.codigo}</option>`)
           .join("");
       } else if (perfilActual && perfilActual.tipo === "SUBADMINISTRATIVO") {
-        els.padreSubSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.codigo}</option>`;
+        els.padreSubSelect.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.nombre || perfilActual.codigo}</option>`;
         els.padreSubSelect.value = perfilActual.codigo;
       } else {
-        els.padreAdminSelect.innerHTML = admins.map(a => `<option value="${a.codigo}">${a.codigo}</option>`).join("");
-        els.padreSubSelect.innerHTML = subs.map(s => `<option value="${s.codigo}">${s.codigo}</option>`).join("");
+        els.padreAdminSelect.innerHTML = admins.map(a => `<option value="${a.codigo}">${a.nombre || a.codigo}</option>`).join("");
+        els.padreSubSelect.innerHTML = subs.map(s => `<option value="${s.codigo}">${s.nombre || s.codigo}</option>`).join("");
       }
 
       const prevSorteo = els.sorteoSel.value;
@@ -2033,7 +2120,7 @@
           u.codigo === perfilActual.codigo ||
           u.superior === perfilActual.codigo ||
           taqs.some(t => t.codigo === u.codigo && subs.some(s => s.codigo === t.superior && s.superior === perfilActual.codigo))
-) :
+        ) :
         perfilActual.tipo === "SUBADMINISTRATIVO" ? usuarios.filter(u =>
           u.codigo === perfilActual.codigo || u.superior === perfilActual.codigo
         ) :
@@ -2066,7 +2153,7 @@
             <td>${u.nombre || u.codigo}</td>
             <td>${u.tipo}</td>
             <td>${perfilActual && perfilActual.tipo === "SUPERADMINISTRATIVO" ? u.clave : "•••"}</td>
-            <td>${u.superior}</td>
+            <td>${obtenerNombreUsuario(u.superior, usuarios)}</td>
             <td>${Number(u.comision).toFixed(0)}%</td>
             <td>${Number(u.participa).toFixed(0)}%</td>
             <td>${Number(u.limite).toFixed(2)}</td>
@@ -2091,7 +2178,7 @@
           usuariosLista[idx] = { ...usuariosLista[idx], estado: siguiente };
           guardarUsuarios(usuariosLista);
           refrescarSelectsYTablas();
-          els.estadoUsuario.innerHTML = `<span class="ok">Usuario ${cod} marcado como ${siguiente}.</span>`;
+          els.estadoUsuario.innerHTML = `<span class="ok">Usuario ${obtenerNombreUsuario(cod, usuariosLista)} marcado como ${siguiente}.</span>`;
         });
       });
 
@@ -2106,7 +2193,7 @@
           usuariosLista[idx] = { ...usuariosLista[idx], estado: siguiente };
           guardarUsuarios(usuariosLista);
           refrescarSelectsYTablas();
-          els.estadoUsuario.innerHTML = `<span class="${siguiente === "SUSPENDIDO" ? "warn" : "ok"}">Usuario ${cod} ${siguiente === "SUSPENDIDO" ? "SUSPENDIDO" : "REACTIVADO (ACTIVO)"}.</span>`;
+          els.estadoUsuario.innerHTML = `<span class="${siguiente === "SUSPENDIDO" ? "warn" : "ok"}">Usuario ${obtenerNombreUsuario(cod, usuariosLista)} ${siguiente === "SUSPENDIDO" ? "SUSPENDIDO" : "REACTIVADO (ACTIVO)"}.</span>`;
         });
       });
 
@@ -2116,14 +2203,14 @@
           const usuariosLista = cargarUsuarios();
           const objetivo = usuariosLista.find(x => x.codigo === cod);
           if (!objetivo || !puedeGestionarUsuario(objetivo)) {
-            els.estadoUsuario.innerHTML = `<span class="warn">No tienes permiso para eliminar a ${cod}.</span>`;
+            els.estadoUsuario.innerHTML = `<span class="warn">No tienes permiso para eliminar a ${obtenerNombreUsuario(cod, usuariosLista)}.</span>`;
             return;
           }
           if (perfilActual && perfilActual.codigo === cod) {
             els.estadoUsuario.innerHTML = `<span class="warn">No puedes eliminar el usuario con sesión activa.</span>`;
             return;
           }
-          if (!confirm(`¿Seguro que deseas eliminar al usuario ${cod} (${objetivo.nombre || cod})?`)) return;
+          if (!confirm(`¿Seguro que deseas eliminar al usuario ${objetivo.nombre || cod}?`)) return;
 
           const respaldoSuperior = objetivo.superior && objetivo.superior !== "-"
             ? objetivo.superior
@@ -2137,7 +2224,7 @@
           guardarUsuarios(restantes);
           refrescarSelectsYTablas();
           renderJerarquiaDrill();
-          els.estadoUsuario.innerHTML = `<span class="ok">Usuario ${cod} eliminado correctamente.</span>`;
+          els.estadoUsuario.innerHTML = `<span class="ok">Usuario ${objetivo.nombre || cod} eliminado correctamente.</span>`;
         });
       });
 
@@ -2145,6 +2232,7 @@
       const esTaquilla = perfilActual && perfilActual.tipo === "TAQUILLA";
 
       els.barraTabs.classList.toggle("hidden", esTaquilla);
+      els.btnResumenTaquillaPos.classList.toggle("hidden", !esTaquilla);
       els.tabSorteos.classList.toggle("hidden", !esSuper);
       els.bloqueTaquillaOrigen.classList.toggle("hidden", esTaquilla);
       els.cardLimitesSuper.classList.toggle("hidden", !esSuper);
@@ -2213,7 +2301,7 @@
       els.rolBadge.textContent = usuario.tipo === "TAQUILLA" ? `TAQUILLA · ${nombreMostrar}` : `${usuario.tipo} (${nombreMostrar})`;
       els.alcanceTexto.textContent = usuario.tipo === "TAQUILLA"
         ? `Taquilla abierta: ${nombreMostrar} — Clic para ver Cuadre y Tickets`
-        : `Sesión activa: ${nombreMostrar} (${usuario.codigo})`;
+        : `Sesión activa: ${nombreMostrar}`;
       els.vistaLogin.classList.add("hidden");
       els.vistaPanel.classList.remove("hidden");
       els.errorClave.textContent = "";
@@ -2328,10 +2416,33 @@
     els.tabSorteos.addEventListener("click", () => cambiarPestana("sorteos"));
     els.tabJugadas.addEventListener("click", () => cambiarPestana("jugadas"));
 
+    els.btnFiltrarFecha.addEventListener("click", () => {
+      filtroFechaEstado.desde = (els.fechaDesdeInput && els.fechaDesdeInput.value) || "";
+      filtroFechaEstado.hasta = (els.fechaHastaInput && els.fechaHastaInput.value) || "";
+      drillEstado.ticketSel = null;
+      renderJerarquiaDrill();
+    });
+
+    els.btnLimpiarFecha.addEventListener("click", () => {
+      filtroFechaEstado = { desde: "", hasta: "" };
+      if (els.fechaDesdeInput) els.fechaDesdeInput.value = "";
+      if (els.fechaHastaInput) els.fechaHastaInput.value = "";
+      drillEstado.ticketSel = null;
+      renderJerarquiaDrill();
+    });
+
     els.btnReiniciarDrill.addEventListener("click", () => {
       inicializarDrillParaPerfil();
       renderJerarquiaDrill();
     });
+
+    if (els.btnResumenTaquillaPos) {
+      els.btnResumenTaquillaPos.addEventListener("click", () => {
+        if (!perfilActual || perfilActual.tipo !== "TAQUILLA") return;
+        inicializarDrillParaPerfil();
+        cambiarPestana("jerarquia");
+      });
+    }
 
     if (els.rolBadge) {
       els.rolBadge.style.cursor = "pointer";
@@ -2491,12 +2602,12 @@
           els.rolBadge.textContent = usuarioActualizado.tipo === "TAQUILLA" ? `TAQUILLA · ${nombreMostrar}` : `${usuarioActualizado.tipo} (${nombreMostrar})`;
           els.alcanceTexto.textContent = usuarioActualizado.tipo === "TAQUILLA"
             ? `Taquilla abierta: ${nombreMostrar} — Clic para ver Cuadre y Tickets`
-            : `Sesión activa: ${nombreMostrar} (${usuarioActualizado.codigo})`;
+            : `Sesión activa: ${nombreMostrar}`;
         }
         const editadoCod = codigoEditando;
         limpiarModoEdicionUsuario();
         refrescarSelectsYTablas();
-        els.estadoUsuario.innerHTML = `<span class="ok">Usuario ${editadoCod} (${nombreFinal}) modificado correctamente.</span>`;
+        els.estadoUsuario.innerHTML = `<span class="ok">Usuario ${nombreFinal} (${editadoCod}) modificado correctamente.</span>`;
         return;
       }
 
@@ -2546,7 +2657,7 @@
       els.codigoUsuarioNuevo.value = "";
       els.nombreUsuarioNuevo.value = "";
       els.claveUsuarioNuevo.value = "";
-      els.estadoUsuario.innerHTML = `<span class="ok">${tipo} ${codigo} (${nombreFinal}) guardado bajo ${superior}.</span>`;
+      els.estadoUsuario.innerHTML = `<span class="ok">${tipo} ${nombreFinal} guardado bajo ${obtenerNombreUsuario(superior, usuarios)}.</span>`;
     });
 
     els.sorteoPremiarSelect.addEventListener("change", () => {
@@ -2729,4 +2840,4 @@
     }
   </script>
 </body>
-</html>                                                                 
+</html>
