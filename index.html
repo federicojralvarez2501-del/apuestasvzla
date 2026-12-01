@@ -497,7 +497,6 @@
               <input id="pctParticipaNuevo" type="number" step="0.01" min="0" value="0" />
             </div>
           </div>
-
           <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0;">
             <div>
               <label for="limiteApuestaNuevo">Cupo Máximo por Animalito (Bs.)</label>
@@ -998,7 +997,6 @@
       const encontrado = lista.find(u => u.codigo === cod);
       return encontrado && encontrado.nombre ? encontrado.nombre : cod;
     }
-
     function fechaIsoDesdeTicket(ticket) {
       if (ticket && Number(ticket.creadoEnMs) > 0) {
         const d = new Date(Number(ticket.creadoEnMs));
@@ -1421,36 +1419,54 @@
             if (err) { els.avisoPos.innerHTML = `<span class="warn">${err}</span>`; return; }
           }
         }
+        const jugadaTexto = unicos.map(etiquetaAnimal).join(" · ");
         sorteosDestino.forEach(sObj => {
           const sorteoTexto = `${sObj.nombre} ${sObj.hora}`;
-          carritoTicket.push({
-            modalidad: "Tripletas",
-            sorteoId: sObj.id,
-            sorteo: `${sorteoTexto} · Tripleta (50x)`,
-            jugadaVisual: unicos.map(etiquetaAnimal).join(" · "),
-            monto,
-            premio: 0
-          });
+          const existente = carritoTicket.find(
+            it => it.modalidad === "Tripletas" && it.sorteoId === sObj.id && it.jugadaVisual === jugadaTexto
+          );
+          if (existente) {
+            existente.monto = Number((existente.monto + monto).toFixed(2));
+          } else {
+            carritoTicket.push({
+              modalidad: "Tripletas",
+              sorteoId: sObj.id,
+              sorteo: `${sorteoTexto} · Tripleta (50x)`,
+              jugadaVisual: jugadaTexto,
+              monto,
+              premio: 0
+            });
+          }
         });
         els.avisoPos.innerHTML = `<span class="ok">Agregada Tripleta en ${sorteosDestino.length} hora(s) a ${monto.toFixed(2)} Bs.</span>`;
       } else {
+        const conteoTokens = {};
+        rawTokens.forEach(c => { conteoTokens[c] = (conteoTokens[c] || 0) + 1; });
         for (const sObj of sorteosDestino) {
-          for (const c of rawTokens) {
-            const err = validarCupoAnimal(sObj.id, c, monto);
+          for (const [c, veces] of Object.entries(conteoTokens)) {
+            const err = validarCupoAnimal(sObj.id, c, monto * veces);
             if (err) { els.avisoPos.innerHTML = `<span class="warn">${err}</span>`; return; }
           }
         }
         sorteosDestino.forEach(sObj => {
           const sorteoTexto = `${sObj.nombre} ${sObj.hora}`;
           rawTokens.forEach(code => {
-            carritoTicket.push({
-              modalidad: "Animalitos",
-              sorteoId: sObj.id,
-              sorteo: sorteoTexto,
-              jugadaVisual: etiquetaAnimal(code),
-              monto,
-              premio: 0
-            });
+            const jugadaTexto = etiquetaAnimal(code);
+            const existente = carritoTicket.find(
+              it => it.modalidad === "Animalitos" && it.sorteoId === sObj.id && it.jugadaVisual === jugadaTexto
+            );
+            if (existente) {
+              existente.monto = Number((existente.monto + monto).toFixed(2));
+            } else {
+              carritoTicket.push({
+                modalidad: "Animalitos",
+                sorteoId: sObj.id,
+                sorteo: sorteoTexto,
+                jugadaVisual: jugadaTexto,
+                monto,
+                premio: 0
+              });
+            }
           });
         });
         const horasResumen = sorteosDestino.map(s => `${s.nombre} ${s.hora}`).join(", ");
