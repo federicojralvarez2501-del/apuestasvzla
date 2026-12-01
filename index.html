@@ -494,11 +494,12 @@
               <th>% Com.</th>
               <th>% Part.</th>
               <th>Cupo Máx.</th>
+              <th>Estado</th>
               <th>Acción</th>
             </tr>
           </thead>
           <tbody id="tbodyUsuarios"></tbody>
-        </table>
+          </table>
       </div>
     </div>
 
@@ -691,16 +692,16 @@
     ];
 
     const SORTEOS_INICIALES = [
-      { id: "LA-0900", nombre: "Lotto Activo", hora: "09:00" },
-      { id: "LA-1000", nombre: "Lotto Activo", hora: "10:00" },
-      { id: "LA-1100", nombre: "Lotto Activo", hora: "11:00" },
-      { id: "LA-1200", nombre: "Lotto Activo", hora: "12:00" },
-      { id: "LA-1300", nombre: "Lotto Activo", hora: "13:00" },
-      { id: "LA-1500", nombre: "Lotto Activo", hora: "15:00" },
-      { id: "LA-1600", nombre: "Lotto Activo", hora: "16:00" },
-      { id: "LA-1700", nombre: "Lotto Activo", hora: "17:00" },
-      { id: "LA-1800", nombre: "Lotto Activo", hora: "18:00" },
-      { id: "LA-1900", nombre: "Lotto Activo", hora: "19:00" }
+      { id: "LA-0900", nombre: "Lotto Activo", hora: "09:00", activo: true },
+      { id: "LA-1000", nombre: "Lotto Activo", hora: "10:00", activo: true },
+      { id: "LA-1100", nombre: "Lotto Activo", hora: "11:00", activo: true },
+      { id: "LA-1200", nombre: "Lotto Activo", hora: "12:00", activo: true },
+      { id: "LA-1300", nombre: "Lotto Activo", hora: "13:00", activo: true },
+      { id: "LA-1500", nombre: "Lotto Activo", hora: "15:00", activo: true },
+      { id: "LA-1600", nombre: "Lotto Activo", hora: "16:00", activo: true },
+      { id: "LA-1700", nombre: "Lotto Activo", hora: "17:00", activo: true },
+      { id: "LA-1800", nombre: "Lotto Activo", hora: "18:00", activo: true },
+      { id: "LA-1900", nombre: "Lotto Activo", hora: "19:00", activo: true }
     ];
 
     const TOPES_DEFAULT = {
@@ -714,10 +715,10 @@
     };
 
     const USUARIOS_INICIALES = [
-      { codigo: "SUPER2026", nombre: "Superadministrador", tipo: "SUPERADMINISTRATIVO", clave: "SUPER2026", superior: "-", comision: 16, participa: 0, limite: 10000 },
-      { codigo: "ADMIN1", nombre: "Administrativo 1", tipo: "ADMINISTRATIVO", clave: "ADMIN1", superior: "SUPER2026", comision: 16, participa: 0, limite: 10000 },
-      { codigo: "SUB1", nombre: "Subadministrativo 1", tipo: "SUBADMINISTRATIVO", clave: "SUB1", superior: "ADMIN1", comision: 16, participa: 0, limite: 10000 },
-      { codigo: "TAQ1", nombre: "Taquilla 1", tipo: "TAQUILLA", clave: "TAQ1", superior: "SUB1", comision: 16, participa: 0, limite: 10000 }
+      { codigo: "SUPER2026", nombre: "Superadministrador", tipo: "SUPERADMINISTRATIVO", clave: "SUPER2026", superior: "-", comision: 16, participa: 0, limite: 10000, estado: "ACTIVO" },
+      { codigo: "ADMIN1", nombre: "Administrativo 1", tipo: "ADMINISTRATIVO", clave: "ADMIN1", superior: "SUPER2026", comision: 16, participa: 0, limite: 10000, estado: "ACTIVO" },
+      { codigo: "SUB1", nombre: "Subadministrativo 1", tipo: "SUBADMINISTRATIVO", clave: "SUB1", superior: "ADMIN1", comision: 16, participa: 0, limite: 10000, estado: "ACTIVO" },
+      { codigo: "TAQ1", nombre: "Taquilla 1", tipo: "TAQUILLA", clave: "TAQ1", superior: "SUB1", comision: 16, participa: 0, limite: 10000, estado: "ACTIVO" }
     ];
 
     let perfilActual = null;
@@ -864,7 +865,8 @@
       return minutosAHhmm(hhmmToMinutos(horaSorteo) - MINUTOS_CIERRE);
     }
 
-    function estaSorteoCerrado(horaSorteo) {
+    function estaSorteoCerrado(horaSorteo, activo = true) {
+      if (activo === false) return true;
       const ahora = new Date();
       const minsActual = ahora.getHours() * 60 + ahora.getMinutes();
       const minsCierre = hhmmToMinutos(horaSorteo) - MINUTOS_CIERRE;
@@ -884,6 +886,13 @@
     }
     function guardarTopes(obj) { localStorage.setItem(STORAGE_TOPES, JSON.stringify(obj)); }
 
+    function normalizarEstadoUsuario(estado) {
+      const est = String(estado || "ACTIVO").trim().toUpperCase();
+      if (est === "SUSPENDIDO") return "SUSPENDIDO";
+      if (est === "INACTIVO" || est === "DESACTIVADO") return "INACTIVO";
+      return "ACTIVO";
+    }
+
     function cargarUsuarios() {
       try {
         const list = JSON.parse(localStorage.getItem(STORAGE_USUARIOS));
@@ -897,7 +906,8 @@
             depurados.push({
               ...u,
               codigo: cod,
-              nombre: u.nombre || cod
+              nombre: u.nombre || cod,
+              estado: normalizarEstadoUsuario(u.estado)
             });
           }
           if (depurados.length) return depurados;
@@ -913,7 +923,10 @@
         if (!cod || vistos.has(cod)) return false;
         vistos.add(cod);
         return true;
-      });
+      }).map(u => ({
+        ...u,
+        estado: normalizarEstadoUsuario(u.estado)
+      }));
       localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(unicos));
     }
 
@@ -926,12 +939,23 @@
     function cargarSorteos() {
       try {
         const list = JSON.parse(localStorage.getItem(STORAGE_SORTEOS));
-        if (Array.isArray(list) && list.length) return list;
+        if (Array.isArray(list) && list.length) {
+          return list.map(s => ({
+            ...s,
+            activo: s.activo !== false
+          }));
+        }
       } catch {}
       localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(SORTEOS_INICIALES));
       return [...SORTEOS_INICIALES];
     }
-    function guardarSorteos(list) { localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(list)); }
+    function guardarSorteos(list) {
+      const limpios = (Array.isArray(list) ? list : []).map(s => ({
+        ...s,
+        activo: s.activo !== false
+      }));
+      localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(limpios));
+    }
 
     function cargarResultados() {
       try { return JSON.parse(localStorage.getItem(STORAGE_RESULTADOS)) || {}; }
@@ -998,7 +1022,7 @@
         els.estadoUsuario.innerHTML = `<span class="warn">No tienes permiso para modificar ese usuario.</span>`;
         return;
       }
-              codigoEditando = objetivo.codigo;
+      codigoEditando = objetivo.codigo;
       els.tituloFormUsuario.textContent = `Modificar Usuario: ${objetivo.codigo}`;
       els.codigoUsuarioNuevo.value = objetivo.codigo;
       els.codigoUsuarioNuevo.readOnly = true;
@@ -1082,18 +1106,20 @@
     function renderHorasMulti() {
       if (!els.listaHorasMulti || !els.contadorHorasMulti) return;
       const sorteos = cargarSorteos();
-      const idsValidos = new Set(sorteos.map(s => s.id));
+      const idsValidos = new Set(sorteos.filter(s => s.activo !== false).map(s => s.id));
       Array.from(seleccionHorasMulti).forEach(id => {
         if (!idsValidos.has(id)) seleccionHorasMulti.delete(id);
       });
 
       els.contadorHorasMulti.textContent = `${seleccionHorasMulti.size} marcadas`;
       els.listaHorasMulti.innerHTML = sorteos.map(s => {
-        const cerrado = estaSorteoCerrado(s.hora);
+        const inactivo = s.activo === false;
+        const cerrado = estaSorteoCerrado(s.hora, s.activo);
         const activa = seleccionHorasMulti.has(s.id);
+        const etiquetaEstado = inactivo ? " (Inactivo)" : cerrado ? " (Cerr.)" : "";
         return `
           <button type="button" class="draw-chip-btn ${activa ? "active" : ""}" data-hora-multi="${s.id}" ${cerrado ? "disabled" : ""}>
-            ${s.nombre} ${s.hora}${cerrado ? " (Cerr.)" : ""}
+            ${s.nombre} ${s.hora}${etiquetaEstado}
           </button>
         `;
       }).join("");
@@ -1193,7 +1219,11 @@
       if (!sorteosDestino.length) return;
 
       for (const sObj of sorteosDestino) {
-        if (estaSorteoCerrado(sObj.hora)) {
+        if (sObj.activo === false) {
+          els.avisoPos.innerHTML = `<span class="warn">El sorteo ${sObj.nombre} ${sObj.hora} está desactivado.</span>`;
+          return;
+        }
+        if (estaSorteoCerrado(sObj.hora, sObj.activo)) {
           els.avisoPos.innerHTML = `<span class="warn">El sorteo ${sObj.nombre} ${sObj.hora} ya cerró (5 minutos antes).</span>`;
           return;
         }
@@ -1434,7 +1464,11 @@
       const sorteos = cargarSorteos();
       for (const item of carritoTicket) {
         const sObj = sorteos.find(s => s.id === item.sorteoId);
-        if (!sObj || estaSorteoCerrado(sObj.hora)) {
+        if (!sObj || sObj.activo === false) {
+          els.avisoPos.innerHTML = `<span class="warn">Un sorteo del ticket está desactivado.</span>`;
+          return null;
+        }
+        if (estaSorteoCerrado(sObj.hora, sObj.activo)) {
           els.avisoPos.innerHTML = `<span class="warn">Un sorteo del ticket ya cerró (5 minutos antes).</span>`;
           return null;
         }
@@ -1536,7 +1570,7 @@
       const sorteos = cargarSorteos();
       for (const j of (ticket.jugadas || [])) {
         const sObj = sorteos.find(s => s.id === j.sorteoId);
-        if (sObj && estaSorteoCerrado(sObj.hora)) {
+        if (sObj && estaSorteoCerrado(sObj.hora, sObj.activo)) {
           return { ok: false, motivo: "Sorteo cerrado" };
         }
       }
@@ -1801,7 +1835,7 @@
 
         els.tbodyDrill.querySelectorAll("[data-ver-taq]").forEach(btn => {
           btn.addEventListener("click", () => {
-  drillEstado.taqSel = btn.dataset.verTaq;
+            drillEstado.taqSel = btn.dataset.verTaq;
             drillEstado.ticketSel = null;
             renderJerarquiaDrill();
           });
@@ -1885,7 +1919,7 @@
 
       const prevSel = els.sorteoPremiarSelect.value;
       els.sorteoPremiarSelect.innerHTML = sorteos
-        .map(s => `<option value="${s.id}">${s.nombre} (${s.hora} · Cierra ${calcularHoraCierre(s.hora)})</option>`)
+        .map(s => `<option value="${s.id}">${s.nombre} (${s.hora} · Cierra ${calcularHoraCierre(s.hora)})${s.activo === false ? " · INACTIVO" : ""}</option>`)
         .join("");
       if (prevSel && sorteos.some(s => s.id === prevSel)) els.sorteoPremiarSelect.value = prevSel;
 
@@ -1899,7 +1933,7 @@
       }
 
       els.tbodySorteosSuper.innerHTML = sorteos.map(s => {
-        const cerrado = estaSorteoCerrado(s.hora);
+        const cerrado = estaSorteoCerrado(s.hora, s.activo);
         const ganador = resultados[s.id];
         const premioLiq = jugadas.filter(j => !j.anulado && j.sorteoId === s.id).reduce((acc, item) => acc + item.premio, 0);
         return `
@@ -1972,8 +2006,9 @@
 
       const prevSorteo = els.sorteoSel.value;
       els.sorteoSel.innerHTML = sorteos.map(s => {
-        const cerrado = estaSorteoCerrado(s.hora);
-        return `<option value="${s.id}" ${cerrado ? "disabled" : ""}>${s.nombre} ${s.hora} (Cierr. ${calcularHoraCierre(s.hora)})${cerrado ? " [CERRADO]" : ""}</option>`;
+        const cerrado = estaSorteoCerrado(s.hora, s.activo);
+        const tag = s.activo === false ? " [INACTIVO]" : cerrado ? " [CERRADO]" : "";
+        return `<option value="${s.id}" ${cerrado ? "disabled" : ""}>${s.nombre} ${s.hora} (Cierr. ${calcularHoraCierre(s.hora)})${tag}</option>`;
       }).join("");
       if (prevSorteo && !els.sorteoSel.querySelector(`option[value="${prevSorteo}"]`)?.disabled) {
         els.sorteoSel.value = prevSorteo;
@@ -1998,7 +2033,7 @@
           u.codigo === perfilActual.codigo ||
           u.superior === perfilActual.codigo ||
           taqs.some(t => t.codigo === u.codigo && subs.some(s => s.codigo === t.superior && s.superior === perfilActual.codigo))
-        ) :
+) :
         perfilActual.tipo === "SUBADMINISTRATIVO" ? usuarios.filter(u =>
           u.codigo === perfilActual.codigo || u.superior === perfilActual.codigo
         ) :
@@ -2006,6 +2041,25 @@
 
       els.tbodyUsuarios.innerHTML = usuariosVisibles.map(u => {
         const editable = puedeGestionarUsuario(u);
+        const est = normalizarEstadoUsuario(u.estado);
+        const badgeEstado = est === "ACTIVO"
+          ? `<span class="pill-abierto">ACTIVO</span>`
+          : est === "SUSPENDIDO"
+          ? `<span class="pill-cerrado">SUSPENDIDO</span>`
+          : `<span class="pill-anulado">INACTIVO</span>`;
+
+        const textoToggleActivar = est === "INACTIVO" ? "Activar" : "Desactivar";
+        const textoSuspender = est === "SUSPENDIDO" ? "Quitar Susp." : "Suspender";
+
+        const accionesHtml = editable ? `
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn-link" data-edit-user="${u.codigo}">Modificar</button>
+            <button type="button" class="btn-secondary btn-small" style="margin-top:0; padding:4px 8px; font-size:0.76rem;" data-toggle-activo-user="${u.codigo}">${textoToggleActivar}</button>
+            <button type="button" class="btn-secondary btn-small" style="margin-top:0; padding:4px 8px; font-size:0.76rem;" data-suspender-user="${u.codigo}">${textoSuspender}</button>
+            <button type="button" class="btn-danger" data-eliminar-user="${u.codigo}">Eliminar</button>
+          </div>
+        ` : `<span style="color:#64748b;">-</span>`;
+
         return `
           <tr>
             <td><strong>${u.codigo}</strong></td>
@@ -2016,13 +2070,75 @@
             <td>${Number(u.comision).toFixed(0)}%</td>
             <td>${Number(u.participa).toFixed(0)}%</td>
             <td>${Number(u.limite).toFixed(2)}</td>
-            <td>${editable ? `<button type="button" class="btn-link" data-edit-user="${u.codigo}">Modificar</button>` : `<span style="color:#64748b;">-</span>`}</td>
+            <td>${badgeEstado}</td>
+            <td>${accionesHtml}</td>
           </tr>
         `;
       }).join("");
 
       els.tbodyUsuarios.querySelectorAll("[data-edit-user]").forEach(btn => {
         btn.addEventListener("click", () => iniciarEdicionUsuario(btn.dataset.editUser));
+      });
+
+      els.tbodyUsuarios.querySelectorAll("[data-toggle-activo-user]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cod = btn.dataset.toggleActivoUser;
+          const usuariosLista = cargarUsuarios();
+          const idx = usuariosLista.findIndex(x => x.codigo === cod);
+          if (idx === -1 || !puedeGestionarUsuario(usuariosLista[idx])) return;
+          const actual = normalizarEstadoUsuario(usuariosLista[idx].estado);
+          const siguiente = actual === "INACTIVO" ? "ACTIVO" : "INACTIVO";
+          usuariosLista[idx] = { ...usuariosLista[idx], estado: siguiente };
+          guardarUsuarios(usuariosLista);
+          refrescarSelectsYTablas();
+          els.estadoUsuario.innerHTML = `<span class="ok">Usuario ${cod} marcado como ${siguiente}.</span>`;
+        });
+      });
+
+      els.tbodyUsuarios.querySelectorAll("[data-suspender-user]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cod = btn.dataset.suspenderUser;
+          const usuariosLista = cargarUsuarios();
+          const idx = usuariosLista.findIndex(x => x.codigo === cod);
+          if (idx === -1 || !puedeGestionarUsuario(usuariosLista[idx])) return;
+          const actual = normalizarEstadoUsuario(usuariosLista[idx].estado);
+          const siguiente = actual === "SUSPENDIDO" ? "ACTIVO" : "SUSPENDIDO";
+          usuariosLista[idx] = { ...usuariosLista[idx], estado: siguiente };
+          guardarUsuarios(usuariosLista);
+          refrescarSelectsYTablas();
+          els.estadoUsuario.innerHTML = `<span class="${siguiente === "SUSPENDIDO" ? "warn" : "ok"}">Usuario ${cod} ${siguiente === "SUSPENDIDO" ? "SUSPENDIDO" : "REACTIVADO (ACTIVO)"}.</span>`;
+        });
+      });
+
+      els.tbodyUsuarios.querySelectorAll("[data-eliminar-user]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cod = btn.dataset.eliminarUser;
+          const usuariosLista = cargarUsuarios();
+          const objetivo = usuariosLista.find(x => x.codigo === cod);
+          if (!objetivo || !puedeGestionarUsuario(objetivo)) {
+            els.estadoUsuario.innerHTML = `<span class="warn">No tienes permiso para eliminar a ${cod}.</span>`;
+            return;
+          }
+          if (perfilActual && perfilActual.codigo === cod) {
+            els.estadoUsuario.innerHTML = `<span class="warn">No puedes eliminar el usuario con sesión activa.</span>`;
+            return;
+          }
+          if (!confirm(`¿Seguro que deseas eliminar al usuario ${cod} (${objetivo.nombre || cod})?`)) return;
+
+          const respaldoSuperior = objetivo.superior && objetivo.superior !== "-"
+            ? objetivo.superior
+            : (perfilActual ? perfilActual.codigo : "SUPER2026");
+
+          const restantes = usuariosLista
+            .filter(x => x.codigo !== cod)
+            .map(x => x.superior === cod ? { ...x, superior: respaldoSuperior } : x);
+
+          if (codigoEditando === cod) limpiarModoEdicionUsuario();
+          guardarUsuarios(restantes);
+          refrescarSelectsYTablas();
+          renderJerarquiaDrill();
+          els.estadoUsuario.innerHTML = `<span class="ok">Usuario ${cod} eliminado correctamente.</span>`;
+        });
       });
 
       const esSuper = perfilActual && perfilActual.tipo === "SUPERADMINISTRATIVO";
@@ -2135,6 +2251,15 @@
         }
         return;
       }
+      const estadoUsuario = normalizarEstadoUsuario(encontrado.estado);
+      if (estadoUsuario === "SUSPENDIDO") {
+        els.errorClave.textContent = "Este usuario se encuentra SUSPENDIDO. Contacta a tu supervisor.";
+        return;
+      }
+      if (estadoUsuario === "INACTIVO") {
+        els.errorClave.textContent = "Este usuario está DESACTIVADO / INACTIVO.";
+        return;
+      }
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(encontrado));
       mostrarPanel(encontrado);
     }
@@ -2205,7 +2330,7 @@
 
     els.btnReiniciarDrill.addEventListener("click", () => {
       inicializarDrillParaPerfil();
-    renderJerarquiaDrill();
+      renderJerarquiaDrill();
     });
 
     if (els.rolBadge) {
@@ -2354,7 +2479,8 @@
           superior,
           comision: com,
           participa: part,
-          limite: lim
+          limite: lim,
+          estado: normalizarEstadoUsuario(actualObj.estado)
         };
         usuarios[idx] = usuarioActualizado;
         guardarUsuarios(usuarios);
@@ -2414,7 +2540,7 @@
         superior = perfilActual.tipo === "SUBADMINISTRATIVO" ? perfilActual.codigo : (els.padreSubSelect.value || "SUB1");
       }
 
-      usuarios.push({ codigo, nombre: nombreFinal, tipo, clave, superior, comision: com, participa: part, limite: lim });
+      usuarios.push({ codigo, nombre: nombreFinal, tipo, clave, superior, comision: com, participa: part, limite: lim, estado: "ACTIVO" });
       guardarUsuarios(usuarios);
       refrescarSelectsYTablas();
       els.codigoUsuarioNuevo.value = "";
@@ -2471,13 +2597,128 @@
         els.estadoSorteos.innerHTML = `<span class="warn">Ese sorteo ya existe.</span>`;
         return;
       }
-      sorteos.push({ id, nombre, hora });
+      sorteos.push({ id, nombre, hora, activo: true });
       sorteos.sort((a, b) => hhmmToMinutos(a.hora) - hhmmToMinutos(b.hora));
       guardarSorteos(sorteos);
       els.nuevoSorteoNombre.value = "";
       refrescarSelectsYTablas();
       els.estadoSorteos.innerHTML = `<span class="ok">Sorteo ${nombre} (${hora}) agregado. Cierre: ${calcularHoraCierre(hora)}.</span>`;
     });
+
+    function vincularAccionesSorteosSuper() {
+      if (!els.tbodySorteosSuper) return;
+      els.tbodySorteosSuper.querySelectorAll("[data-mod-sorteo]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
+          const id = btn.dataset.modSorteo;
+          const sorteos = cargarSorteos();
+          const idx = sorteos.findIndex(s => s.id === id);
+          if (idx === -1) return;
+          const actual = sorteos[idx];
+          const nuevoNombre = prompt("Nuevo nombre del sorteo:", actual.nombre);
+          if (nuevoNombre === null) return;
+          const nombreLimpio = nuevoNombre.trim();
+          if (!nombreLimpio) {
+            els.estadoSorteos.innerHTML = `<span class="warn">El nombre del sorteo no puede estar vacío.</span>`;
+            return;
+          }
+          const nuevaHora = prompt("Nueva hora del sorteo (HH:MM en 24h, ej. 14:00):", actual.hora);
+          if (nuevaHora === null) return;
+          const horaLimpia = nuevaHora.trim();
+          if (!/^\d{2}:\d{2}$/.test(horaLimpia)) {
+            els.estadoSorteos.innerHTML = `<span class="warn">Formato de hora inválido. Usa HH:MM (ej: 14:00).</span>`;
+            return;
+          }
+
+          const etiquetaAnterior = `${actual.nombre} ${actual.hora}`;
+          const etiquetaNueva = `${nombreLimpio} ${horaLimpia}`;
+          sorteos[idx] = { ...actual, nombre: nombreLimpio, hora: horaLimpia };
+          sorteos.sort((a, b) => hhmmToMinutos(a.hora) - hhmmToMinutos(b.hora));
+          guardarSorteos(sorteos);
+
+          if (etiquetaAnterior !== etiquetaNueva) {
+            const tickets = cargarTickets().map(t => ({
+              ...t,
+              jugadas: (t.jugadas || []).map(j => {
+                if (j.sorteoId !== id) return j;
+                const esTripleta = /\s*·\s*Tripleta/i.test(j.sorteo || "");
+                return {
+                  ...j,
+                  sorteo: esTripleta ? `${etiquetaNueva} · Tripleta (50x)` : etiquetaNueva
+                };
+              })
+            }));
+            guardarTickets(tickets);
+          }
+
+          refrescarSelectsYTablas();
+          renderJerarquiaDrill();
+          els.estadoSorteos.innerHTML = `<span class="ok">Sorteo actualizado a ${nombreLimpio} (${horaLimpia} · Cierre ${calcularHoraCierre(horaLimpia)}).</span>`;
+        });
+      });
+
+      els.tbodySorteosSuper.querySelectorAll("[data-toggle-sorteo]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
+          const id = btn.dataset.toggleSorteo;
+          const sorteos = cargarSorteos();
+          const idx = sorteos.findIndex(s => s.id === id);
+          if (idx === -1) return;
+          const proximoActivo = sorteos[idx].activo === false;
+          sorteos[idx] = { ...sorteos[idx], activo: proximoActivo };
+          guardarSorteos(sorteos);
+          refrescarSelectsYTablas();
+          els.estadoSorteos.innerHTML = `<span class="${proximoActivo ? "ok" : "warn"}">Sorteo ${sorteos[idx].nombre} ${sorteos[idx].hora} ${proximoActivo ? "ACTIVADO" : "DESACTIVADO"}.</span>`;
+        });
+      });
+    }
+
+    const _renderSorteosSuperOriginal = renderSorteosSuper;
+    renderSorteosSuper = function() {
+      _renderSorteosSuperOriginal();
+      if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
+      const sorteos = cargarSorteos();
+      const resultados = cargarResultados();
+      const jugadas = aplanarJugadasConTicket();
+
+      const theadSorteos = els.tbodySorteosSuper?.closest("table")?.querySelector("thead tr");
+      if (theadSorteos && theadSorteos.children.length < 7) {
+        const thAccion = document.createElement("th");
+        thAccion.textContent = "Acción";
+        theadSorteos.appendChild(thAccion);
+      }
+
+      els.tbodySorteosSuper.innerHTML = sorteos.map(s => {
+        const activo = s.activo !== false;
+        const cerrado = estaSorteoCerrado(s.hora, s.activo);
+        const ganador = resultados[s.id];
+        const premioLiq = jugadas.filter(j => !j.anulado && j.sorteoId === s.id).reduce((acc, item) => acc + item.premio, 0);
+        const estadoBadge = !activo
+          ? `<span class="pill-anulado">INACTIVO</span>`
+          : cerrado
+          ? `<span class="pill-cerrado">CERRADO</span>`
+          : `<span class="pill-abierto">ABIERTO</span>`;
+
+        return `
+          <tr>
+            <td><strong>${s.nombre}</strong></td>
+            <td>${s.hora}</td>
+            <td><strong>${calcularHoraCierre(s.hora)}</strong></td>
+            <td>${estadoBadge}</td>
+            <td>${ganador ? `<strong>${etiquetaAnimal(ganador)}</strong>` : `<span style="color:#94a3b8;">Sin premiar</span>`}</td>
+            <td>${premioLiq.toFixed(2)}</td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="btn-link" data-mod-sorteo="${s.id}">Modificar</button>
+                <button type="button" class="btn-secondary btn-small" style="margin-top:0; padding:4px 8px; font-size:0.76rem;" data-toggle-sorteo="${s.id}">${activo ? "Desactivar" : "Activar"}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      vincularAccionesSorteosSuper();
+    };
 
     const sesionGuardada = sessionStorage.getItem(SESSION_KEY);
     if (sesionGuardada) {
@@ -2488,4 +2729,4 @@
     }
   </script>
 </body>
-</html>
+</html>                                                                 
