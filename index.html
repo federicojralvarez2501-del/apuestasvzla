@@ -128,6 +128,31 @@
       border: 1px solid rgba(245, 158, 11, 0.4); padding: 2px 8px; border-radius: 999px;
       font-size: 0.75rem; font-weight: 700;
     }
+    .modal-ticket-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 999;
+    }
+    .modal-ticket-dialog {
+      width: 100%; max-width: 780px; max-height: 86vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+    .modal-ticket-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .btn-cerrar-modal-x {
+      width: auto; margin-top: 0; padding: 4px 10px; font-size: 0.85rem; font-weight: 800;
+      background: #334155; color: #f8fafc; border: 1px solid #475569;
+    }
+    .btn-cerrar-modal-x:hover { background: #ef4444; color: #ffffff; border-color: #ef4444; }
+    .jugada-ganadora-fila {
+      background: rgba(239, 68, 68, 0.14);
+    }
+    .jugada-ganadora-texto {
+      color: #f87171; font-weight: 800;
+    }
 
     .pos-top-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
@@ -268,7 +293,7 @@
         box-shadow: none !important;
       }
       .topbar, .tabs, .pos-top-bar, .left-animals-rail, .capture-strip, .multi-draws-bar,
-      .ticket-table-box, .pos-bottom-bar, #avisoPos, #comprobanteGuardado {
+      .ticket-table-box, .pos-bottom-bar, #avisoPos, #comprobanteGuardado, #cardDetalleTicket {
         display: none !important;
       }
       .print-ticket-slip {
@@ -411,20 +436,28 @@
         </table>
       </div>
 
-      <div id="cardDetalleTicket" class="card hidden">
-        <h2 id="tituloDetalleTicket">Detalle de Jugadas del Ticket</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Modalidad</th>
-              <th>Sorteo</th>
-              <th>Jugada</th>
-              <th>Monto</th>
-              <th>Premio Liq.</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyDetalleTicket"></tbody>
-        </table>
+      <div id="cardDetalleTicket" class="modal-ticket-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloDetalleTicket">
+        <div class="modal-ticket-dialog">
+          <div class="modal-ticket-header">
+            <h2 id="tituloDetalleTicket" style="margin:0;">Detalle de Jugadas del Ticket</h2>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div id="accionesModalTicket"></div>
+              <button id="btnCerrarModalTicket" class="btn-cerrar-modal-x" type="button" title="Cerrar ventana">X</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Modalidad</th>
+                <th>Sorteo</th>
+                <th>Jugada</th>
+                <th>Monto</th>
+                <th>Premio Liq.</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDetalleTicket"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -538,6 +571,9 @@
           <h2>Cargar Resultado y Premiar (Solo Superadmin)</h2>
           <p class="sub">Los tickets inician en <strong>0.00</strong> hasta registrar el animal ganador del sorteo.</p>
 
+          <label for="fechaSorteoPremiarInput">Fecha del Sorteo / Resultado</label>
+          <input id="fechaSorteoPremiarInput" type="date" />
+
           <label for="sorteoPremiarSelect">Sorteo de Animalitos</label>
           <select id="sorteoPremiarSelect"></select>
 
@@ -546,7 +582,7 @@
 
           <button id="btnAplicarPremio" type="button">Premiar Sorteo</button>
           <button id="btnQuitarPremio" class="btn-secondary" type="button">Anular Resultado (Premio 0)</button>
-          <div id="estadoPremiacion" class="summary">Selecciona un sorteo y el animalito ganador.</div>
+          <div id="estadoPremiacion" class="summary">Selecciona la fecha, el sorteo y el animalito ganador.</div>
         </div>
 
         <div class="card">
@@ -565,10 +601,16 @@
       </div>
 
       <div class="card">
-        <h2>Sorteos de Animalitos y Cierre (5 Min. Antes)</h2>
+        <div class="nivel-header-row" style="margin-bottom:8px;">
+          <h2 style="margin:0;">Sorteos de Animalitos y Cierre (5 Min. Antes)</h2>
+          <div class="filtro-fecha-box">
+            <label for="fechaTablaSorteosInput">Fecha <input id="fechaTablaSorteosInput" type="date" /></label>
+          </div>
+        </div>
         <table>
           <thead>
             <tr>
+              <th>Fecha</th>
               <th>Sorteo</th>
               <th>Hora Sorteo</th>
               <th>Cierre (-5m)</th>
@@ -797,6 +839,8 @@
       tbodyDrill: document.getElementById("tbodyDrill"),
       cardDetalleTicket: document.getElementById("cardDetalleTicket"),
       tituloDetalleTicket: document.getElementById("tituloDetalleTicket"),
+      accionesModalTicket: document.getElementById("accionesModalTicket"),
+      btnCerrarModalTicket: document.getElementById("btnCerrarModalTicket"),
       tbodyDetalleTicket: document.getElementById("tbodyDetalleTicket"),
       tituloFormUsuario: document.getElementById("tituloFormUsuario"),
       tipoUsuarioNuevo: document.getElementById("tipoUsuarioNuevo"),
@@ -825,6 +869,7 @@
       btnGuardarTopes: document.getElementById("btnGuardarTopes"),
       estadoTopes: document.getElementById("estadoTopes"),
       tbodyUsuarios: document.getElementById("tbodyUsuarios"),
+      fechaSorteoPremiarInput: document.getElementById("fechaSorteoPremiarInput"),
       sorteoPremiarSelect: document.getElementById("sorteoPremiarSelect"),
       animalGanadorSelect: document.getElementById("animalGanadorSelect"),
       btnAplicarPremio: document.getElementById("btnAplicarPremio"),
@@ -834,6 +879,7 @@
       nuevoSorteoHora: document.getElementById("nuevoSorteoHora"),
       btnAgregarSorteo: document.getElementById("btnAgregarSorteo"),
       estadoSorteos: document.getElementById("estadoSorteos"),
+      fechaTablaSorteosInput: document.getElementById("fechaTablaSorteosInput"),
       tbodySorteosSuper: document.getElementById("tbodySorteosSuper"),
       bloqueTaquillaOrigen: document.getElementById("bloqueTaquillaOrigen"),
       taquillaOrigen: document.getElementById("taquillaOrigen"),
@@ -870,6 +916,35 @@
       els.posFecha.textContent = ahora.toLocaleDateString("es-VE");
     }
     setInterval(actualizarReloj, 1000);
+
+    function obtenerFechaHoyIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function inicializarFechasSorteos() {
+      const hoy = obtenerFechaHoyIso();
+      if (els.fechaSorteoPremiarInput && !els.fechaSorteoPremiarInput.value) {
+        els.fechaSorteoPremiarInput.value = hoy;
+      }
+      if (els.fechaTablaSorteosInput && !els.fechaTablaSorteosInput.value) {
+        els.fechaTablaSorteosInput.value = els.fechaSorteoPremiarInput?.value || hoy;
+      }
+    }
+
+    function obtenerGanadorPorFechaYSorteo(resultadosObj, fechaIso, sorteoId) {
+      if (!resultadosObj || !sorteoId) return "";
+      if (fechaIso && resultadosObj[`${fechaIso}||${sorteoId}`]) {
+        return resultadosObj[`${fechaIso}||${sorteoId}`];
+      }
+      if (!fechaIso && resultadosObj[sorteoId]) {
+        return resultadosObj[sorteoId];
+      }
+      return "";
+    }
 
     function etiquetaAnimal(code) {
       const clean = String(code).trim();
@@ -1137,10 +1212,11 @@
             jugadas: (t.jugadas || []).map(j => ({ ...j, premio: 0 }))
           };
         }
+        const fechaTicket = fechaIsoDesdeTicket(t);
         return {
           ...t,
           jugadas: (t.jugadas || []).map(j => {
-            const ganador = resultados[j.sorteoId];
+            const ganador = obtenerGanadorPorFechaYSorteo(resultados, fechaTicket, j.sorteoId);
             if (!ganador) return { ...j, premio: 0 };
             const acerto = extraerCodigosDeJugada(j.jugada).includes(ganador);
             if (!acerto) return { ...j, premio: 0 };
@@ -1769,25 +1845,52 @@
     function renderDetalleTicket(ticketId) {
       if (!ticketId) {
         els.cardDetalleTicket.classList.add("hidden");
+        if (els.accionesModalTicket) els.accionesModalTicket.innerHTML = "";
         return;
       }
       const tickets = cargarTickets();
+      const resultados = cargarResultados();
       const t = tickets.find(x => x.ticketId === ticketId);
+      const fechaTicket = fechaIsoDesdeTicket(t);
       const horaFmt = t ? (t.horaTicket || extraerHoraDeFechaHora(t.fechaHora) || "") : "";
       els.cardDetalleTicket.classList.remove("hidden");
       els.tituloDetalleTicket.textContent = horaFmt
         ? `Detalle de Jugadas — Ticket ${ticketId} (${horaFmt})`
         : `Detalle de Jugadas — Ticket ${ticketId}`;
+
+      if (els.accionesModalTicket) {
+        const permAnular = t ? puedeAnularTicket(t) : { ok: false, motivo: "" };
+        if (t && t.anulado) {
+          els.accionesModalTicket.innerHTML = `<span class="pill-anulado">ANULADO</span>`;
+        } else if (permAnular.ok) {
+          els.accionesModalTicket.innerHTML = `<button type="button" class="btn-danger" data-anular-modal-ticket="${t.ticketId}">Anular Ticket</button>`;
+          const btnAnularModal = els.accionesModalTicket.querySelector("[data-anular-modal-ticket]");
+          if (btnAnularModal) {
+            btnAnularModal.addEventListener("click", () => {
+              anularTicketPorId(t.ticketId);
+            });
+          }
+        } else {
+          els.accionesModalTicket.innerHTML = permAnular.motivo
+            ? `<span style="color:#94a3b8; font-size:0.78rem;">${permAnular.motivo}</span>`
+            : "";
+        }
+      }
+
       const jugadas = (t && t.jugadas) || [];
-      els.tbodyDetalleTicket.innerHTML = jugadas.length ? jugadas.map(j => `
-        <tr>
-          <td>${j.modalidad}</td>
-          <td>${j.sorteo}</td>
-          <td><strong>${j.jugada || "-"}</strong></td>
-          <td>${Number(j.monto).toFixed(2)}</td>
-          <td>${t && t.anulado ? "0.00 (Anulado)" : Number(j.premio).toFixed(2)}</td>
-        </tr>
-      `).join("") : `<tr><td colspan="5" style="color:#94a3b8;">Sin jugadas en este ticket.</td></tr>`;
+      els.tbodyDetalleTicket.innerHTML = jugadas.length ? jugadas.map(j => {
+        const ganadorSorteo = obtenerGanadorPorFechaYSorteo(resultados, fechaTicket, j.sorteoId);
+        const esGanadora = Boolean(!t?.anulado && ((Number(j.premio) || 0) > 0 || (ganadorSorteo && extraerCodigosDeJugada(j.jugada).includes(ganadorSorteo))));
+        return `
+          <tr class="${esGanadora ? "jugada-ganadora-fila" : ""}">
+            <td class="${esGanadora ? "jugada-ganadora-texto" : ""}">${j.modalidad}</td>
+            <td class="${esGanadora ? "jugada-ganadora-texto" : ""}">${j.sorteo}</td>
+            <td class="${esGanadora ? "jugada-ganadora-texto" : ""}"><strong>${j.jugada || "-"}</strong>${esGanadora ? " ★ GANADOR" : ""}</td>
+            <td class="${esGanadora ? "jugada-ganadora-texto" : ""}">${Number(j.monto).toFixed(2)}</td>
+            <td class="${esGanadora ? "jugada-ganadora-texto" : ""}">${t && t.anulado ? "0.00 (Anulado)" : Number(j.premio).toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="5" style="color:#94a3b8;">Sin jugadas en este ticket.</td></tr>`;
     }
 
     function renderJerarquiaDrill() {
@@ -2000,9 +2103,12 @@
 
     function renderSorteosSuper() {
       if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
+      inicializarFechasSorteos();
       const sorteos = cargarSorteos();
       const resultados = cargarResultados();
       const jugadas = aplanarJugadasConTicket();
+      const fechaPremiar = (els.fechaSorteoPremiarInput && els.fechaSorteoPremiarInput.value) || obtenerFechaHoyIso();
+      const fechaTabla = (els.fechaTablaSorteosInput && els.fechaTablaSorteosInput.value) || fechaPremiar;
 
       const prevSel = els.sorteoPremiarSelect.value;
       els.sorteoPremiarSelect.innerHTML = sorteos
@@ -2015,16 +2121,20 @@
           .map(f => `<option value="${f.code}">${f.code} · ${f.name}</option>`)
           .join("");
       }
-      if (resultados[els.sorteoPremiarSelect.value]) {
-        els.animalGanadorSelect.value = resultados[els.sorteoPremiarSelect.value];
+      const ganadorActualForm = obtenerGanadorPorFechaYSorteo(resultados, fechaPremiar, els.sorteoPremiarSelect.value);
+      if (ganadorActualForm) {
+        els.animalGanadorSelect.value = ganadorActualForm;
       }
 
       els.tbodySorteosSuper.innerHTML = sorteos.map(s => {
         const cerrado = estaSorteoCerrado(s.hora, s.activo);
-        const ganador = resultados[s.id];
-        const premioLiq = jugadas.filter(j => !j.anulado && j.sorteoId === s.id).reduce((acc, item) => acc + item.premio, 0);
+        const ganador = obtenerGanadorPorFechaYSorteo(resultados, fechaTabla, s.id);
+        const premioLiq = jugadas
+          .filter(j => !j.anulado && j.sorteoId === s.id && (!fechaTabla || j.fechaIso === fechaTabla))
+          .reduce((acc, item) => acc + item.premio, 0);
         return `
           <tr>
+            <td>${fechaTabla}</td>
             <td><strong>${s.nombre}</strong></td>
             <td>${s.hora}</td>
             <td><strong>${calcularHoraCierre(s.hora)}</strong></td>
@@ -2297,6 +2407,7 @@
     function mostrarPanel(usuario) {
       perfilActual = usuario;
       limpiarModoEdicionUsuario();
+      inicializarFechasSorteos();
       const nombreMostrar = usuario.nombre || usuario.codigo;
       els.rolBadge.textContent = usuario.tipo === "TAQUILLA" ? `TAQUILLA · ${nombreMostrar}` : `${usuario.tipo} (${nombreMostrar})`;
       els.alcanceTexto.textContent = usuario.tipo === "TAQUILLA"
@@ -2430,6 +2541,22 @@
       drillEstado.ticketSel = null;
       renderJerarquiaDrill();
     });
+
+    if (els.btnCerrarModalTicket) {
+      els.btnCerrarModalTicket.addEventListener("click", () => {
+        drillEstado.ticketSel = null;
+        renderDetalleTicket(null);
+      });
+    }
+
+    if (els.cardDetalleTicket) {
+      els.cardDetalleTicket.addEventListener("click", e => {
+        if (e.target === els.cardDetalleTicket) {
+          drillEstado.ticketSel = null;
+          renderDetalleTicket(null);
+        }
+      });
+    }
 
     els.btnReiniciarDrill.addEventListener("click", () => {
       inicializarDrillParaPerfil();
@@ -2660,38 +2787,66 @@
       els.estadoUsuario.innerHTML = `<span class="ok">${tipo} ${nombreFinal} guardado bajo ${obtenerNombreUsuario(superior, usuarios)}.</span>`;
     });
 
+    if (els.fechaSorteoPremiarInput) {
+      els.fechaSorteoPremiarInput.addEventListener("change", () => {
+        if (els.fechaTablaSorteosInput) {
+          els.fechaTablaSorteosInput.value = els.fechaSorteoPremiarInput.value || obtenerFechaHoyIso();
+        }
+        const res = cargarResultados();
+        const ganador = obtenerGanadorPorFechaYSorteo(res, els.fechaSorteoPremiarInput.value, els.sorteoPremiarSelect.value);
+        if (ganador) els.animalGanadorSelect.value = ganador;
+        renderSorteosSuper();
+      });
+    }
+
+    if (els.fechaTablaSorteosInput) {
+      els.fechaTablaSorteosInput.addEventListener("change", () => {
+        renderSorteosSuper();
+      });
+    }
+
     els.sorteoPremiarSelect.addEventListener("change", () => {
       const res = cargarResultados();
-      if (res[els.sorteoPremiarSelect.value]) {
-        els.animalGanadorSelect.value = res[els.sorteoPremiarSelect.value];
+      const fechaPremiar = (els.fechaSorteoPremiarInput && els.fechaSorteoPremiarInput.value) || obtenerFechaHoyIso();
+      const ganador = obtenerGanadorPorFechaYSorteo(res, fechaPremiar, els.sorteoPremiarSelect.value);
+      if (ganador) {
+        els.animalGanadorSelect.value = ganador;
       }
     });
 
     els.btnAplicarPremio.addEventListener("click", () => {
       if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
+      const fechaPremiar = (els.fechaSorteoPremiarInput && els.fechaSorteoPremiarInput.value) || obtenerFechaHoyIso();
       const sorteoId = els.sorteoPremiarSelect.value;
       const ganador = els.animalGanadorSelect.value;
       if (!sorteoId || !ganador) return;
       const resultados = cargarResultados();
-      resultados[sorteoId] = ganador;
+      resultados[`${fechaPremiar}||${sorteoId}`] = ganador;
+      if (fechaPremiar === obtenerFechaHoyIso()) {
+        resultados[sorteoId] = ganador;
+      }
       guardarResultados(resultados);
       recalcularPremiosTickets();
       renderSorteosSuper();
       renderJerarquiaDrill();
-      els.estadoPremiacion.innerHTML = `<span class="ok">Premiado con ${etiquetaAnimal(ganador)}.</span>`;
+      els.estadoPremiacion.innerHTML = `<span class="ok">Premiado (${fechaPremiar}) con ${etiquetaAnimal(ganador)}.</span>`;
     });
 
     els.btnQuitarPremio.addEventListener("click", () => {
       if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
+      const fechaPremiar = (els.fechaSorteoPremiarInput && els.fechaSorteoPremiarInput.value) || obtenerFechaHoyIso();
       const sorteoId = els.sorteoPremiarSelect.value;
       if (!sorteoId) return;
       const resultados = cargarResultados();
-      delete resultados[sorteoId];
+      delete resultados[`${fechaPremiar}||${sorteoId}`];
+      if (fechaPremiar === obtenerFechaHoyIso() && resultados[sorteoId]) {
+        delete resultados[sorteoId];
+      }
       guardarResultados(resultados);
       recalcularPremiosTickets();
       renderSorteosSuper();
       renderJerarquiaDrill();
-      els.estadoPremiacion.innerHTML = `<span class="warn">Resultado anulado. Premios en 0.00.</span>`;
+      els.estadoPremiacion.innerHTML = `<span class="warn">Resultado anulado (${fechaPremiar}). Premios en 0.00.</span>`;
     });
 
     els.btnAgregarSorteo.addEventListener("click", () => {
@@ -2791,9 +2946,12 @@
       const sorteos = cargarSorteos();
       const resultados = cargarResultados();
       const jugadas = aplanarJugadasConTicket();
+      const fechaTabla = (els.fechaTablaSorteosInput && els.fechaTablaSorteosInput.value) ||
+        (els.fechaSorteoPremiarInput && els.fechaSorteoPremiarInput.value) ||
+        obtenerFechaHoyIso();
 
       const theadSorteos = els.tbodySorteosSuper?.closest("table")?.querySelector("thead tr");
-      if (theadSorteos && theadSorteos.children.length < 7) {
+      if (theadSorteos && theadSorteos.children.length < 8) {
         const thAccion = document.createElement("th");
         thAccion.textContent = "Acción";
         theadSorteos.appendChild(thAccion);
@@ -2802,8 +2960,10 @@
       els.tbodySorteosSuper.innerHTML = sorteos.map(s => {
         const activo = s.activo !== false;
         const cerrado = estaSorteoCerrado(s.hora, s.activo);
-        const ganador = resultados[s.id];
-        const premioLiq = jugadas.filter(j => !j.anulado && j.sorteoId === s.id).reduce((acc, item) => acc + item.premio, 0);
+        const ganador = obtenerGanadorPorFechaYSorteo(resultados, fechaTabla, s.id);
+        const premioLiq = jugadas
+          .filter(j => !j.anulado && j.sorteoId === s.id && (!fechaTabla || j.fechaIso === fechaTabla))
+          .reduce((acc, item) => acc + item.premio, 0);
         const estadoBadge = !activo
           ? `<span class="pill-anulado">INACTIVO</span>`
           : cerrado
@@ -2812,6 +2972,7 @@
 
         return `
           <tr>
+            <td>${fechaTabla}</td>
             <td><strong>${s.nombre}</strong></td>
             <td>${s.hora}</td>
             <td><strong>${calcularHoraCierre(s.hora)}</strong></td>
