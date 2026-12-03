@@ -16,9 +16,55 @@
       --border: #334155;
       --danger: #ef4444;
       --active-tab: #2563eb;
+      --input-bg: #0f172a;
+      --row-hover: #1e293b;
+      --tile-bg: #131c31;
+      --tile-border: #243249;
+      --table-head: #162033;
+      --secondary-btn: #334155;
+      --secondary-hover: #475569;
+    }
+    body.light-theme {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --panel-dark: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --active-tab: #1d4ed8;
+      --input-bg: #ffffff;
+      --row-hover: #e2e8f0;
+      --tile-bg: #f8fafc;
+      --tile-border: #cbd5e1;
+      --table-head: #e2e8f0;
+      --secondary-btn: #e2e8f0;
+      --secondary-hover: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
+    body.light-theme .card[style*="background:#0f172a"],
+    body.light-theme .summary,
+    body.light-theme .capture-strip,
+    body.light-theme .filtro-fecha-box,
+    body.light-theme .ticket-saved-box,
+    body.light-theme .animal-tile-img {
+      background: #f8fafc !important;
+      color: var(--text);
+    }
+    body.light-theme .animal-tile-btn.selected {
+      background: rgba(22, 163, 74, 0.16);
+      border-color: #16a34a;
+      color: #052e16;
+    }
+    body.light-theme .animal-tile-code { color: #1d4ed8; }
+    body.light-theme .draw-hour-row.active-draw {
+      background: rgba(29, 78, 216, 0.16);
+      border-color: #1d4ed8;
+      color: #0f172a;
+    }
     .container { max-width: 1280px; margin: 0 auto; }
     .login-box {
       max-width: 440px; margin: 50px auto; background: var(--card);
@@ -35,20 +81,23 @@
     }
     .tab-btn.active { background: var(--active-tab); color: #ffffff; border-color: var(--active-tab); }
     .badge {
-      display: inline-block; background: rgba(34, 197, 94, 0.15); color: #4ade80;
+      display: inline-block; background: rgba(34, 197, 94, 0.15); color: #15803d;
       border: 1px solid rgba(34, 197, 94, 0.35); padding: 4px 10px; border-radius: 999px;
       font-size: 0.8rem; font-weight: 700;
     }
+    body:not(.light-theme) .badge { color: #4ade80; }
     .pill-cerrado {
-      display: inline-block; background: rgba(239, 68, 68, 0.18); color: #fca5a5;
+      display: inline-block; background: rgba(239, 68, 68, 0.18); color: #b91c1c;
       border: 1px solid rgba(239, 68, 68, 0.4); padding: 2px 8px; border-radius: 999px;
       font-size: 0.75rem; font-weight: 700;
     }
+    body:not(.light-theme) .pill-cerrado { color: #fca5a5; }
     .pill-abierto {
-      display: inline-block; background: rgba(34, 197, 94, 0.15); color: #4ade80;
+      display: inline-block; background: rgba(34, 197, 94, 0.15); color: #15803d;
       border: 1px solid rgba(34, 197, 94, 0.35); padding: 2px 8px; border-radius: 999px;
       font-size: 0.75rem; font-weight: 700;
     }
+    body:not(.light-theme) .pill-abierto { color: #4ade80; }
     h1 { margin: 0 0 2px; font-size: 1.3rem; }
     .sub { color: var(--muted); margin: 0 0 10px; font-size: 0.86rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
@@ -56,11 +105,11 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 12px; margin-bottom: 12px;
     }
-    .card h2 { margin: 0 0 8px; font-size: 1rem; color: #e2e8f0; }
+    .card h2 { margin: 0 0 8px; font-size: 1rem; color: var(--text); }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 6px; margin-bottom: 3px; }
     input, select, button {
       width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
-      background: #0f172a; color: var(--text); font-size: 0.92rem;
+      background: var(--input-bg); color: var(--text); font-size: 0.92rem;
     }
     input[readonly], select:disabled { opacity: 0.75; cursor: not-allowed; }
     button {
@@ -68,27 +117,31 @@
       border: none; cursor: pointer;
     }
     button:hover { background: var(--accent-hover); }
-    .btn-secondary { background: #334155; color: var(--text); margin-top: 6px; }
-    .btn-secondary:hover { background: #475569; }
+    .btn-secondary { background: var(--secondary-btn); color: var(--text); margin-top: 6px; border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--secondary-hover); }
     .btn-danger {
-      background: rgba(239, 68, 68, 0.2); color: #fca5a5;
+      background: rgba(239, 68, 68, 0.2); color: #b91c1c;
       border: 1px solid rgba(239, 68, 68, 0.4); margin-top: 0; padding: 4px 8px;
       width: auto; font-size: 0.78rem;
     }
+    body:not(.light-theme) .btn-danger { color: #fca5a5; }
     .btn-link {
-      width: auto; margin-top: 0; padding: 5px 10px; background: rgba(37, 99, 235, 0.2);
-      color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.82rem; font-weight: 700;
+      width: auto; margin-top: 0; padding: 5px 10px; background: rgba(37, 99, 235, 0.16);
+      color: #1d4ed8; border: 1px solid rgba(59, 130, 246, 0.4); font-size: 0.82rem; font-weight: 700;
     }
+    body:not(.light-theme) .btn-link { color: #93c5fd; }
     .btn-small { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.84rem; }
     .summary {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px;
       padding: 8px 12px; margin-top: 8px; font-size: 0.86rem; line-height: 1.45;
     }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
     th { color: var(--muted); font-weight: 600; }
-    .warn { color: #fbbf24; font-weight: 600; }
-    .ok { color: #4ade80; font-weight: 600; }
+    .warn { color: #d97706; font-weight: 600; }
+    body:not(.light-theme) .warn { color: #fbbf24; }
+    .ok { color: #16a34a; font-weight: 600; }
+    body:not(.light-theme) .ok { color: #4ade80; }
     .error { color: var(--danger); font-size: 0.86rem; margin-top: 8px; min-height: 18px; }
     .hidden { display: none !important; }
     .ruta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.86rem; color: var(--muted); }
@@ -97,22 +150,26 @@
     }
     .filtro-fecha-box {
       display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-      background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
     }
     .filtro-fecha-box label {
-      margin: 0; font-size: 0.75rem; color: #cbd5e1; display: inline-flex; align-items: center; gap: 4px;
+      margin: 0; font-size: 0.75rem; color: var(--muted); display: inline-flex; align-items: center; gap: 4px;
     }
     .filtro-fecha-box input[type="date"] {
       width: auto; padding: 4px 7px; font-size: 0.8rem;
     }
     .saldo-card-venta { border-color: rgba(59, 130, 246, 0.55) !important; }
-    .saldo-val-venta { color: #60a5fa; }
+    .saldo-val-venta { color: #2563eb; }
+    body:not(.light-theme) .saldo-val-venta { color: #60a5fa; }
     .saldo-card-com { border-color: rgba(245, 158, 11, 0.55) !important; }
-    .saldo-val-com { color: #fbbf24; }
+    .saldo-val-com { color: #d97706; }
+    body:not(.light-theme) .saldo-val-com { color: #fbbf24; }
     .saldo-card-prem { border-color: rgba(239, 68, 68, 0.55) !important; }
-    .saldo-val-prem { color: #f87171; }
+    .saldo-val-prem { color: #dc2626; }
+    body:not(.light-theme) .saldo-val-prem { color: #f87171; }
     .saldo-card-final { border-color: rgba(34, 197, 94, 0.55) !important; }
-    .saldo-val-final { color: #4ade80; }
+    .saldo-val-final { color: #16a34a; }
+    body:not(.light-theme) .saldo-val-final { color: #4ade80; }
     .taq-report-toolbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 10px; margin: 10px 0 8px;
@@ -124,10 +181,11 @@
       width: auto; min-width: 190px; padding: 6px 10px; font-size: 0.85rem;
     }
     .pill-anulado {
-      display: inline-block; background: rgba(245, 158, 11, 0.18); color: #fcd34d;
+      display: inline-block; background: rgba(245, 158, 11, 0.18); color: #b45309;
       border: 1px solid rgba(245, 158, 11, 0.4); padding: 2px 8px; border-radius: 999px;
       font-size: 0.75rem; font-weight: 700;
     }
+    body:not(.light-theme) .pill-anulado { color: #fcd34d; }
     .modal-ticket-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
       display: flex; align-items: center; justify-content: center;
@@ -144,15 +202,16 @@
     }
     .btn-cerrar-modal-x {
       width: auto; margin-top: 0; padding: 4px 10px; font-size: 0.85rem; font-weight: 800;
-      background: #334155; color: #f8fafc; border: 1px solid #475569;
+      background: var(--secondary-btn); color: var(--text); border: 1px solid var(--border);
     }
     .btn-cerrar-modal-x:hover { background: #ef4444; color: #ffffff; border-color: #ef4444; }
     .jugada-ganadora-fila {
       background: rgba(239, 68, 68, 0.14);
     }
     .jugada-ganadora-texto {
-      color: #f87171; font-weight: 800;
+      color: #dc2626; font-weight: 800;
     }
+    body:not(.light-theme) .jugada-ganadora-texto { color: #f87171; }
 
     .pos-top-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
@@ -162,9 +221,9 @@
     .pos-meta-group { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.86rem; }
     .pos-kpi-group { display: flex; gap: 16px; align-items: center; }
     .pos-kpi-label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .pos-kpi-val { font-size: 1.25rem; font-weight: 800; color: #4ade80; }
+    .pos-kpi-val { font-size: 1.25rem; font-weight: 800; color: #16a34a; }
+    body:not(.light-theme) .pos-kpi-val { color: #4ade80; }
 
-    /* Layout de 3 zonas: Paño izquierdo de animalitos | Centro POS | Derecha Sorteos y Horas */
     .pos-main-grid {
       display: grid; grid-template-columns: 330px 1fr 240px; gap: 12px; align-items: start;
     }
@@ -179,7 +238,7 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px;
     }
     .left-rail-title {
-      font-size: 0.78rem; font-weight: 800; color: #e2e8f0;
+      font-size: 0.78rem; font-weight: 800; color: var(--text);
       margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
     }
     .animals-vertical-list {
@@ -188,7 +247,6 @@
       border-radius: 7px; padding: 6px;
     }
 
-    /* Paño visual de animalitos con imagen SVG/ícono a la izquierda */
     .animals-pano-grid {
       max-height: 560px; overflow-y: auto;
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
@@ -197,11 +255,11 @@
     }
     .animal-tile-btn {
       margin: 0; padding: 5px 4px; border-radius: 6px;
-      border: 1px solid #243249; background: #131c31; color: #e2e8f0;
+      border: 1px solid var(--tile-border); background: var(--tile-bg); color: var(--text);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 3px; text-align: center; cursor: pointer; min-height: 62px;
     }
-    .animal-tile-btn:hover { background: #1e293b; border-color: #60a5fa; }
+    .animal-tile-btn:hover { background: var(--row-hover); border-color: #60a5fa; }
     .animal-tile-btn.selected {
       background: rgba(34, 197, 94, 0.24); border-color: #22c55e;
       color: #bbf7d0; box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
@@ -209,7 +267,7 @@
     .animal-tile-img {
       width: 26px; height: 26px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      background: rgba(15, 23, 42, 0.85); border: 1px solid #334155;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
       flex-shrink: 0;
     }
     .animal-tile-img svg {
@@ -225,11 +283,11 @@
     }
 
     .draw-hour-row {
-      margin: 0; padding: 6px 8px; border-radius: 5px; border: 1px solid #1e293b;
-      background: #131c31; color: #e2e8f0; font-size: 0.78rem; font-weight: 700;
+      margin: 0; padding: 6px 8px; border-radius: 5px; border: 1px solid var(--tile-border);
+      background: var(--tile-bg); color: var(--text); font-size: 0.78rem; font-weight: 700;
       text-align: left; display: flex; justify-content: space-between; align-items: center;
     }
-    .draw-hour-row:hover:not(:disabled) { background: #1e293b; border-color: #475569; }
+    .draw-hour-row:hover:not(:disabled) { background: var(--row-hover); border-color: #475569; }
     .draw-hour-row.active-draw {
       background: rgba(37, 99, 235, 0.28); border-color: #60a5fa; color: #ffffff; font-weight: 800;
     }
@@ -240,7 +298,7 @@
     }
     .capture-strip {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
-      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px;
       padding: 8px 10px; margin-bottom: 8px;
     }
     .cap-field { display: flex; flex-direction: column; }
@@ -255,7 +313,7 @@
       text-align: center; font-weight: 800 !important; padding: 6px 4px !important;
     }
     .tripleta-guion {
-      font-weight: 800; color: #94a3b8; user-select: none;
+      font-weight: 800; color: var(--muted); user-select: none;
     }
     .input-monto { width: 120px; }
     .btn-add-pos {
@@ -264,14 +322,14 @@
     }
     .btn-clr-pos {
       margin: 0; height: 38px; width: auto; padding: 0 12px;
-      background: #334155; color: #f8fafc; font-size: 0.85rem;
+      background: var(--secondary-btn); color: var(--text); font-size: 0.85rem; border: 1px solid var(--border);
     }
 
     .ticket-table-box {
       flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;
       background: var(--panel-dark); min-height: 380px;
     }
-    .ticket-table-box th { background: #162033; position: sticky; top: 0; z-index: 1; }
+    .ticket-table-box th { background: var(--table-head); position: sticky; top: 0; z-index: 1; }
 
     .pos-bottom-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
@@ -287,7 +345,7 @@
       background: #16a34a; color: #ffffff; font-size: 0.88rem;
     }
     .ticket-saved-box {
-      margin-top: 10px; background: #0f172a; border: 1px solid #22c55e;
+      margin-top: 10px; background: var(--input-bg); border: 1px solid #22c55e;
       border-radius: 8px; padding: 10px 12px; font-size: 0.85rem;
     }
     .print-ticket-slip {
@@ -391,7 +449,10 @@
 </head>
 <body>
   <div id="vistaLogin" class="login-box">
-    <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.5</span></h1>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <h1 style="margin:0;">APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.5</span></h1>
+      <button class="btn-tema-toggle btn-link" type="button" style="margin-top:0;">Modo Claro</button>
+    </div>
     <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
     <label for="usuarioLoginInput">Usuario / Código</label>
     <input id="usuarioLoginInput" type="text" placeholder="Ej: SUPER2026, ADMIN1, SUB1, TAQ1" autocomplete="username" />
@@ -412,11 +473,12 @@
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
-        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">v1.5</span></h1>
+        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.5</span></h1>
         <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <span id="rolBadge" class="badge">TAQUILLA</span>
+        <button class="btn-tema-toggle btn-link" type="button">Modo Claro</button>
         <button id="btnExportarJson" class="btn-link" type="button">Respaldar JSON</button>
         <button id="btnImportarJson" class="btn-link" type="button">Restaurar JSON</button>
         <input id="inputRestaurarJson" type="file" accept="application/json,.json" class="hidden" />
@@ -453,7 +515,7 @@
         <div class="taq-report-toolbar">
           <h2 id="tituloTablaDrill" style="margin:0;">Elementos del Nivel</h2>
           <div id="filtroTicketsTaquillaBox" class="taq-filter-group hidden">
-            <label for="filtroTicketsTaquillaSelect" style="margin:0; font-size:0.78rem; color:#cbd5e1;">Relación de tickets:</label>
+            <label for="filtroTicketsTaquillaSelect" style="margin:0; font-size:0.78rem; color:var(--muted);">Relación de tickets:</label>
             <select id="filtroTicketsTaquillaSelect">
               <option value="TODOS">Tickets vendidos (todos)</option>
               <option value="GANADORES">Solo tickets ganadores</option>
@@ -546,7 +608,7 @@
 
         <div id="cardLimitesSuper" class="card hidden">
           <h2>Topes Globales del Superadministrador</h2>
-          <p class="sub">Animalitos paga según el pago configurado por sorteo; Tripletas (3 animales) paga fijo 50x. Cierre: 5 min antes.</p>
+          <p class="sub">Animalitos paga según el pago configurado por sorteo; Tripletas (3 animales en 11 sorteos) paga 50x. Cierre: 5 min antes.</p>
 
           <label for="nombreBancaSuper">Nombre de la Banca (Superadministrador)</label>
           <input id="nombreBancaSuper" type="text" placeholder="Ej: Banca Principal VZLA" />
@@ -613,7 +675,7 @@
       <div class="grid">
         <div class="card">
           <h2>Cargar Resultado y Premiar (Solo Superadmin)</h2>
-          <p class="sub">Los tickets inician en <strong>0.00</strong> hasta registrar el animal ganador del sorteo.</p>
+          <p class="sub">Los tickets inician en <strong>0.00</strong> hasta registrar el animal ganador del sorteo. Tripletas se evalúan automáticamente en <strong>11 sorteos</strong> (50x).</p>
 
           <label for="fechaSorteoPremiarInput">Fecha del Sorteo / Resultado</label>
           <input id="fechaSorteoPremiarInput" type="date" />
@@ -627,6 +689,11 @@
           <label for="animalGanadorSelect">Animalito Ganador</label>
           <select id="animalGanadorSelect"></select>
 
+          <label style="display:flex; align-items:center; gap:6px; margin-top:8px; color:var(--text); font-size:0.82rem;">
+            <input id="autoPremiarTripletasCheck" type="checkbox" checked style="width:auto; margin:0;" />
+            Evaluar y premiar Tripletas automáticamente (11 sorteos · 50x)
+          </label>
+
           <button id="btnAplicarPremio" type="button">Premiar Sorteo</button>
           <button id="btnQuitarPremio" class="btn-secondary" type="button">Anular Resultado (Premio 0)</button>
           <div id="estadoPremiacion" class="summary">Selecciona la fecha, el sorteo y el animalito ganador.</div>
@@ -634,10 +701,13 @@
 
         <div class="card">
           <h2>Agregar Sorteo de Animalitos</h2>
-          <p class="sub">Cada sorteo cierra automáticamente <strong>5 minutos antes</strong>.</p>
+          <p class="sub">Cada sorteo cierra automáticamente <strong>5 minutos antes</strong>. Usa <strong>Orden / Prioridad</strong> (1, 2...) para definir cuál aparece primero.</p>
 
           <label for="nuevoSorteoNombre">Nombre del Sorteo</label>
-          <input id="nuevoSorteoNombre" type="text" placeholder="Ej: Lotto Activo, Granjita" />
+          <input id="nuevoSorteoNombre" type="text" placeholder="Ej: Lotto Activo, LA GRANJITA" />
+
+          <label for="nuevoSorteoOrden">Orden / Prioridad (1 = primero)</label>
+          <input id="nuevoSorteoOrden" type="number" step="1" min="1" value="1" />
 
           <label for="nuevoSorteoHora">Hora del Sorteo</label>
           <input id="nuevoSorteoHora" type="time" value="20:00" />
@@ -661,6 +731,7 @@
           <thead>
             <tr>
               <th>Fecha</th>
+              <th>Orden</th>
               <th>Sorteo</th>
               <th>Hora Sorteo</th>
               <th>Cierre (-5m)</th>
@@ -689,7 +760,7 @@
         <div class="pos-kpi-group">
           <div>
             <div class="pos-kpi-label">Jugadas</div>
-            <div id="posKpiJugadas" class="pos-kpi-val" style="color:#f8fafc;">0</div>
+            <div id="posKpiJugadas" class="pos-kpi-val" style="color:var(--text);">0</div>
           </div>
           <div>
             <div class="pos-kpi-label">Total Bs.</div>
@@ -699,7 +770,6 @@
       </div>
 
       <div class="pos-main-grid">
-        <!-- IZQUIERDA: PAÑO DE ANIMALITOS CON IMÁGENES -->
         <div class="left-animals-rail">
           <div class="left-rail-title">
             <span>PAÑO ANIMALITOS</span>
@@ -708,7 +778,6 @@
           <div id="figurasGrid" class="animals-pano-grid"></div>
         </div>
 
-        <!-- CENTRO: CAPTURA + TICKET EN CURSO -->
         <div class="right-pos-screen">
           <div class="capture-strip">
             <div class="cap-field">
@@ -750,7 +819,7 @@
               </thead>
               <tbody id="tbodyCarrito">
                 <tr>
-                  <td colspan="5" style="color:#94a3b8; text-align:center; padding:24px;">
+                  <td colspan="5" style="color:var(--muted); text-align:center; padding:24px;">
                     Selecciona un animal en el paño izquierdo y sorteos a la derecha, o escribe el número y presiona Enter.
                   </td>
                 </tr>
@@ -777,7 +846,6 @@
           <div id="comprobanteImpresion" class="print-ticket-slip" aria-hidden="true"></div>
         </div>
 
-        <!-- DERECHA: SORTEOS Y HORAS (SOLO ACTIVOS Y NO PASADOS) -->
         <div class="left-animals-rail">
           <div class="left-rail-title">
             <span>SORTEOS Y HORAS</span>
@@ -796,9 +864,11 @@
     const STORAGE_TOPES = "sorteos_vzla_topes_v8";
     const STORAGE_SORTEOS = "sorteos_vzla_sorteos_v8";
     const STORAGE_RESULTADOS = "sorteos_vzla_resultados_v8";
+    const STORAGE_TEMA = "sorteos_vzla_tema_v8";
     const SESSION_KEY = "sorteos_vzla_sesion_v8";
     const MONTO_BASE = 50;
     const MINUTOS_CIERRE = 5;
+    const VENTANA_TRIPLETA_SORTEOS = 11;
 
     const FIGURAS_RAPIDAS = [
       { code: "00", name: "BALLENA" }, { code: "0", name: "DELFIN" },
@@ -823,16 +893,16 @@
     ];
 
     const SORTEOS_INICIALES = [
-      { id: "LA-0900", nombre: "Lotto Activo", hora: "09:00", pago: 30, activo: true },
-      { id: "LA-1000", nombre: "Lotto Activo", hora: "10:00", pago: 30, activo: true },
-      { id: "LA-1100", nombre: "Lotto Activo", hora: "11:00", pago: 30, activo: true },
-      { id: "LA-1200", nombre: "Lotto Activo", hora: "12:00", pago: 30, activo: true },
-      { id: "LA-1300", nombre: "Lotto Activo", hora: "13:00", pago: 30, activo: true },
-      { id: "LA-1500", nombre: "Lotto Activo", hora: "15:00", pago: 30, activo: true },
-      { id: "LA-1600", nombre: "Lotto Activo", hora: "16:00", pago: 30, activo: true },
-      { id: "LA-1700", nombre: "Lotto Activo", hora: "17:00", pago: 30, activo: true },
-      { id: "LA-1800", nombre: "Lotto Activo", hora: "18:00", pago: 30, activo: true },
-      { id: "LA-1900", nombre: "Lotto Activo", hora: "19:00", pago: 30, activo: true }
+      { id: "LA-0900", nombre: "Lotto Activo", orden: 1, hora: "09:00", pago: 30, activo: true },
+      { id: "LA-1000", nombre: "Lotto Activo", orden: 1, hora: "10:00", pago: 30, activo: true },
+      { id: "LA-1100", nombre: "Lotto Activo", orden: 1, hora: "11:00", pago: 30, activo: true },
+      { id: "LA-1200", nombre: "Lotto Activo", orden: 1, hora: "12:00", pago: 30, activo: true },
+      { id: "LA-1300", nombre: "Lotto Activo", orden: 1, hora: "13:00", pago: 30, activo: true },
+      { id: "LA-1500", nombre: "Lotto Activo", orden: 1, hora: "15:00", pago: 30, activo: true },
+      { id: "LA-1600", nombre: "Lotto Activo", orden: 1, hora: "16:00", pago: 30, activo: true },
+      { id: "LA-1700", nombre: "Lotto Activo", orden: 1, hora: "17:00", pago: 30, activo: true },
+      { id: "LA-1800", nombre: "Lotto Activo", orden: 1, hora: "18:00", pago: 30, activo: true },
+      { id: "LA-1900", nombre: "Lotto Activo", orden: 1, hora: "19:00", pago: 30, activo: true }
     ];
 
     const TOPES_DEFAULT = {
@@ -936,10 +1006,12 @@
       sorteoPremiarSelect: document.getElementById("sorteoPremiarSelect"),
       pagoSorteoPremiarInput: document.getElementById("pagoSorteoPremiarInput"),
       animalGanadorSelect: document.getElementById("animalGanadorSelect"),
+      autoPremiarTripletasCheck: document.getElementById("autoPremiarTripletasCheck"),
       btnAplicarPremio: document.getElementById("btnAplicarPremio"),
       btnQuitarPremio: document.getElementById("btnQuitarPremio"),
       estadoPremiacion: document.getElementById("estadoPremiacion"),
       nuevoSorteoNombre: document.getElementById("nuevoSorteoNombre"),
+      nuevoSorteoOrden: document.getElementById("nuevoSorteoOrden"),
       nuevoSorteoHora: document.getElementById("nuevoSorteoHora"),
       nuevoSorteoPago: document.getElementById("nuevoSorteoPago"),
       btnAgregarSorteo: document.getElementById("btnAgregarSorteo"),
@@ -979,6 +1051,24 @@
       comprobanteImpresion: document.getElementById("comprobanteImpresion")
     };
 
+    function aplicarTema(esClaro) {
+      document.body.classList.toggle("light-theme", Boolean(esClaro));
+      localStorage.setItem(STORAGE_TEMA, esClaro ? "claro" : "oscuro");
+      document.querySelectorAll(".btn-tema-toggle").forEach(btn => {
+        btn.textContent = esClaro ? "Modo Oscuro" : "Modo Claro";
+      });
+    }
+
+    function inicializarTema() {
+      const guardado = localStorage.getItem(STORAGE_TEMA);
+      aplicarTema(guardado === "claro");
+      document.querySelectorAll(".btn-tema-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          aplicarTema(!document.body.classList.contains("light-theme"));
+        });
+      });
+    }
+
     function actualizarReloj() {
       const ahora = new Date();
       els.posReloj.textContent = ahora.toLocaleTimeString("es-VE");
@@ -993,6 +1083,16 @@
 
     function obtenerFechaHoyIso() {
       const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function sumarDiasIso(fechaIso, dias) {
+      const partes = String(fechaIso || "").split("-").map(Number);
+      if (partes.length !== 3) return fechaIso;
+      const d = new Date(partes[0], (partes[1] || 1) - 1, (partes[2] || 1) + dias);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
@@ -1194,8 +1294,22 @@
       return base;
     }
 
+    function obtenerOrdenSorteo(sorteoObj) {
+      if (sorteoObj && sorteoObj.orden !== undefined && sorteoObj.orden !== null && sorteoObj.orden !== "") {
+        const num = Number(sorteoObj.orden);
+        if (!isNaN(num) && isFinite(num)) return num;
+      }
+      const nom = String((sorteoObj && sorteoObj.nombre) || "").trim().toLowerCase();
+      if (nom.includes("lotto activo")) return 1;
+      if (nom.includes("granjita")) return 2;
+      return 99;
+    }
+
     function ordenarSorteosAgrupados(lista) {
       return [...(Array.isArray(lista) ? lista : [])].sort((a, b) => {
+        const ordA = obtenerOrdenSorteo(a);
+        const ordB = obtenerOrdenSorteo(b);
+        if (ordA !== ordB) return ordA - ordB;
         const nomA = String(a.nombre || "").trim();
         const nomB = String(b.nombre || "").trim();
         const cmpNombre = nomA.localeCompare(nomB, "es", { sensitivity: "base" });
@@ -1220,6 +1334,7 @@
             limpios.push({
               ...s,
               nombre: nombreLim,
+              orden: obtenerOrdenSorteo({ ...s, nombre: nombreLim }),
               hora: horaLim,
               pago: obtenerPagoSorteo(s, topes),
               activo: s.activo !== false
@@ -1230,6 +1345,7 @@
       } catch {}
       const inicial = ordenarSorteosAgrupados(SORTEOS_INICIALES.map(s => ({
         ...s,
+        orden: obtenerOrdenSorteo(s),
         pago: obtenerPagoSorteo(s, topes),
         activo: s.activo !== false
       })));
@@ -1240,6 +1356,7 @@
       const topes = cargarTopes();
       const limpios = ordenarSorteosAgrupados((Array.isArray(list) ? list : []).map(s => ({
         ...s,
+        orden: obtenerOrdenSorteo(s),
         pago: obtenerPagoSorteo(s, topes),
         activo: s.activo !== false
       })));
@@ -1251,6 +1368,79 @@
       catch { return {}; }
     }
     function guardarResultados(obj) { localStorage.setItem(STORAGE_RESULTADOS, JSON.stringify(obj)); }
+
+    /* Evalúa si una Tripleta (3 animales) salió dentro de los siguientes 11 sorteos de esa lotería */
+    function tripletaGanoEn11Sorteos(jugadaStr, fechaTicket, sorteoId, sorteosCatalogo, resultadosObj) {
+      const requeridos = Array.from(new Set(extraerCodigosDeJugada(jugadaStr)));
+      if (requeridos.length < 3 || !fechaTicket || !sorteoId) return false;
+
+      const sorteoBase = sorteosCatalogo.find(s => s.id === sorteoId);
+      if (!sorteoBase) {
+        const ganDirecto = obtenerGanadorPorFechaYSorteo(resultadosObj, fechaTicket, sorteoId);
+        return Boolean(ganDirecto && requeridos.every(code => code === ganDirecto));
+      }
+
+      const mismaLot = ordenarSorteosAgrupados(
+        sorteosCatalogo.filter(s => String(s.nombre || "").trim().toLowerCase() === String(sorteoBase.nombre || "").trim().toLowerCase())
+      ).sort((a, b) => hhmmToMinutos(a.hora) - hhmmToMinutos(b.hora));
+
+      if (!mismaLot.length) return false;
+      const startIdx = Math.max(0, mismaLot.findIndex(s => s.id === sorteoId));
+      const encontrados = new Set();
+
+      for (let step = 0; step < VENTANA_TRIPLETA_SORTEOS; step++) {
+        const totalPos = startIdx + step;
+        const diasOffset = Math.floor(totalPos / mismaLot.length);
+        const slotIdx = totalPos % mismaLot.length;
+        const sCandidato = mismaLot[slotIdx];
+        const fechaCandidata = sumarDiasIso(fechaTicket, diasOffset);
+        const ganador = obtenerGanadorPorFechaYSorteo(resultadosObj, fechaCandidata, sCandidato.id);
+        if (ganador && requeridos.includes(ganador)) {
+          encontrados.add(ganador);
+        }
+        if (requeridos.every(code => encontrados.has(code))) {
+          return true;
+        }
+      }
+      return requeridos.every(code => encontrados.has(code));
+    }
+
+    function recalcularPremiosTickets(evaluarTripletas11 = true) {
+      const resultados = cargarResultados();
+      const topes = cargarTopes();
+      const sorteos = cargarSorteos();
+      const mapaPagoSorteo = new Map(sorteos.map(s => [s.id, obtenerPagoSorteo(s, topes)]));
+      const multDefault = Number(topes.multiplicadorGlobal) || 30;
+      const tickets = cargarTickets().map(t => {
+        if (t.anulado) {
+          return {
+            ...t,
+            jugadas: (t.jugadas || []).map(j => ({ ...j, premio: 0 }))
+          };
+        }
+        const fechaTicket = fechaIsoDesdeTicket(t);
+        return {
+          ...t,
+          jugadas: (t.jugadas || []).map(j => {
+            if (j.modalidad === "Tripletas") {
+              if (!evaluarTripletas11) return { ...j, premio: 0 };
+              const ganoTripleta = tripletaGanoEn11Sorteos(j.jugada, fechaTicket, j.sorteoId, sorteos, resultados);
+              return {
+                ...j,
+                premio: ganoTripleta ? Number(((Number(j.monto) || 0) * 50).toFixed(2)) : 0
+              };
+            }
+            const ganador = obtenerGanadorPorFechaYSorteo(resultados, fechaTicket, j.sorteoId);
+            if (!ganador) return { ...j, premio: 0 };
+            const acerto = extraerCodigosDeJugada(j.jugada).includes(ganador);
+            if (!acerto) return { ...j, premio: 0 };
+            const pagoSorteo = mapaPagoSorteo.has(j.sorteoId) ? mapaPagoSorteo.get(j.sorteoId) : multDefault;
+            return { ...j, premio: Number(((Number(j.monto) || 0) * pagoSorteo).toFixed(2)) };
+          })
+        };
+      });
+      guardarTickets(tickets);
+    }
 
     function obtenerTopeComisionEfectivo() {
       const topes = cargarTopes();
@@ -1335,36 +1525,6 @@
       els.pctParticipaNuevo.value = String(objetivo.participa);
       els.limiteApuestaNuevo.value = String(objetivo.limite);
       els.estadoUsuario.innerHTML = `<span class="warn">Modificando <strong>${objetivo.nombre || objetivo.codigo}</strong> (${objetivo.tipo}).</span>`;
-    }
-
-    function recalcularPremiosTickets() {
-      const resultados = cargarResultados();
-      const topes = cargarTopes();
-      const sorteos = cargarSorteos();
-      const mapaPagoSorteo = new Map(sorteos.map(s => [s.id, obtenerPagoSorteo(s, topes)]));
-      const multDefault = Number(topes.multiplicadorGlobal) || 30;
-      const tickets = cargarTickets().map(t => {
-        if (t.anulado) {
-          return {
-            ...t,
-            jugadas: (t.jugadas || []).map(j => ({ ...j, premio: 0 }))
-          };
-        }
-        const fechaTicket = fechaIsoDesdeTicket(t);
-        return {
-          ...t,
-          jugadas: (t.jugadas || []).map(j => {
-            const ganador = obtenerGanadorPorFechaYSorteo(resultados, fechaTicket, j.sorteoId);
-            if (!ganador) return { ...j, premio: 0 };
-            const acerto = extraerCodigosDeJugada(j.jugada).includes(ganador);
-            if (!acerto) return { ...j, premio: 0 };
-            const pagoSorteo = mapaPagoSorteo.has(j.sorteoId) ? mapaPagoSorteo.get(j.sorteoId) : multDefault;
-            const mult = j.modalidad === "Tripletas" ? 50 : pagoSorteo;
-            return { ...j, premio: Number(((Number(j.monto) || 0) * mult).toFixed(2)) };
-          })
-        };
-      });
-      guardarTickets(tickets);
     }
 
     function obtenerTokensTripletaDesdeInputs() {
@@ -1466,7 +1626,6 @@
     function renderHorasMulti() {
       if (!els.listaHorasMulti || !els.contadorHorasMulti) return;
       const sorteos = cargarSorteos();
-      /* Regla: solo sorteos activos y que aún no han cerrado/pasado */
       const sorteosVigentes = sorteos.filter(s => s.activo !== false && !estaSorteoCerrado(s.hora, s.activo));
       const idsValidos = new Set(sorteosVigentes.map(s => s.id));
       Array.from(seleccionHorasMulti).forEach(id => {
@@ -1475,7 +1634,7 @@
 
       els.contadorHorasMulti.textContent = `${seleccionHorasMulti.size} sel.`;
       if (!sorteosVigentes.length) {
-        els.listaHorasMulti.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; padding:12px; text-align:center;">No hay sorteos abiertos disponibles.</div>`;
+        els.listaHorasMulti.innerHTML = `<div style="color:var(--muted); font-size:0.78rem; padding:12px; text-align:center;">No hay sorteos abiertos disponibles.</div>`;
         return;
       }
 
@@ -1524,7 +1683,7 @@
       if (!carritoTicket.length) {
         els.tbodyCarrito.innerHTML = `
           <tr>
-            <td colspan="5" style="color:#94a3b8; text-align:center; padding:24px;">
+            <td colspan="5" style="color:var(--muted); text-align:center; padding:24px;">
               Selecciona un animal en el paño izquierdo y sorteos a la derecha, o escribe el número y presiona Enter.
             </td>
           </tr>
@@ -1577,13 +1736,15 @@
       return null;
     }
 
+    /* Selección estrictamente manual de sorteos/horas para agregar jugadas */
     function agregarJugadasAlCarrito() {
       const mod = els.modalidad.value;
       const sorteosCatalogo = cargarSorteos();
       const idsDestino = Array.from(seleccionHorasMulti);
+
       if (!idsDestino.length) {
-        const primeraAbierta = sorteosCatalogo.find(s => s.activo !== false && !estaSorteoCerrado(s.hora, s.activo));
-        if (primeraAbierta) idsDestino.push(primeraAbierta.id);
+        els.avisoPos.innerHTML = `<span class="warn">Debes seleccionar manualmente al menos un sorteo / hora a la derecha antes de agregar jugadas.</span>`;
+        return;
       }
 
       const sorteosDestino = idsDestino
@@ -1849,6 +2010,7 @@
       return matchHora ? matchHora[0].trim() : txt;
     }
 
+    /* Limpia la selección de sorteos/horas después de guardar o imprimir el ticket */
     function guardarTicketSinImprimir() {
       if (!carritoTicket.length) {
         els.avisoPos.innerHTML = `<span class="warn">No hay jugadas en el ticket para guardar.</span>`;
@@ -1894,7 +2056,7 @@
       };
       tickets.unshift(nuevoTicket);
       guardarTickets(tickets);
-      recalcularPremiosTickets();
+      recalcularPremiosTickets(true);
       ultimoTicketEmitido = cargarTickets().find(x => x.ticketId === codigoTicket) || nuevoTicket;
 
       const totalBs = nuevoTicket.jugadas.reduce((s, x) => s + x.monto, 0);
@@ -1906,9 +2068,11 @@
       `;
 
       carritoTicket = [];
+      seleccionHorasMulti.clear();
+      renderHorasMulti();
       renderCarritoTicket();
       resetearCapturaRapida();
-      els.avisoPos.innerHTML = `<span class="ok">Ticket ${codigoTicket} guardado (${totalBs.toFixed(2)}).</span>`;
+      els.avisoPos.innerHTML = `<span class="ok">Ticket ${codigoTicket} guardado (${totalBs.toFixed(2)}). Selección de sorteos limpiada (0 sel.).</span>`;
       setTimeout(() => {
         window.print();
       }, 150);
@@ -2000,7 +2164,7 @@
         anuladoEn: new Date().toLocaleString("es-VE")
       };
       guardarTickets(tickets);
-      recalcularPremiosTickets();
+      recalcularPremiosTickets(true);
       renderJerarquiaDrill();
     }
 
@@ -2091,6 +2255,7 @@
       }
       const tickets = cargarTickets();
       const resultados = cargarResultados();
+      const sorteos = cargarSorteos();
       const t = tickets.find(x => x.ticketId === ticketId);
       const fechaTicket = fechaIsoDesdeTicket(t);
       const horaFmt = t ? (t.horaTicket || extraerHoraDeFechaHora(t.fechaHora) || "") : "";
@@ -2113,7 +2278,7 @@
           }
         } else {
           els.accionesModalTicket.innerHTML = permAnular.motivo
-            ? `<span style="color:#94a3b8; font-size:0.78rem;">${permAnular.motivo}</span>`
+            ? `<span style="color:var(--muted); font-size:0.78rem;">${permAnular.motivo}</span>`
             : "";
         }
       }
@@ -2121,7 +2286,11 @@
       const jugadas = (t && t.jugadas) || [];
       els.tbodyDetalleTicket.innerHTML = jugadas.length ? jugadas.map(j => {
         const ganadorSorteo = obtenerGanadorPorFechaYSorteo(resultados, fechaTicket, j.sorteoId);
-        const esGanadora = Boolean(!t?.anulado && ((Number(j.premio) || 0) > 0 || (ganadorSorteo && extraerCodigosDeJugada(j.jugada).includes(ganadorSorteo))));
+        const esGanadora = Boolean(!t?.anulado && ((Number(j.premio) || 0) > 0 || (
+          j.modalidad === "Tripletas"
+            ? tripletaGanoEn11Sorteos(j.jugada, fechaTicket, j.sorteoId, sorteos, resultados)
+            : (ganadorSorteo && extraerCodigosDeJugada(j.jugada).includes(ganadorSorteo))
+        )));
         return `
           <tr class="${esGanadora ? "jugada-ganadora-fila" : ""}">
             <td class="${esGanadora ? "jugada-ganadora-texto" : ""}">${j.modalidad}</td>
@@ -2131,7 +2300,7 @@
             <td class="${esGanadora ? "jugada-ganadora-texto" : ""}">${t && t.anulado ? "0.00 (Anulado)" : Number(j.premio).toFixed(2)}</td>
           </tr>
         `;
-      }).join("") : `<tr><td colspan="5" style="color:#94a3b8;">Sin jugadas en este ticket.</td></tr>`;
+      }).join("") : `<tr><td colspan="5" style="color:var(--muted);">Sin jugadas en este ticket.</td></tr>`;
     }
 
     function renderJerarquiaDrill() {
@@ -2198,10 +2367,10 @@
             ? `<span class="pill-anulado">ANULADO</span>`
             : tk.premioLiq > 0
             ? `<span class="pill-abierto">GANADOR</span>`
-            : `<span style="color:#94a3b8;">Vendido</span>`;
+            : `<span style="color:var(--muted);">Vendido</span>`;
           const btnAnularHtml = permAnular.ok
             ? `<button class="btn-danger" type="button" data-anular-ticket="${tk.ticketId}">Anular</button>`
-            : (tk.anulado ? "" : `<span style="color:#64748b; font-size:0.75rem;">${permAnular.motivo}</span>`);
+            : (tk.anulado ? "" : `<span style="color:var(--muted); font-size:0.75rem;">${permAnular.motivo}</span>`);
           return `
             <tr>
               <td><strong>${tk.ticketId}</strong></td>
@@ -2218,7 +2387,7 @@
               </td>
             </tr>
           `;
-        }).join("") : `<tr><td colspan="7" style="color:#94a3b8;">No hay tickets para este filtro.</td></tr>`;
+        }).join("") : `<tr><td colspan="7" style="color:var(--muted);">No hay tickets para este filtro.</td></tr>`;
 
         els.tbodyDrill.querySelectorAll("[data-ver-ticket]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -2257,7 +2426,7 @@
               <td><button class="btn-link" type="button" data-ver-taq="${t.codigo}">Abrir Taquilla</button></td>
             </tr>
           `;
-        }).join("") : `<tr><td colspan="6" style="color:#94a3b8;">No hay taquillas asignadas.</td></tr>`;
+        }).join("") : `<tr><td colspan="6" style="color:var(--muted);">No hay taquillas asignadas.</td></tr>`;
 
         els.tbodyDrill.querySelectorAll("[data-ver-taq]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -2295,7 +2464,7 @@
               <td><button class="btn-link" type="button" data-ver-sub="${s.codigo}">Abrir</button></td>
             </tr>
           `;
-        }).join("") : `<tr><td colspan="7" style="color:#94a3b8;">No hay subadministrativos asignados.</td></tr>`;
+        }).join("") : `<tr><td colspan="7" style="color:var(--muted);">No hay subadministrativos asignados.</td></tr>`;
 
         els.tbodyDrill.querySelectorAll("[data-ver-sub]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -2327,7 +2496,7 @@
             <td><button class="btn-link" type="button" data-ver-admin="${a.codigo}">Abrir</button></td>
           </tr>
         `;
-      }).join("") : `<tr><td colspan="6" style="color:#94a3b8;">No hay administrativos creados.</td></tr>`;
+      }).join("") : `<tr><td colspan="6" style="color:var(--muted);">No hay administrativos creados.</td></tr>`;
 
       els.tbodyDrill.querySelectorAll("[data-ver-admin]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -2358,6 +2527,14 @@
             els.estadoSorteos.innerHTML = `<span class="warn">El nombre del sorteo no puede estar vacío.</span>`;
             return;
           }
+          const ordenActual = obtenerOrdenSorteo(actual);
+          const nuevoOrdenStr = prompt("Orden / prioridad (1 = primero, 2 = segundo, etc.):", String(ordenActual));
+          if (nuevoOrdenStr === null) return;
+          const ordenLimpio = parseInt(nuevoOrdenStr, 10);
+          if (isNaN(ordenLimpio) || ordenLimpio < 1) {
+            els.estadoSorteos.innerHTML = `<span class="warn">El orden debe ser un número entero mayor o igual a 1.</span>`;
+            return;
+          }
           const nuevaHora = prompt("Nueva hora del sorteo (HH:MM en 24h, ej. 14:00):", actual.hora);
           if (nuevaHora === null) return;
           const horaLimpia = nuevaHora.trim();
@@ -2376,7 +2553,7 @@
 
           const etiquetaAnterior = `${actual.nombre} ${actual.hora}`;
           const etiquetaNueva = `${nombreLimpio} ${horaLimpia}`;
-          sorteos[idx] = { ...actual, nombre: nombreLimpio, hora: horaLimpia, pago: pagoLimpio };
+          sorteos[idx] = { ...actual, nombre: nombreLimpio, orden: ordenLimpio, hora: horaLimpia, pago: pagoLimpio };
           guardarSorteos(sorteos);
 
           if (etiquetaAnterior !== etiquetaNueva) {
@@ -2394,10 +2571,11 @@
             guardarTickets(tickets);
           }
 
-          recalcularPremiosTickets();
+          const evalTrp = els.autoPremiarTripletasCheck ? els.autoPremiarTripletasCheck.checked : true;
+          recalcularPremiosTickets(evalTrp);
           refrescarSelectsYTablas();
           renderJerarquiaDrill();
-          els.estadoSorteos.innerHTML = `<span class="ok">Sorteo actualizado a ${nombreLimpio} (${horaLimpia} · Pago ${pagoLimpio.toFixed(2)} · Cierre ${calcularHoraCierre(horaLimpia)}).</span>`;
+          els.estadoSorteos.innerHTML = `<span class="ok">Sorteo actualizado a ${nombreLimpio} (Orden ${ordenLimpio} · ${horaLimpia} · Pago ${pagoLimpio.toFixed(2)} · Cierre ${calcularHoraCierre(horaLimpia)}).</span>`;
         });
       });
 
@@ -2465,12 +2643,13 @@
         return `
           <tr>
             <td>${fechaTabla}</td>
+            <td><strong>#${obtenerOrdenSorteo(s)}</strong></td>
             <td><strong>${s.nombre}</strong></td>
             <td>${s.hora}</td>
             <td><strong>${calcularHoraCierre(s.hora)}</strong></td>
             <td><strong>${pagoSorteo.toFixed(2)}</strong></td>
             <td>${estadoBadge}</td>
-            <td>${ganador ? `<strong>${etiquetaAnimal(ganador)}</strong>` : `<span style="color:#94a3b8;">Sin premiar</span>`}</td>
+            <td>${ganador ? `<strong>${etiquetaAnimal(ganador)}</strong>` : `<span style="color:var(--muted);">Sin premiar</span>`}</td>
             <td>${premioLiq.toFixed(2)}</td>
             <td>
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
@@ -2602,7 +2781,7 @@
             <button type="button" class="btn-secondary btn-small" style="margin-top:0; padding:4px 8px; font-size:0.76rem;" data-suspender-user="${u.codigo}">${textoSuspender}</button>
             <button type="button" class="btn-danger" data-eliminar-user="${u.codigo}">Eliminar</button>
           </div>
-        ` : `<span style="color:#64748b;">-</span>`;
+        ` : `<span style="color:var(--muted);">-</span>`;
 
         return `
           <tr>
@@ -2618,7 +2797,7 @@
             <td>${accionesHtml}</td>
           </tr>
         `;
-      }).join("") : `<tr><td colspan="10" style="color:#94a3b8;">No hay usuarios que coincidan con el filtro.</td></tr>`;
+      }).join("") : `<tr><td colspan="10" style="color:var(--muted);">No hay usuarios que coincidan con el filtro.</td></tr>`;
 
       els.tbodyUsuarios.querySelectorAll("[data-edit-user]").forEach(btn => {
         btn.addEventListener("click", () => iniciarEdicionUsuario(btn.dataset.editUser));
@@ -2851,7 +3030,8 @@
           if (Array.isArray(data.tickets)) guardarTickets(data.tickets);
           if (data.topes && typeof data.topes === "object") guardarTopes({ ...TOPES_DEFAULT, ...data.topes });
           if (data.resultados && typeof data.resultados === "object") guardarResultados(data.resultados);
-          recalcularPremiosTickets();
+          const evalTrp = els.autoPremiarTripletasCheck ? els.autoPremiarTripletasCheck.checked : true;
+          recalcularPremiosTickets(evalTrp);
           refrescarSelectsYTablas();
           renderJerarquiaDrill();
           els.estadoUsuario.innerHTML = `<span class="ok">Respaldo JSON restaurado correctamente.</span>`;
@@ -3059,7 +3239,8 @@
         els.alcanceTexto.textContent = `Sesión activa: ${nombreBanca}`;
       }
 
-      recalcularPremiosTickets();
+      const evalTrp = els.autoPremiarTripletasCheck ? els.autoPremiarTripletasCheck.checked : true;
+      recalcularPremiosTickets(evalTrp);
       refrescarSelectsYTablas();
       els.estadoTopes.innerHTML = `<span class="ok">Topes y nombre de banca (${nombreBanca}) guardados.</span>`;
     });
@@ -3235,10 +3416,11 @@
         resultados[sorteoId] = ganador;
       }
       guardarResultados(resultados);
-      recalcularPremiosTickets();
+      const evalTrp = els.autoPremiarTripletasCheck ? els.autoPremiarTripletasCheck.checked : true;
+      recalcularPremiosTickets(evalTrp);
       renderSorteosSuper();
       renderJerarquiaDrill();
-      els.estadoPremiacion.innerHTML = `<span class="ok">Premiado (${fechaPremiar}) con ${etiquetaAnimal(ganador)}.</span>`;
+      els.estadoPremiacion.innerHTML = `<span class="ok">Premiado (${fechaPremiar}) con ${etiquetaAnimal(ganador)}. Tripletas evaluadas en 11 sorteos (50x).</span>`;
     });
 
     els.btnQuitarPremio.addEventListener("click", () => {
@@ -3252,16 +3434,19 @@
         delete resultados[sorteoId];
       }
       guardarResultados(resultados);
-      recalcularPremiosTickets();
+      const evalTrp = els.autoPremiarTripletasCheck ? els.autoPremiarTripletasCheck.checked : true;
+      recalcularPremiosTickets(evalTrp);
       renderSorteosSuper();
       renderJerarquiaDrill();
-      els.estadoPremiacion.innerHTML = `<span class="warn">Resultado anulado (${fechaPremiar}). Premios en 0.00.</span>`;
+      els.estadoPremiacion.innerHTML = `<span class="warn">Resultado anulado (${fechaPremiar}). Premios recalculados.</span>`;
     });
 
     els.btnAgregarSorteo.addEventListener("click", () => {
       if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
       const nombre = els.nuevoSorteoNombre.value.trim();
       const hora = els.nuevoSorteoHora.value.trim();
+      const ordenRaw = els.nuevoSorteoOrden ? parseInt(els.nuevoSorteoOrden.value, 10) : NaN;
+      const orden = !isNaN(ordenRaw) && ordenRaw >= 1 ? ordenRaw : 1;
       const pagoRaw = els.nuevoSorteoPago ? parseFloat(els.nuevoSorteoPago.value) : NaN;
       const pago = !isNaN(pagoRaw) && pagoRaw >= 0 ? pagoRaw : (Number(cargarTopes().multiplicadorGlobal) || 30);
       if (!nombre || !hora) {
@@ -3274,13 +3459,14 @@
         els.estadoSorteos.innerHTML = `<span class="warn">Ese sorteo ya existe.</span>`;
         return;
       }
-      sorteos.push({ id, nombre, hora, pago, activo: true });
+      sorteos.push({ id, nombre, orden, hora, pago, activo: true });
       guardarSorteos(sorteos);
       els.nuevoSorteoNombre.value = "";
       refrescarSelectsYTablas();
-      els.estadoSorteos.innerHTML = `<span class="ok">Sorteo ${nombre} (${hora} · Pago ${pago.toFixed(2)}) agregado. Cierre: ${calcularHoraCierre(hora)}.</span>`;
+      els.estadoSorteos.innerHTML = `<span class="ok">Sorteo ${nombre} (Orden #${orden} · ${hora} · Pago ${pago.toFixed(2)}) agregado. Cierre: ${calcularHoraCierre(hora)}.</span>`;
     });
 
+    inicializarTema();
     const sesionGuardada = sessionStorage.getItem(SESSION_KEY);
     if (sesionGuardada) {
       try { mostrarPanel(JSON.parse(sesionGuardada)); }
