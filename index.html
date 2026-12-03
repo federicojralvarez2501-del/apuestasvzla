@@ -164,8 +164,12 @@
     .pos-kpi-label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
     .pos-kpi-val { font-size: 1.25rem; font-weight: 800; color: #4ade80; }
 
+    /* Layout de 3 zonas: Paño izquierdo de animalitos | Centro POS | Derecha Sorteos y Horas */
     .pos-main-grid {
-      display: grid; grid-template-columns: 270px 1fr; gap: 12px; align-items: start;
+      display: grid; grid-template-columns: 330px 1fr 240px; gap: 12px; align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .pos-main-grid { grid-template-columns: 280px 1fr; }
     }
     @media (max-width: 820px) {
       .pos-main-grid { grid-template-columns: 1fr; }
@@ -176,48 +180,63 @@
     }
     .left-rail-title {
       font-size: 0.78rem; font-weight: 800; color: #e2e8f0;
-      margin-bottom: 6px; display: flex; justify-content: space-between;
+      margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
     }
     .animals-vertical-list {
       max-height: 560px; overflow-y: auto; display: flex; flex-direction: column;
       gap: 4px; background: var(--panel-dark); border: 1px solid var(--border);
       border-radius: 7px; padding: 6px;
     }
-    .draw-group-header {
-      padding: 5px 8px; margin-top: 4px; border-radius: 5px;
-      background: #162033; color: #93c5fd; font-size: 0.76rem; font-weight: 800;
-      border-left: 3px solid #3b82f6;
+
+    /* Paño visual de animalitos con imagen SVG/ícono a la izquierda */
+    .animals-pano-grid {
+      max-height: 560px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      background: var(--panel-dark); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px;
     }
-    .draw-group-header:first-child { margin-top: 0; }
+    .animal-tile-btn {
+      margin: 0; padding: 5px 4px; border-radius: 6px;
+      border: 1px solid #243249; background: #131c31; color: #e2e8f0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; text-align: center; cursor: pointer; min-height: 62px;
+    }
+    .animal-tile-btn:hover { background: #1e293b; border-color: #60a5fa; }
+    .animal-tile-btn.selected {
+      background: rgba(34, 197, 94, 0.24); border-color: #22c55e;
+      color: #bbf7d0; box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+    }
+    .animal-tile-img {
+      width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid #334155;
+      flex-shrink: 0;
+    }
+    .animal-tile-img svg {
+      width: 18px; height: 18px; display: block;
+    }
+    .animal-tile-code {
+      font-size: 0.72rem; font-weight: 800; color: #93c5fd; line-height: 1;
+    }
+    .animal-tile-btn.selected .animal-tile-code { color: #4ade80; }
+    .animal-tile-name {
+      font-size: 0.64rem; font-weight: 700; line-height: 1.05;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
     .draw-hour-row {
-      margin: 0; padding: 5px 8px 5px 12px; border-radius: 5px; border: 1px solid #1e293b;
-      background: #131c31; color: #e2e8f0; font-size: 0.78rem; font-weight: 600;
+      margin: 0; padding: 6px 8px; border-radius: 5px; border: 1px solid #1e293b;
+      background: #131c31; color: #e2e8f0; font-size: 0.78rem; font-weight: 700;
       text-align: left; display: flex; justify-content: space-between; align-items: center;
     }
     .draw-hour-row:hover:not(:disabled) { background: #1e293b; border-color: #475569; }
     .draw-hour-row.active-draw {
       background: rgba(37, 99, 235, 0.28); border-color: #60a5fa; color: #ffffff; font-weight: 800;
     }
-    .draw-hour-row:disabled { opacity: 0.45; cursor: not-allowed; }
-    .animal-row-btn {
-      margin: 0; padding: 5px 8px; border-radius: 5px; border: 1px solid transparent;
-      background: #131c31; color: #e2e8f0; font-size: 0.8rem; font-weight: 600;
-      text-align: left; display: flex; justify-content: space-between; align-items: center;
-    }
-    .animal-row-btn:hover { background: #1e293b; border-color: #475569; }
-    .animal-row-btn.selected {
-      background: rgba(34, 197, 94, 0.25); border-color: #22c55e; color: #86efac; font-weight: 800;
-    }
 
     .right-pos-screen {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 12px; display: flex; flex-direction: column; min-height: 560px;
-    }
-    .pos-workspace-split {
-      display: grid; grid-template-columns: 1fr 220px; gap: 10px; align-items: start;
-    }
-    @media (max-width: 960px) {
-      .pos-workspace-split { grid-template-columns: 1fr; }
     }
     .capture-strip {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
@@ -227,8 +246,18 @@
     .cap-field { display: flex; flex-direction: column; }
     .cap-field label { margin: 0 0 3px; font-size: 0.76rem; font-weight: 700; }
     .cap-field input, .cap-field select { margin: 0; height: 38px; font-size: 0.92rem; font-weight: 700; }
-    .input-num { width: 145px; }
-    .input-monto { width: 125px; }
+    .input-num { width: 175px; }
+    .tripleta-slots-box {
+      display: flex; align-items: center; gap: 6px; height: 38px;
+    }
+    .tripleta-slot-input {
+      width: 58px !important; height: 38px !important; margin: 0 !important;
+      text-align: center; font-weight: 800 !important; padding: 6px 4px !important;
+    }
+    .tripleta-guion {
+      font-weight: 800; color: #94a3b8; user-select: none;
+    }
+    .input-monto { width: 120px; }
     .btn-add-pos {
       margin: 0; height: 38px; width: auto; padding: 0 16px;
       background: #22c55e; color: #052e16; font-size: 0.95rem;
@@ -240,7 +269,7 @@
 
     .ticket-table-box {
       flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;
-      background: var(--panel-dark); min-height: 360px;
+      background: var(--panel-dark); min-height: 380px;
     }
     .ticket-table-box th { background: #162033; position: sticky; top: 0; z-index: 1; }
 
@@ -670,15 +699,16 @@
       </div>
 
       <div class="pos-main-grid">
+        <!-- IZQUIERDA: PAÑO DE ANIMALITOS CON IMÁGENES -->
         <div class="left-animals-rail">
           <div class="left-rail-title">
-            <span>SORTEOS Y HORAS</span>
-            <span id="contadorHorasMulti" class="ok">0 sel.</span>
+            <span>PAÑO ANIMALITOS</span>
+            <span id="contadorSeleccion" class="ok">0 sel.</span>
           </div>
-          <div id="listaHorasMulti" class="animals-vertical-list"></div>
-          <button id="btnLimpiarHorasMulti" type="button" class="btn-secondary btn-small" style="width:100%; margin-top:6px;">Limpiar horas</button>
+          <div id="figurasGrid" class="animals-pano-grid"></div>
         </div>
 
+        <!-- CENTRO: CAPTURA + TICKET EN CURSO -->
         <div class="right-pos-screen">
           <div class="capture-strip">
             <div class="cap-field">
@@ -689,8 +719,15 @@
               </select>
             </div>
             <div class="cap-field">
-              <label for="jugada">Número / Animal (Enter)</label>
+              <label id="labelJugadaInput" for="jugada">Número / Animal (Enter)</label>
               <input id="jugada" class="input-num" type="text" placeholder="Ej: 00, 0, 15" />
+              <div id="tripletaSlots" class="tripleta-slots-box hidden">
+                <input id="trpSlot1" class="tripleta-slot-input" type="text" maxlength="2" placeholder="00" />
+                <span class="tripleta-guion">-</span>
+                <input id="trpSlot2" class="tripleta-slot-input" type="text" maxlength="2" placeholder="0" />
+                <span class="tripleta-guion">-</span>
+                <input id="trpSlot3" class="tripleta-slot-input" type="text" maxlength="2" placeholder="15" />
+              </div>
             </div>
             <div class="cap-field">
               <label for="monto">Monto Bs. (Enter)</label>
@@ -700,35 +737,25 @@
             <button id="btnLimpiarSeleccion" class="btn-clr-pos" type="button">Limpiar</button>
           </div>
 
-          <div class="pos-workspace-split">
-            <div class="ticket-table-box">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Modalidad</th>
-                    <th>Sorteo</th>
-                    <th>Número / Animal</th>
-                    <th>Monto Bs.</th>
-                    <th style="width:55px;">Quitar</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyCarrito">
-                  <tr>
-                    <td colspan="5" style="color:#94a3b8; text-align:center; padding:24px;">
-                      Selecciona sorteos/horas y un animal a la derecha, o escribe el número y presiona Enter.
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="left-animals-rail" style="padding:6px;">
-              <div class="left-rail-title">
-                <span>ANIMALITOS</span>
-                <span id="contadorSeleccion" class="ok">0 sel.</span>
-              </div>
-              <div id="figurasGrid" class="animals-vertical-list" style="max-height:340px;"></div>
-            </div>
+          <div class="ticket-table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Modalidad</th>
+                  <th>Sorteo</th>
+                  <th>Número / Animal</th>
+                  <th>Monto Bs.</th>
+                  <th style="width:55px;">Quitar</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyCarrito">
+                <tr>
+                  <td colspan="5" style="color:#94a3b8; text-align:center; padding:24px;">
+                    Selecciona un animal en el paño izquierdo y sorteos a la derecha, o escribe el número y presiona Enter.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <div id="avisoPos" class="summary">
@@ -748,6 +775,16 @@
 
           <div id="comprobanteGuardado" class="ticket-saved-box hidden"></div>
           <div id="comprobanteImpresion" class="print-ticket-slip" aria-hidden="true"></div>
+        </div>
+
+        <!-- DERECHA: SORTEOS Y HORAS (SOLO ACTIVOS Y NO PASADOS) -->
+        <div class="left-animals-rail">
+          <div class="left-rail-title">
+            <span>SORTEOS Y HORAS</span>
+            <span id="contadorHorasMulti" class="ok">0 sel.</span>
+          </div>
+          <div id="listaHorasMulti" class="animals-vertical-list"></div>
+          <button id="btnLimpiarHorasMulti" type="button" class="btn-secondary btn-small" style="width:100%; margin-top:6px;">Limpiar horas</button>
         </div>
       </div>
     </div>
@@ -920,7 +957,12 @@
       contadorHorasMulti: document.getElementById("contadorHorasMulti"),
       btnLimpiarHorasMulti: document.getElementById("btnLimpiarHorasMulti"),
       listaHorasMulti: document.getElementById("listaHorasMulti"),
+      labelJugadaInput: document.getElementById("labelJugadaInput"),
       jugada: document.getElementById("jugada"),
+      tripletaSlots: document.getElementById("tripletaSlots"),
+      trpSlot1: document.getElementById("trpSlot1"),
+      trpSlot2: document.getElementById("trpSlot2"),
+      trpSlot3: document.getElementById("trpSlot3"),
       monto: document.getElementById("monto"),
       btnAgregarLinea: document.getElementById("btnAgregarLinea"),
       btnLimpiarSeleccion: document.getElementById("btnLimpiarSeleccion"),
@@ -942,7 +984,12 @@
       els.posReloj.textContent = ahora.toLocaleTimeString("es-VE");
       els.posFecha.textContent = ahora.toLocaleDateString("es-VE");
     }
-    setInterval(actualizarReloj, 1000);
+    setInterval(() => {
+      actualizarReloj();
+      if (perfilActual && !els.seccionJugadas.classList.contains("hidden")) {
+        renderHorasMulti();
+      }
+    }, 1000);
 
     function obtenerFechaHoyIso() {
       const d = new Date();
@@ -985,6 +1032,26 @@
       if (!found) return clean;
       const abrev = found.name.slice(0, 3);
       return `${found.code}-${abrev}`;
+    }
+
+    function svgIconoAnimal(code) {
+      const n = String(code).trim();
+      if (n === "00" || n === "0") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14c3-4 8-5 13-3l5-3-1 5 3 2-3 2 1 4-5-3c-5 2-10 1-13-3z"/><circle cx="7" cy="12" r="1" fill="#60a5fa"/></svg>`;
+      }
+      if (["1", "2", "18", "19", "20", "26", "34"].includes(n)) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="6"/><path d="M7 8l-2-4M17 8l2-4"/><circle cx="10" cy="12" r="1" fill="#fbbf24"/><circle cx="14" cy="12" r="1" fill="#fbbf24"/><path d="M10 16h4"/></svg>`;
+      }
+      if (["3", "4", "24", "33", "36"].includes(n)) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c2-4 5-4 7 0s5 4 9-2"/><path d="M18 6l2 2-2 2"/></svg>`;
+      }
+      if (["7", "9", "14", "17", "21", "25", "28"].includes(n)) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c3 0 6 2 8 4-2 2-5 3-8 3s-5-1-8-3c2-2 5-4 8-4z"/><path d="M12 13v6M9 19h6"/></svg>`;
+      }
+      if (["5", "10", "11", "12", "13", "15", "16", "22", "23", "27", "29", "30", "31", "32", "35"].includes(n)) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="9.5" cy="10.5" r="1" fill="#c084fc"/><circle cx="14.5" cy="10.5" r="1" fill="#c084fc"/><path d="M9.5 15c1.5 1.2 3.5 1.2 5 0"/></svg>`;
+      }
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>`;
     }
 
     function hhmmToMinutos(hhmm) {
@@ -1142,11 +1209,23 @@
       try {
         const list = JSON.parse(localStorage.getItem(STORAGE_SORTEOS));
         if (Array.isArray(list) && list.length) {
-          return ordenarSorteosAgrupados(list.map(s => ({
-            ...s,
-            pago: obtenerPagoSorteo(s, topes),
-            activo: s.activo !== false
-          })));
+          const vistos = new Set();
+          const limpios = [];
+          for (const s of list) {
+            const nombreLim = String(s.nombre || "Sorteo").trim();
+            const horaLim = String(s.hora || "00:00").trim();
+            const claveUnica = `${nombreLim.toLowerCase()}||${horaLim}`;
+            if (vistos.has(claveUnica)) continue;
+            vistos.add(claveUnica);
+            limpios.push({
+              ...s,
+              nombre: nombreLim,
+              hora: horaLim,
+              pago: obtenerPagoSorteo(s, topes),
+              activo: s.activo !== false
+            });
+          }
+          if (limpios.length) return ordenarSorteosAgrupados(limpios);
         }
       } catch {}
       const inicial = ordenarSorteosAgrupados(SORTEOS_INICIALES.map(s => ({
@@ -1288,14 +1367,65 @@
       guardarTickets(tickets);
     }
 
+    function obtenerTokensTripletaDesdeInputs() {
+      if (!els.trpSlot1 || !els.trpSlot2 || !els.trpSlot3) return [];
+      return [
+        els.trpSlot1.value.trim(),
+        els.trpSlot2.value.trim(),
+        els.trpSlot3.value.trim()
+      ].filter(Boolean);
+    }
+
+    function sincronizarTripletaAInputPrincipal() {
+      if (!els.trpSlot1 || !els.trpSlot2 || !els.trpSlot3) return;
+      const slots = [
+        els.trpSlot1.value.trim(),
+        els.trpSlot2.value.trim(),
+        els.trpSlot3.value.trim()
+      ].filter(Boolean);
+      els.jugada.value = slots.join(", ");
+      seleccionFiguras = new Set(slots.filter(t => FIGURAS_RAPIDAS.some(f => f.code === t)));
+      renderFigurasRapidas();
+    }
+
+    function sincronizarInputPrincipalATripleta() {
+      if (!els.trpSlot1 || !els.trpSlot2 || !els.trpSlot3) return;
+      const parts = els.jugada.value.split(",").map(s => s.trim());
+      els.trpSlot1.value = parts[0] || "";
+      els.trpSlot2.value = parts[1] || "";
+      els.trpSlot3.value = parts[2] || "";
+    }
+
+    function actualizarModoCapturaModalidad() {
+      const esTripleta = els.modalidad.value === "Tripletas";
+      if (els.tripletaSlots) {
+        els.tripletaSlots.classList.toggle("hidden", !esTripleta);
+      }
+      if (els.jugada) {
+        els.jugada.classList.toggle("hidden", esTripleta);
+      }
+      if (els.labelJugadaInput) {
+        els.labelJugadaInput.textContent = esTripleta
+          ? "Tripleta (3 animales · Enter avanza)"
+          : "Número / Animal (Enter)";
+      }
+      if (esTripleta) {
+        sincronizarInputPrincipalATripleta();
+        if (els.trpSlot1) els.trpSlot1.focus();
+      } else {
+        els.jugada.focus();
+      }
+    }
+
     function renderFigurasRapidas() {
       els.contadorSeleccion.textContent = `${seleccionFiguras.size} sel.`;
       els.figurasGrid.innerHTML = FIGURAS_RAPIDAS.map(f => {
         const sel = seleccionFiguras.has(f.code);
         return `
-          <button type="button" class="animal-row-btn ${sel ? "selected" : ""}" data-fig="${f.code}">
-            <span><strong>${f.code}</strong> · ${f.name}</span>
-            <span>${sel ? "✓" : ""}</span>
+          <button type="button" class="animal-tile-btn ${sel ? "selected" : ""}" data-fig="${f.code}" title="${f.code} · ${f.name}">
+            <span class="animal-tile-img">${svgIconoAnimal(f.code)}</span>
+            <span class="animal-tile-code">${f.code}</span>
+            <span class="animal-tile-name">${f.name}</span>
           </button>
         `;
       }).join("");
@@ -1303,16 +1433,31 @@
       els.figurasGrid.querySelectorAll("[data-fig]").forEach(btn => {
         btn.addEventListener("click", () => {
           const code = btn.dataset.fig;
-          if (seleccionFiguras.has(code)) {
-            seleccionFiguras.delete(code);
-          } else {
-            if (els.modalidad.value === "Tripletas" && seleccionFiguras.size >= 3) {
-              els.avisoPos.innerHTML = `<span class="warn">La Tripleta lleva máximo 3 animales.</span>`;
-              return;
+          if (els.modalidad.value === "Tripletas") {
+            if (seleccionFiguras.has(code)) {
+              seleccionFiguras.delete(code);
+            } else {
+              if (seleccionFiguras.size >= 3) {
+                els.avisoPos.innerHTML = `<span class="warn">La Tripleta lleva máximo 3 animales.</span>`;
+                return;
+              }
+              seleccionFiguras.add(code);
             }
-            seleccionFiguras.add(code);
+            const arr = Array.from(seleccionFiguras);
+            els.jugada.value = arr.join(", ");
+            if (els.trpSlot1 && els.trpSlot2 && els.trpSlot3) {
+              els.trpSlot1.value = arr[0] || "";
+              els.trpSlot2.value = arr[1] || "";
+              els.trpSlot3.value = arr[2] || "";
+            }
+          } else {
+            if (seleccionFiguras.has(code)) {
+              seleccionFiguras.delete(code);
+            } else {
+              seleccionFiguras.add(code);
+            }
+            els.jugada.value = Array.from(seleccionFiguras).join(", ");
           }
-          els.jugada.value = Array.from(seleccionFiguras).join(", ");
           renderFigurasRapidas();
         });
       });
@@ -1321,38 +1466,27 @@
     function renderHorasMulti() {
       if (!els.listaHorasMulti || !els.contadorHorasMulti) return;
       const sorteos = cargarSorteos();
-      const idsValidos = new Set(sorteos.filter(s => s.activo !== false).map(s => s.id));
+      /* Regla: solo sorteos activos y que aún no han cerrado/pasado */
+      const sorteosVigentes = sorteos.filter(s => s.activo !== false && !estaSorteoCerrado(s.hora, s.activo));
+      const idsValidos = new Set(sorteosVigentes.map(s => s.id));
       Array.from(seleccionHorasMulti).forEach(id => {
         if (!idsValidos.has(id)) seleccionHorasMulti.delete(id);
       });
 
       els.contadorHorasMulti.textContent = `${seleccionHorasMulti.size} sel.`;
-      const grupos = [];
-      const mapaGrupos = new Map();
-      sorteos.forEach(s => {
-        const nom = String(s.nombre || "Sorteo").trim();
-        if (!mapaGrupos.has(nom)) {
-          const g = { nombre: nom, horas: [] };
-          mapaGrupos.set(nom, g);
-          grupos.push(g);
-        }
-        mapaGrupos.get(nom).horas.push(s);
-      });
+      if (!sorteosVigentes.length) {
+        els.listaHorasMulti.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; padding:12px; text-align:center;">No hay sorteos abiertos disponibles.</div>`;
+        return;
+      }
 
-      els.listaHorasMulti.innerHTML = grupos.map(g => {
-        const filasHoras = g.horas.map(s => {
-          const inactivo = s.activo === false;
-          const cerrado = estaSorteoCerrado(s.hora, s.activo);
-          const activa = seleccionHorasMulti.has(s.id);
-          const etiquetaEstado = inactivo ? "Inact." : cerrado ? "Cerr." : activa ? "✓" : "";
-          return `
-            <button type="button" class="draw-hour-row ${activa ? "active-draw" : ""}" data-hora-multi="${s.id}" ${cerrado ? "disabled" : ""}>
-              <span>${s.hora} <span style="color:#94a3b8; font-size:0.72rem;">(Cierr. ${calcularHoraCierre(s.hora)})</span></span>
-              <span>${etiquetaEstado}</span>
-            </button>
-          `;
-        }).join("");
-        return `<div class="draw-group-header">${g.nombre}</div>${filasHoras}`;
+      els.listaHorasMulti.innerHTML = sorteosVigentes.map(s => {
+        const activa = seleccionHorasMulti.has(s.id);
+        return `
+          <button type="button" class="draw-hour-row ${activa ? "active-draw" : ""}" data-hora-multi="${s.id}">
+            <span>${s.nombre} ${s.hora}</span>
+            <span>${activa ? "✓" : ""}</span>
+          </button>
+        `;
       }).join("");
 
       els.listaHorasMulti.querySelectorAll("[data-hora-multi]").forEach(btn => {
@@ -1368,9 +1502,16 @@
     function resetearCapturaRapida() {
       seleccionFiguras.clear();
       els.jugada.value = "";
+      if (els.trpSlot1) els.trpSlot1.value = "";
+      if (els.trpSlot2) els.trpSlot2.value = "";
+      if (els.trpSlot3) els.trpSlot3.value = "";
       els.monto.value = String(MONTO_BASE);
       renderFigurasRapidas();
-      els.jugada.focus();
+      if (els.modalidad.value === "Tripletas" && els.trpSlot1) {
+        els.trpSlot1.focus();
+      } else {
+        els.jugada.focus();
+      }
     }
 
     function renderCarritoTicket() {
@@ -1384,7 +1525,7 @@
         els.tbodyCarrito.innerHTML = `
           <tr>
             <td colspan="5" style="color:#94a3b8; text-align:center; padding:24px;">
-              Selecciona sorteos/horas y un animal a la derecha, o escribe el número y presiona Enter.
+              Selecciona un animal en el paño izquierdo y sorteos a la derecha, o escribe el número y presiona Enter.
             </td>
           </tr>
         `;
@@ -1466,10 +1607,9 @@
       }
 
       const monto = parseFloat(els.monto.value) || 0;
-      const rawTokens = els.jugada.value
-        .split(",")
-        .map(s => s.trim())
-        .filter(Boolean);
+      const rawTokens = mod === "Tripletas"
+        ? obtenerTokensTripletaDesdeInputs()
+        : els.jugada.value.split(",").map(s => s.trim()).filter(Boolean);
 
       if (monto <= 0) {
         els.avisoPos.innerHTML = `<span class="warn">Ingresa un monto mayor a 0.</span>`;
@@ -1479,14 +1619,16 @@
       }
       if (!rawTokens.length) {
         els.avisoPos.innerHTML = `<span class="warn">Selecciona o escribe el número de animal.</span>`;
-        els.jugada.focus();
+        if (mod === "Tripletas" && els.trpSlot1) els.trpSlot1.focus();
+        else els.jugada.focus();
         return;
       }
 
       const invalidos = rawTokens.filter(tok => !FIGURAS_RAPIDAS.some(f => f.code === tok));
       if (invalidos.length) {
         els.avisoPos.innerHTML = `<span class="warn">Número no válido: ${invalidos.join(", ")}. Usa 00, 0 o del 1 al 36.</span>`;
-        els.jugada.focus();
+        if (mod === "Tripletas" && els.trpSlot1) els.trpSlot1.focus();
+        else els.jugada.focus();
         return;
       }
 
@@ -1521,7 +1663,7 @@
             });
           }
         });
-        els.avisoPos.innerHTML = `<span class="ok">Agregada Tripleta en ${sorteosDestino.length} hora(s) a ${monto.toFixed(2)} Bs.</span>`;
+        els.avisoPos.innerHTML = `<span class="ok">Agregada Tripleta (${unicos.join("-")}) en ${sorteosDestino.length} hora(s) a ${monto.toFixed(2)} Bs.</span>`;
       } else {
         const conteoTokens = {};
         rawTokens.forEach(c => { conteoTokens[c] = (conteoTokens[c] || 0) + 1; });
@@ -2607,7 +2749,9 @@
 
       refrescarSelectsYTablas();
       if (pestana === "jerarquia") renderJerarquiaDrill();
-      if (pestana === "jugadas") els.jugada.focus();
+      if (pestana === "jugadas") {
+        actualizarModoCapturaModalidad();
+      }
     }
 
     function mostrarPanel(usuario) {
@@ -2821,6 +2965,31 @@
       limpiarModoEdicionUsuario();
       refrescarSelectsYTablas();
       els.estadoUsuario.innerHTML = "Modificación cancelada.";
+    });
+
+    if (els.modalidad) {
+      els.modalidad.addEventListener("change", () => {
+        actualizarModoCapturaModalidad();
+      });
+    }
+
+    [els.trpSlot1, els.trpSlot2, els.trpSlot3].forEach((slot, idx, arr) => {
+      if (!slot) return;
+      slot.addEventListener("input", () => {
+        sincronizarTripletaAInputPrincipal();
+      });
+      slot.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (idx < arr.length - 1) {
+            arr[idx + 1].focus();
+            arr[idx + 1].select();
+          } else {
+            els.monto.focus();
+            els.monto.select();
+          }
+        }
+      });
     });
 
     els.jugada.addEventListener("input", () => {
