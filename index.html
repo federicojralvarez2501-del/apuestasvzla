@@ -2295,6 +2295,34 @@
     }
   }
 
+  let sorteoEditandoId = null;
+
+  function cargarSorteoEnFormulario(sorteoId) {
+    const s = cargarSorteos().find((x) => x.id === sorteoId);
+    if (!s) return;
+    sorteoEditandoId = s.id;
+    els.nuevoSorteoNombre.value = s.nombre || "";
+    els.nuevoSorteoOrden.value = String(obtenerOrdenSorteo(s));
+    els.nuevoSorteoHora.value = s.hora || "08:00";
+    els.nuevoSorteoPago.value = String(obtenerPagoSorteo(s, cargarTopes()));
+    els.nuevoSorteoPano.value = s.tipoPano || "ESTANDAR_36";
+    els.nuevoSorteoNombrePano.value = s.nombrePano || "";
+    els.nuevoSorteoComodines.value = String(s.comodinesExtra ?? 0);
+    els.nuevoSorteoPagoComodinA.value = String(s.pagoComodinA ?? 160);
+    els.nuevoSorteoPagoComodinB.value = String(s.pagoComodinB ?? 200);
+    els.nuevoSorteoTripletaActiva.checked = s.tripletaActiva !== false;
+    els.nuevoSorteoPagoTripleta.value = String(obtenerPagoTripletaEnSorteo(s));
+    els.nuevoSorteoCantTripleta.value = String(obtenerCantidadSorteosTripleta(s));
+    els.btnAgregarSorteo.textContent = "Guardar Cambios de Sorteo";
+    els.msgSorteo.innerHTML = `<span class="warn">Editando "${s.nombre}" (${formatoHora12(s.hora)}).</span>`;
+    els.nuevoSorteoNombre.focus();
+  }
+
+  function limpiarEdicionSorteoFormulario() {
+    sorteoEditandoId = null;
+    els.btnAgregarSorteo.textContent = "Agregar Sorteo";
+  }
+
   function renderSorteosYPremiar() {
     if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
     const sorteos = cargarSorteos();
@@ -2361,11 +2389,16 @@
         <td>${ganadorCod === "-" ? "-" : etiquetaFigura(ganadorCod, s)}</td>
         <td>${premioTotalSorteo.toFixed(2)}</td>
         <td>
+          <button class="btn-link" type="button" data-edit-sorteo="${s.id}">Modificar</button>
           <button class="btn-link" type="button" data-toggle-sorteo="${s.id}">${s.activo ? "Desactivar" : "Activar"}</button>
           <button class="btn-danger" type="button" data-del-sorteo="${s.id}">Eliminar</button>
         </td>
       `;
       els.tbodySorteos.appendChild(tr);
+    });
+
+    els.tbodySorteos.querySelectorAll("[data-edit-sorteo]").forEach((btn) => {
+      btn.addEventListener("click", () => cargarSorteoEnFormulario(btn.getAttribute("data-edit-sorteo")));
     });
 
     els.tbodySorteos.querySelectorAll("[data-toggle-sorteo]").forEach((btn) => {
@@ -2381,6 +2414,7 @@
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-del-sorteo");
         if (!confirm("¿Eliminar este sorteo del catálogo?")) return;
+        if (sorteoEditandoId === id) limpiarEdicionSorteoFormulario();
         const lista = cargarSorteos().filter((x) => x.id !== id);
         guardarSorteos(lista);
         renderSorteosYPremiar();
@@ -3231,7 +3265,7 @@
       }
     });
 
-    els.btnAgregarSorteo.addEventListener("click", () => {
+  els.btnAgregarSorteo.addEventListener("click", () => {
       const nombre = String(els.nuevoSorteoNombre.value || "").trim();
       const orden = Number(els.nuevoSorteoOrden.value || 99);
       const hora = String(els.nuevoSorteoHora.value || "").trim();
@@ -3251,6 +3285,31 @@
       }
 
       const lista = cargarSorteos();
+      if (sorteoEditandoId) {
+        const actualizada = lista.map((x) => x.id === sorteoEditandoId ? {
+          ...x,
+          nombre,
+          orden,
+          hora,
+          pago,
+          tipoPano,
+          nombrePano,
+          comodinesExtra,
+          pagoComodinA,
+          pagoComodinB,
+          tripletaActiva,
+          pagoTripleta,
+          cantidadTripleta
+        } : x);
+        guardarSorteos(actualizada);
+        limpiarEdicionSorteoFormulario();
+        els.nuevoSorteoNombre.value = "";
+        els.nuevoSorteoNombrePano.value = "";
+        els.msgSorteo.innerHTML = `<span class="ok">Sorteo "${nombre}" actualizado.</span>`;
+        renderSorteosYPremiar();
+        return;
+      }
+
       const slug = nombre.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "sorteo";
       const nuevoId = `${slug}-${hora.replace(":", "")}-${Date.now().toString().slice(-4)}`;
       lista.push({
