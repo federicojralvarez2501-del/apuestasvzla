@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Administrativo - Apuesta VZLA v1.5</title>
+  <title>Panel Administrativo - Apuesta VZLA v1.6</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -55,7 +55,7 @@
       color: var(--text);
     }
     body.light-theme .animal-tile-btn.selected {
-      background: rgba(22, 163, 74, 0.16);
+      background: rgba(22, 163, 74, 0.22);
       border-color: #16a34a;
       color: #052e16;
     }
@@ -107,7 +107,7 @@
     }
     .card h2 { margin: 0 0 8px; font-size: 1rem; color: var(--text); }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 6px; margin-bottom: 3px; }
-    input, select, button {
+    input, select, textarea, button {
       width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
       background: var(--input-bg); color: var(--text); font-size: 0.92rem;
     }
@@ -239,7 +239,7 @@
     }
     .left-rail-title {
       font-size: 0.78rem; font-weight: 800; color: var(--text);
-      margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
     .animals-vertical-list {
       max-height: 560px; overflow-y: auto; display: flex; flex-direction: column;
@@ -254,35 +254,47 @@
       border-radius: 7px; padding: 6px;
     }
     .animal-tile-btn {
-      margin: 0; padding: 5px 4px; border-radius: 6px;
+      position: relative; overflow: hidden;
+      margin: 0; padding: 6px 5px; border-radius: 7px;
       border: 1px solid var(--tile-border); background: var(--tile-bg); color: var(--text);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; text-align: center; cursor: pointer; min-height: 62px;
+      gap: 2px; text-align: center; cursor: pointer; min-height: 68px;
     }
     .animal-tile-btn:hover { background: var(--row-hover); border-color: #60a5fa; }
     .animal-tile-btn.selected {
-      background: rgba(34, 197, 94, 0.24); border-color: #22c55e;
-      color: #bbf7d0; box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.28); border-color: #22c55e;
+      color: #bbf7d0; box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.55);
+    }
+    .animal-tile-bg-art {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      opacity: 0.24; pointer-events: none; z-index: 0;
+    }
+    .animal-tile-bg-art svg {
+      width: 82%; height: 82%; display: block;
     }
     .animal-tile-img {
-      width: 26px; height: 26px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-    .animal-tile-img svg {
-      width: 18px; height: 18px; display: block;
+      display: none;
     }
     .animal-tile-code {
-      font-size: 0.72rem; font-weight: 800; color: #93c5fd; line-height: 1;
+      position: relative; z-index: 1;
+      font-size: 1.02rem; font-weight: 900; color: #93c5fd; line-height: 1.05;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    body.light-theme .animal-tile-code {
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
     }
     .animal-tile-btn.selected .animal-tile-code { color: #4ade80; }
+    body.light-theme .animal-tile-btn.selected .animal-tile-code { color: #15803d; }
     .animal-tile-name {
-      font-size: 0.64rem; font-weight: 700; line-height: 1.05;
+      position: relative; z-index: 1;
+      font-size: 0.72rem; font-weight: 800; line-height: 1.1; letter-spacing: 0.02em;
       max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
     }
-
-    .draw-hour-row {
+    body.light-theme .animal-tile-name {
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+    }
+   .draw-hour-row {
       margin: 0; padding: 6px 8px; border-radius: 5px; border: 1px solid var(--tile-border);
       background: var(--tile-bg); color: var(--text); font-size: 0.78rem; font-weight: 700;
       text-align: left; display: flex; justify-content: space-between; align-items: center;
@@ -450,7 +462,7 @@
 <body>
   <div id="vistaLogin" class="login-box">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <h1 style="margin:0;">APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.5</span></h1>
+      <h1 style="margin:0;">APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.6</span></h1>
       <button class="btn-tema-toggle btn-link" type="button" style="margin-top:0;">Modo Claro</button>
     </div>
     <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
@@ -473,7 +485,7 @@
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
-        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.5</span></h1>
+        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.6</span></h1>
         <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -701,19 +713,45 @@
 
         <div class="card">
           <h2>Agregar Sorteo de Animalitos</h2>
-          <p class="sub">Cada sorteo cierra automáticamente <strong>5 minutos antes</strong>. Usa <strong>Orden / Prioridad</strong> (1, 2...) para definir cuál aparece primero.</p>
+          <p class="sub">Cada sorteo cierra automáticamente <strong>5 minutos antes</strong>. Define su <strong>Orden / Prioridad</strong>, <strong>Tipo de Paño</strong> y sus <strong>Animalitos</strong>.</p>
 
           <label for="nuevoSorteoNombre">Nombre del Sorteo</label>
-          <input id="nuevoSorteoNombre" type="text" placeholder="Ej: Lotto Activo, LA GRANJITA" />
+          <input id="nuevoSorteoNombre" type="text" placeholder="Ej: Lotto Activo, Guácharo Activo" />
 
-          <label for="nuevoSorteoOrden">Orden / Prioridad (1 = primero)</label>
-          <input id="nuevoSorteoOrden" type="number" step="1" min="1" value="1" />
+          <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0;">
+            <div>
+              <label for="nuevoSorteoOrden">Orden / Prioridad (1 = primero)</label>
+              <input id="nuevoSorteoOrden" type="number" step="1" min="1" value="1" />
+            </div>
+            <div>
+              <label for="nuevoSorteoHora">Hora del Sorteo</label>
+              <input id="nuevoSorteoHora" type="time" value="20:00" />
+            </div>
+          </div>
 
-          <label for="nuevoSorteoHora">Hora del Sorteo</label>
-          <input id="nuevoSorteoHora" type="time" value="20:00" />
+          <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 0;">
+            <div>
+              <label for="nuevoSorteoPago">Pago por Sorteo</label>
+              <input id="nuevoSorteoPago" type="number" step="0.01" min="0" value="30" />
+            </div>
+            <div>
+              <label for="nuevoSorteoTipoPano">Paño / Cantidad de Animalitos</label>
+              <select id="nuevoSorteoTipoPano">
+                <option value="ESTANDAR_36">Estándar (00, 0 al 36 · 38 fig.)</option>
+                <option value="GUACHARO_75">Guácharo / Monje (0, 00 al 75 · 77 fig.)</option>
+                <option value="GUACHARITO_99">Guacharito Millonario (0, 00 al 99 · 101 fig.)</option>
+                <option value="CENTENA_PLUS_99">Centena Plus (0, 00 al 99 · 101 fig.)</option>
+                <option value="PERSONALIZADO">Personalizado (escribir lista)</option>
+              </select>
+            </div>
+          </div>
 
-          <label for="nuevoSorteoPago">Pago por Sorteo</label>
-          <input id="nuevoSorteoPago" type="number" step="0.01" min="0" value="30" />
+          <div id="bloquePanoPersonalizado" class="hidden">
+            <label for="nuevoSorteoPanoPersonalizado">Animalitos del Paño (uno por línea: <code>00: Ballena</code> o <code>01 - Carnero</code>)</label>
+            <textarea id="nuevoSorteoPanoPersonalizado" rows="4" placeholder="00: Ballena
+0: Delfín
+1: Carnero"></textarea>
+          </div>
 
           <button id="btnAgregarSorteo" type="button">Agregar Sorteo</button>
           <div id="estadoSorteos" class="summary">Catálogo de sorteos activo.</div>
@@ -735,6 +773,7 @@
               <th>Sorteo</th>
               <th>Hora Sorteo</th>
               <th>Cierre (-5m)</th>
+              <th>Paño</th>
               <th>Pago</th>
               <th>Estado</th>
               <th>Ganador</th>
@@ -772,8 +811,18 @@
       <div class="pos-main-grid">
         <div class="left-animals-rail">
           <div class="left-rail-title">
-            <span>PAÑO ANIMALITOS</span>
+            <span id="tituloPanoActual">PAÑO ANIMALITOS</span>
             <span id="contadorSeleccion" class="ok">0 sel.</span>
+          </div>
+          <div style="margin-bottom:6px;">
+            <select id="selectorPanoManual" style="padding:5px 8px; font-size:0.78rem; font-weight:700;" title="Cambiar o revisar paño de animales">
+              <option value="AUTO">Paño según sorteo seleccionado</option>
+              <option value="ESTANDAR_36">Paño Estándar (00, 0–36)</option>
+              <option value="GUACHARO_75">Paño Guácharo (0, 00–75)</option>
+              <option value="GUACHARITO_99">Paño Guacharito (0, 00–99)</option>
+              <option value="MONJE_75">Paño Monje (0, 00–75 · 75 Patronus)</option>
+              <option value="CENTENA_PLUS_99">Paño Centena Plus (0, 00–99)</option>
+            </select>
           </div>
           <div id="figurasGrid" class="animals-pano-grid"></div>
         </div>
@@ -856,8 +905,7 @@
         </div>
       </div>
     </div>
-  </div>
-
+  </div> 
   <script>
     const STORAGE_USUARIOS = "sorteos_vzla_usuarios_v8";
     const STORAGE_TICKETS = "sorteos_vzla_tickets_v8";
@@ -870,7 +918,7 @@
     const MINUTOS_CIERRE = 5;
     const VENTANA_TRIPLETA_SORTEOS = 11;
 
-    const FIGURAS_RAPIDAS = [
+    const PANO_ESTANDAR_36 = [
       { code: "00", name: "BALLENA" }, { code: "0", name: "DELFIN" },
       { code: "1", name: "CARNERO" }, { code: "2", name: "TORO" },
       { code: "3", name: "CIEMPIES" }, { code: "4", name: "ALACRAN" },
@@ -892,18 +940,109 @@
       { code: "35", name: "JIRAFA" }, { code: "36", name: "CULEBRA" }
     ];
 
-    const SORTEOS_INICIALES = [
-      { id: "LA-0900", nombre: "Lotto Activo", orden: 1, hora: "09:00", pago: 30, activo: true },
-      { id: "LA-1000", nombre: "Lotto Activo", orden: 1, hora: "10:00", pago: 30, activo: true },
-      { id: "LA-1100", nombre: "Lotto Activo", orden: 1, hora: "11:00", pago: 30, activo: true },
-      { id: "LA-1200", nombre: "Lotto Activo", orden: 1, hora: "12:00", pago: 30, activo: true },
-      { id: "LA-1300", nombre: "Lotto Activo", orden: 1, hora: "13:00", pago: 30, activo: true },
-      { id: "LA-1500", nombre: "Lotto Activo", orden: 1, hora: "15:00", pago: 30, activo: true },
-      { id: "LA-1600", nombre: "Lotto Activo", orden: 1, hora: "16:00", pago: 30, activo: true },
-      { id: "LA-1700", nombre: "Lotto Activo", orden: 1, hora: "17:00", pago: 30, activo: true },
-      { id: "LA-1800", nombre: "Lotto Activo", orden: 1, hora: "18:00", pago: 30, activo: true },
-      { id: "LA-1900", nombre: "Lotto Activo", orden: 1, hora: "19:00", pago: 30, activo: true }
+    const PANO_GUACHARO_75 = [
+      ...PANO_ESTANDAR_36,
+      { code: "37", name: "TORTUGA" }, { code: "38", name: "BUFALO" },
+      { code: "39", name: "LECHUZA" }, { code: "40", name: "AVISPA" },
+      { code: "41", name: "CANGURO" }, { code: "42", name: "TUCAN" },
+      { code: "43", name: "MARIPOSA" }, { code: "44", name: "CHIGUIRE" },
+      { code: "45", name: "GARZA" }, { code: "46", name: "PUMA" },
+      { code: "47", name: "PAVO REAL" }, { code: "48", name: "PUERCOESPIN" },
+      { code: "49", name: "PEREZA" }, { code: "50", name: "CANARIO" },
+      { code: "51", name: "PELICANO" }, { code: "52", name: "PULPO" },
+      { code: "53", name: "CARACOL" }, { code: "54", name: "GRILLO" },
+      { code: "55", name: "OSO HORMIGUERO" }, { code: "56", name: "TIBURON" },
+      { code: "57", name: "PATO" }, { code: "58", name: "HORMIGA" },
+      { code: "59", name: "PANTERA" }, { code: "60", name: "CAMALEON" },
+      { code: "61", name: "PANDA" }, { code: "62", name: "CACHICAMO" },
+      { code: "63", name: "CANGREJO" }, { code: "64", name: "GAVILAN" },
+      { code: "65", name: "ARANA" }, { code: "66", name: "LOBO" },
+      { code: "67", name: "AVESTRUZ" }, { code: "68", name: "JAGUAR" },
+      { code: "69", name: "CONEJO" }, { code: "70", name: "BISONTE" },
+      { code: "71", name: "GUACAMAYA" }, { code: "72", name: "GORILA" },
+      { code: "73", name: "HIPOPOTAMO" }, { code: "74", name: "TURPIAL" },
+      { code: "75", name: "GUACHARO" }
     ];
+
+    const PANO_MONJE_75 = PANO_GUACHARO_75.map(f =>
+      f.code === "75" ? { code: "75", name: "PATRONUS" } : f
+    );
+
+    const PANO_GUACHARITO_99 = [
+      ...PANO_GUACHARO_75,
+      { code: "76", name: "RINOCERONTE" }, { code: "77", name: "PINGUINO" },
+      { code: "78", name: "ANTILOPE" }, { code: "79", name: "CALAMAR" },
+      { code: "80", name: "MURCIELAGO" }, { code: "81", name: "CUERVO" },
+      { code: "82", name: "CUCARACHA" }, { code: "83", name: "BUHO" },
+      { code: "84", name: "CAMARON" }, { code: "85", name: "HAMSTER" },
+      { code: "86", name: "BUEY" }, { code: "87", name: "CABRA" },
+      { code: "88", name: "ERIZO DE MAR" }, { code: "89", name: "ANGUILA" },
+      { code: "90", name: "HURON" }, { code: "91", name: "MORROCOY" },
+      { code: "92", name: "CISNE" }, { code: "93", name: "GAVIOTA" },
+      { code: "94", name: "PAUJIL" }, { code: "95", name: "ESCARABAJO" },
+      { code: "96", name: "CABALLITO DE MAR" }, { code: "97", name: "LORO" },
+      { code: "98", name: "COCODRILO" }, { code: "99", name: "GUACHARITO" }
+    ];
+
+    const PANO_CENTENA_PLUS_99 = [
+      ...PANO_GUACHARO_75,
+      { code: "76", name: "TUQUEQUE" }, { code: "77", name: "HIENA" },
+      { code: "78", name: "MAPACHE" }, { code: "79", name: "GUSANO" },
+      { code: "80", name: "PINGUINO" }, { code: "81", name: "FOCA" },
+      { code: "82", name: "JABALI" }, { code: "83", name: "BUHO" },
+      { code: "84", name: "KOALA" }, { code: "85", name: "MOSCA" },
+      { code: "86", name: "PIOJO" }, { code: "87", name: "SALTAMONTES" },
+      { code: "88", name: "ESTRELLA DE MAR" }, { code: "89", name: "ERIZO DE MAR" },
+      { code: "90", name: "CALAMAR" }, { code: "91", name: "FLAMENCO" },
+      { code: "92", name: "PLAGA" }, { code: "93", name: "ABEJA" },
+      { code: "94", name: "PULGA" }, { code: "95", name: "CARDENAL" },
+      { code: "96", name: "MURCIELAGO" }, { code: "97", name: "LANGOSTA" },
+      { code: "98", name: "RINOCERONTE" }, { code: "99", name: "GUACHARIN" }
+    ];
+
+    let FIGURAS_RAPIDAS = [...PANO_ESTANDAR_36];
+
+    function crearHorasDiarias(inicioHhmm, finHhmm, pasoMin = 60) {
+      const start = hhmmToMinutos(inicioHhmm);
+      const end = hhmmToMinutos(finHhmm);
+      const horas = [];
+      for (let m = start; m <= end; m += pasoMin) {
+        horas.push(minutosAHhmm(m));
+      }
+      return horas;
+    }
+
+    function construirCatalogoSorteosIniciales() {
+      const items = [];
+      const pushGrupo = (prefijo, nombre, orden, horas, pago, tipoPano) => {
+        horas.forEach(hora => {
+          items.push({
+            id: `${prefijo}-${hora.replace(":", "")}`,
+            nombre,
+            orden,
+            hora,
+            pago,
+            tipoPano,
+            activo: true
+          });
+        });
+      };
+
+      pushGrupo("LA", "Lotto Activo", 1, ["09:00", "10:00", "11:00", "12:00", "13:00", "15:00", "16:00", "17:00", "18:00", "19:00"], 30, "ESTANDAR_36");
+      pushGrupo("LG", "La Granjita", 2, ["09:00", "10:00", "11:00", "12:00", "13:00", "15:00", "16:00", "17:00", "18:00", "19:00"], 30, "ESTANDAR_36");
+      pushGrupo("GA", "Guáuacharo Activo", 3, crearHorasDiarias("08:00", "19:00", 60), 60, "GUACHARO_75");
+      pushGrupo("GM", "Guacharito Millonario", 4, crearHorasDiarias("08:30", "19:30", 60), 70, "GUACHARITO_99");
+      pushGrupo("LI", "Lotto Internacional", 5, crearHorasDiarias("08:30", "19:30", 60), 30, "ESTANDAR_36");
+      pushGrupo("SP", "SelvaPlus", 6, crearHorasDiarias("08:15", "19:15", 60), 30, "ESTANDAR_36");
+      pushGrupo("MM", "Monje Millonario", 7, crearHorasDiarias("08:00", "19:00", 60), 50, "MONJE_75");
+      pushGrupo("CA", "Centena Animalitos", 8, crearHorasDiarias("08:00", "20:00", 60), 30, "ESTANDAR_36");
+      pushGrupo("CP", "Centena Plus", 9, crearHorasDiarias("08:15", "20:15", 60), 70, "CENTENA_PLUS_99");
+      pushGrupo("RA", "Ruleta Activa", 10, crearHorasDiarias("09:00", "19:00", 60), 30, "ESTANDAR_36");
+
+      return items;
+    }
+
+    const SORTEOS_INICIALES = construirCatalogoSorteosIniciales();
 
     const TOPES_DEFAULT = {
       nombreBanca: "APUESTA VZLA",
@@ -1014,6 +1153,9 @@
       nuevoSorteoOrden: document.getElementById("nuevoSorteoOrden"),
       nuevoSorteoHora: document.getElementById("nuevoSorteoHora"),
       nuevoSorteoPago: document.getElementById("nuevoSorteoPago"),
+      nuevoSorteoTipoPano: document.getElementById("nuevoSorteoTipoPano"),
+      bloquePanoPersonalizado: document.getElementById("bloquePanoPersonalizado"),
+      nuevoSorteoPanoPersonalizado: document.getElementById("nuevoSorteoPanoPersonalizado"),
       btnAgregarSorteo: document.getElementById("btnAgregarSorteo"),
       estadoSorteos: document.getElementById("estadoSorteos"),
       fechaTablaSorteosInput: document.getElementById("fechaTablaSorteosInput"),
@@ -1026,6 +1168,8 @@
       posKpiJugadas: document.getElementById("posKpiJugadas"),
       posKpiTotal: document.getElementById("posKpiTotal"),
       modalidad: document.getElementById("modalidad"),
+      tituloPanoActual: document.getElementById("tituloPanoActual"),
+      selectorPanoManual: document.getElementById("selectorPanoManual"),
       contadorHorasMulti: document.getElementById("contadorHorasMulti"),
       btnLimpiarHorasMulti: document.getElementById("btnLimpiarHorasMulti"),
       listaHorasMulti: document.getElementById("listaHorasMulti"),
@@ -1120,15 +1264,82 @@
       return "";
     }
 
+    function detectarTipoPanoSorteo(sorteoObj) {
+      if (sorteoObj && sorteoObj.tipoPano) return sorteoObj.tipoPano;
+      const nom = String((sorteoObj && sorteoObj.nombre) || "").trim().toLowerCase();
+      if (nom.includes("guacharito")) return "GUACHARITO_99";
+      if (nom.includes("centena plus")) return "CENTENA_PLUS_99";
+      if (nom.includes("monje")) return "MONJE_75";
+      if (nom.includes("guacharo") || nom.includes("guáuacharo")) return "GUACHARO_75";
+      return "ESTANDAR_36";
+    }
+
+    function obtenerListaPanoPorTipo(tipoPano, sorteoObj = null) {
+      if (tipoPano === "PERSONALIZADO" && sorteoObj && Array.isArray(sorteoObj.panosPersonalizados) && sorteoObj.panosPersonalizados.length) {
+        return sorteoObj.panosPersonalizados;
+      }
+      if (tipoPano === "GUACHARITO_99") return PANO_GUACHARITO_99;
+      if (tipoPano === "CENTENA_PLUS_99") return PANO_CENTENA_PLUS_99;
+      if (tipoPano === "MONJE_75") return PANO_MONJE_75;
+      if (tipoPano === "GUACHARO_75") return PANO_GUACHARO_75;
+      return PANO_ESTANDAR_36;
+    }
+
+    function parsearPanoPersonalizadoTexto(texto) {
+      const lineas = String(texto || "").split(/\r?\n/);
+      const res = [];
+      const vistos = new Set();
+      for (const ln of lineas) {
+        const clean = ln.trim();
+        if (!clean) continue;
+        const m = clean.match(/^([0-9]{1,2})\s*[:\-–—]\s*(.+)$/);
+        if (!m) continue;
+        const code = m[1].trim();
+        const name = m[2].trim().toUpperCase();
+        if (!code || !name || vistos.has(code)) continue;
+        vistos.add(code);
+        res.push({ code, name });
+      }
+      return res;
+    }
+
+    function sincronizarPanoActivoConSorteos() {
+      const modoManual = els.selectorPanoManual ? els.selectorPanoManual.value : "AUTO";
+      const sorteos = cargarSorteos();
+      if (modoManual && modoManual !== "AUTO") {
+        FIGURAS_RAPIDAS = obtenerListaPanoPorTipo(modoManual);
+        if (els.tituloPanoActual) {
+          els.tituloPanoActual.textContent = `PAÑO (${FIGURAS_RAPIDAS.length})`;
+        }
+        return;
+      }
+      const idsSel = Array.from(seleccionHorasMulti);
+      const sorteoRef = idsSel.length
+        ? sorteos.find(s => s.id === idsSel[idsSel.length - 1])
+        : sorteos[0];
+      const tipo = detectarTipoPanoSorteo(sorteoRef);
+      FIGURAS_RAPIDAS = obtenerListaPanoPorTipo(tipo, sorteoRef);
+      if (els.tituloPanoActual) {
+        const nomCorto = sorteoRef ? `${sorteoRef.nombre} (${FIGURAS_RAPIDAS.length})` : `PAÑO (${FIGURAS_RAPIDAS.length})`;
+        els.tituloPanoActual.textContent = nomCorto.toUpperCase();
+      }
+    }
+
     function etiquetaAnimal(code) {
       const clean = String(code).trim();
-      const found = FIGURAS_RAPIDAS.find(f => f.code === clean);
+      const found = FIGURAS_RAPIDAS.find(f => f.code === clean)
+        || PANO_GUACHARITO_99.find(f => f.code === clean)
+        || PANO_CENTENA_PLUS_99.find(f => f.code === clean)
+        || PANO_MONJE_75.find(f => f.code === clean);
       return found ? `${found.code} ${found.name}` : clean;
     }
 
     function abreviaturaAnimal(code) {
       const clean = String(code).trim();
-      const found = FIGURAS_RAPIDAS.find(f => f.code === clean);
+      const found = FIGURAS_RAPIDAS.find(f => f.code === clean)
+        || PANO_GUACHARITO_99.find(f => f.code === clean)
+        || PANO_CENTENA_PLUS_99.find(f => f.code === clean)
+        || PANO_MONJE_75.find(f => f.code === clean);
       if (!found) return clean;
       const abrev = found.name.slice(0, 3);
       return `${found.code}-${abrev}`;
@@ -1139,19 +1350,16 @@
       if (n === "00" || n === "0") {
         return `<svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14c3-4 8-5 13-3l5-3-1 5 3 2-3 2 1 4-5-3c-5 2-10 1-13-3z"/><circle cx="7" cy="12" r="1" fill="#60a5fa"/></svg>`;
       }
-      if (["1", "2", "18", "19", "20", "26", "34"].includes(n)) {
+      if (["1", "2", "18", "19", "20", "26", "34", "38", "70", "86", "87"].includes(n)) {
         return `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="6"/><path d="M7 8l-2-4M17 8l2-4"/><circle cx="10" cy="12" r="1" fill="#fbbf24"/><circle cx="14" cy="12" r="1" fill="#fbbf24"/><path d="M10 16h4"/></svg>`;
       }
-      if (["3", "4", "24", "33", "36"].includes(n)) {
+      if (["3", "4", "24", "33", "36", "37", "52", "53", "56", "76", "79", "88", "89", "90", "91", "96", "97", "98"].includes(n)) {
         return `<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c2-4 5-4 7 0s5 4 9-2"/><path d="M18 6l2 2-2 2"/></svg>`;
       }
-      if (["7", "9", "14", "17", "21", "25", "28"].includes(n)) {
+      if (["7", "9", "14", "17", "21", "25", "28", "39", "42", "45", "47", "50", "51", "57", "64", "67", "71", "74", "75", "77", "81", "83", "92", "93", "95", "99"].includes(n)) {
         return `<svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c3 0 6 2 8 4-2 2-5 3-8 3s-5-1-8-3c2-2 5-4 8-4z"/><path d="M12 13v6M9 19h6"/></svg>`;
       }
-      if (["5", "10", "11", "12", "13", "15", "16", "22", "23", "27", "29", "30", "31", "32", "35"].includes(n)) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="9.5" cy="10.5" r="1" fill="#c084fc"/><circle cx="14.5" cy="10.5" r="1" fill="#c084fc"/><path d="M9.5 15c1.5 1.2 3.5 1.2 5 0"/></svg>`;
-      }
-      return `<svg viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2"><circle cx="12" cy="12" r="7"/></svg>`;
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="9.5" cy="10.5" r="1" fill="#c084fc"/><circle cx="14.5" cy="10.5" r="1" fill="#c084fc"/><path d="M9.5 15c1.5 1.2 3.5 1.2 5 0"/></svg>`;
     }
 
     function hhmmToMinutos(hhmm) {
@@ -1294,6 +1502,19 @@
       return base;
     }
 
+    function calcularMultiplicadorGanador(sorteoObj, ganadorCode, topesObj = null) {
+      const basePago = obtenerPagoSorteo(sorteoObj, topesObj);
+      const nom = String((sorteoObj && sorteoObj.nombre) || "").trim().toLowerCase();
+      const code = String(ganadorCode || "").trim();
+      if (nom.includes("guacharo") || nom.includes("guáuacharo")) {
+        if (!nom.includes("centena") && code === "75") return 120;
+      }
+      if (nom.includes("guacharito") && code === "99") return 150;
+      if (nom.includes("monje") && code === "75") return 75;
+      if (nom.includes("centena plus") && (code === "75" || code === "99")) return 120;
+      return basePago;
+    }
+
     function obtenerOrdenSorteo(sorteoObj) {
       if (sorteoObj && sorteoObj.orden !== undefined && sorteoObj.orden !== null && sorteoObj.orden !== "") {
         const num = Number(sorteoObj.orden);
@@ -1302,6 +1523,14 @@
       const nom = String((sorteoObj && sorteoObj.nombre) || "").trim().toLowerCase();
       if (nom.includes("lotto activo")) return 1;
       if (nom.includes("granjita")) return 2;
+      if (nom.includes("guacharo") || nom.includes("guáuacharo")) return 3;
+      if (nom.includes("guacharito")) return 4;
+      if (nom.includes("lotto internacional")) return 5;
+      if (nom.includes("selvaplus")) return 6;
+      if (nom.includes("monje")) return 7;
+      if (nom.includes("centena animalitos")) return 8;
+      if (nom.includes("centena plus")) return 9;
+      if (nom.includes("ruleta activa")) return 10;
       return 99;
     }
 
@@ -1337,6 +1566,7 @@
               orden: obtenerOrdenSorteo({ ...s, nombre: nombreLim }),
               hora: horaLim,
               pago: obtenerPagoSorteo(s, topes),
+              tipoPano: detectarTipoPanoSorteo({ ...s, nombre: nombreLim }),
               activo: s.activo !== false
             });
           }
@@ -1347,6 +1577,7 @@
         ...s,
         orden: obtenerOrdenSorteo(s),
         pago: obtenerPagoSorteo(s, topes),
+        tipoPano: detectarTipoPanoSorteo(s),
         activo: s.activo !== false
       })));
       localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(inicial));
@@ -1358,6 +1589,7 @@
         ...s,
         orden: obtenerOrdenSorteo(s),
         pago: obtenerPagoSorteo(s, topes),
+        tipoPano: detectarTipoPanoSorteo(s),
         activo: s.activo !== false
       })));
       localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(limpios));
@@ -1369,7 +1601,6 @@
     }
     function guardarResultados(obj) { localStorage.setItem(STORAGE_RESULTADOS, JSON.stringify(obj)); }
 
-    /* Evalúa si una Tripleta (3 animales) salió dentro de los siguientes 11 sorteos de esa lotería */
     function tripletaGanoEn11Sorteos(jugadaStr, fechaTicket, sorteoId, sorteosCatalogo, resultadosObj) {
       const requeridos = Array.from(new Set(extraerCodigosDeJugada(jugadaStr)));
       if (requeridos.length < 3 || !fechaTicket || !sorteoId) return false;
@@ -1409,7 +1640,7 @@
       const resultados = cargarResultados();
       const topes = cargarTopes();
       const sorteos = cargarSorteos();
-      const mapaPagoSorteo = new Map(sorteos.map(s => [s.id, obtenerPagoSorteo(s, topes)]));
+      const mapaSorteo = new Map(sorteos.map(s => [s.id, s]));
       const multDefault = Number(topes.multiplicadorGlobal) || 30;
       const tickets = cargarTickets().map(t => {
         if (t.anulado) {
@@ -1434,14 +1665,14 @@
             if (!ganador) return { ...j, premio: 0 };
             const acerto = extraerCodigosDeJugada(j.jugada).includes(ganador);
             if (!acerto) return { ...j, premio: 0 };
-            const pagoSorteo = mapaPagoSorteo.has(j.sorteoId) ? mapaPagoSorteo.get(j.sorteoId) : multDefault;
+            const sObj = mapaSorteo.get(j.sorteoId);
+            const pagoSorteo = sObj ? calcularMultiplicadorGanador(sObj, ganador, topes) : multDefault;
             return { ...j, premio: Number(((Number(j.monto) || 0) * pagoSorteo).toFixed(2)) };
           })
         };
       });
       guardarTickets(tickets);
     }
-
     function obtenerTopeComisionEfectivo() {
       const topes = cargarTopes();
       if (!perfilActual || perfilActual.tipo === "SUPERADMINISTRATIVO") return Number(topes.maxComision) || 0;
@@ -1578,11 +1809,13 @@
     }
 
     function renderFigurasRapidas() {
+      sincronizarPanoActivoConSorteos();
       els.contadorSeleccion.textContent = `${seleccionFiguras.size} sel.`;
       els.figurasGrid.innerHTML = FIGURAS_RAPIDAS.map(f => {
         const sel = seleccionFiguras.has(f.code);
         return `
           <button type="button" class="animal-tile-btn ${sel ? "selected" : ""}" data-fig="${f.code}" title="${f.code} · ${f.name}">
+            <span class="animal-tile-bg-art" aria-hidden="true">${svgIconoAnimal(f.code)}</span>
             <span class="animal-tile-img">${svgIconoAnimal(f.code)}</span>
             <span class="animal-tile-code">${f.code}</span>
             <span class="animal-tile-name">${f.name}</span>
@@ -1654,6 +1887,7 @@
           if (seleccionHorasMulti.has(id)) seleccionHorasMulti.delete(id);
           else seleccionHorasMulti.add(id);
           renderHorasMulti();
+          renderFigurasRapidas();
         });
       });
     }
@@ -1736,7 +1970,6 @@
       return null;
     }
 
-    /* Selección estrictamente manual de sorteos/horas para agregar jugadas */
     function agregarJugadasAlCarrito() {
       const mod = els.modalidad.value;
       const sorteosCatalogo = cargarSorteos();
@@ -1787,7 +2020,7 @@
 
       const invalidos = rawTokens.filter(tok => !FIGURAS_RAPIDAS.some(f => f.code === tok));
       if (invalidos.length) {
-        els.avisoPos.innerHTML = `<span class="warn">Número no válido: ${invalidos.join(", ")}. Usa 00, 0 o del 1 al 36.</span>`;
+        els.avisoPos.innerHTML = `<span class="warn">Número no válido en este paño: ${invalidos.join(", ")}.</span>`;
         if (mod === "Tripletas" && els.trpSlot1) els.trpSlot1.focus();
         else els.jugada.focus();
         return;
@@ -2010,7 +2243,6 @@
       return matchHora ? matchHora[0].trim() : txt;
     }
 
-    /* Limpia la selección de sorteos/horas después de guardar o imprimir el ticket */
     function guardarTicketSinImprimir() {
       if (!carritoTicket.length) {
         els.avisoPos.innerHTML = `<span class="warn">No hay jugadas en el ticket para guardar.</span>`;
@@ -2550,10 +2782,14 @@
             els.estadoSorteos.innerHTML = `<span class="warn">El pago del sorteo debe ser un número válido mayor o igual a 0.</span>`;
             return;
           }
+          const panoActual = detectarTipoPanoSorteo(actual);
+          const nuevoPanoStr = prompt("Tipo de paño (ESTANDAR_36, GUACHARO_75, GUACHARITO_99, MONJE_75, CENTENA_PLUS_99):", panoActual);
+          if (nuevoPanoStr === null) return;
+          const panoLimpio = nuevoPanoStr.trim().toUpperCase() || panoActual;
 
           const etiquetaAnterior = `${actual.nombre} ${actual.hora}`;
           const etiquetaNueva = `${nombreLimpio} ${horaLimpia}`;
-          sorteos[idx] = { ...actual, nombre: nombreLimpio, orden: ordenLimpio, hora: horaLimpia, pago: pagoLimpio };
+          sorteos[idx] = { ...actual, nombre: nombreLimpio, orden: ordenLimpio, hora: horaLimpia, pago: pagoLimpio, tipoPano: panoLimpio };
           guardarSorteos(sorteos);
 
           if (etiquetaAnterior !== etiquetaNueva) {
@@ -2575,7 +2811,7 @@
           recalcularPremiosTickets(evalTrp);
           refrescarSelectsYTablas();
           renderJerarquiaDrill();
-          els.estadoSorteos.innerHTML = `<span class="ok">Sorteo actualizado a ${nombreLimpio} (Orden ${ordenLimpio} · ${horaLimpia} · Pago ${pagoLimpio.toFixed(2)} · Cierre ${calcularHoraCierre(horaLimpia)}).</span>`;
+          els.estadoSorteos.innerHTML = `<span class="ok">Sorteo actualizado a ${nombreLimpio} (Orden ${ordenLimpio} · ${horaLimpia} · Paño ${panoLimpio} · Pago ${pagoLimpio.toFixed(2)}).</span>`;
         });
       });
 
@@ -2616,20 +2852,24 @@
         els.pagoSorteoPremiarInput.value = String(obtenerPagoSorteo(sorteoActivoPremiar, topes));
       }
 
-      if (!els.animalGanadorSelect.options.length) {
-        els.animalGanadorSelect.innerHTML = FIGURAS_RAPIDAS
-          .map(f => `<option value="${f.code}">${f.code} · ${f.name}</option>`)
-          .join("");
-      }
+      const listaPanoGanador = obtenerListaPanoPorTipo(detectarTipoPanoSorteo(sorteoActivoPremiar), sorteoActivoPremiar);
+      const prevGanador = els.animalGanadorSelect.value;
+      els.animalGanadorSelect.innerHTML = listaPanoGanador
+        .map(f => `<option value="${f.code}">${f.code} · ${f.name}</option>`)
+        .join("");
       const ganadorActualForm = obtenerGanadorPorFechaYSorteo(resultados, fechaPremiar, els.sorteoPremiarSelect.value);
-      if (ganadorActualForm) {
+      if (ganadorActualForm && listaPanoGanador.some(f => f.code === ganadorActualForm)) {
         els.animalGanadorSelect.value = ganadorActualForm;
+      } else if (prevGanador && listaPanoGanador.some(f => f.code === prevGanador)) {
+        els.animalGanadorSelect.value = prevGanador;
       }
 
       els.tbodySorteosSuper.innerHTML = sorteos.map(s => {
         const activo = s.activo !== false;
         const cerrado = estaSorteoCerrado(s.hora, s.activo);
         const pagoSorteo = obtenerPagoSorteo(s, topes);
+        const tipoPano = detectarTipoPanoSorteo(s);
+        const cantAnimales = obtenerListaPanoPorTipo(tipoPano, s).length;
         const ganador = obtenerGanadorPorFechaYSorteo(resultados, fechaTabla, s.id);
         const premioLiq = jugadas
           .filter(j => !j.anulado && j.sorteoId === s.id && (!fechaTabla || j.fechaIso === fechaTabla))
@@ -2647,6 +2887,7 @@
             <td><strong>${s.nombre}</strong></td>
             <td>${s.hora}</td>
             <td><strong>${calcularHoraCierre(s.hora)}</strong></td>
+            <td>${cantAnimales} fig. (${tipoPano.replace("_", " ")})</td>
             <td><strong>${pagoSorteo.toFixed(2)}</strong></td>
             <td>${estadoBadge}</td>
             <td>${ganador ? `<strong>${etiquetaAnimal(ganador)}</strong>` : `<span style="color:var(--muted);">Sin premiar</span>`}</td>
@@ -2719,6 +2960,7 @@
       }
 
       renderHorasMulti();
+      renderFigurasRapidas();
 
       if (perfilActual && perfilActual.tipo === "TAQUILLA") {
         els.taquillaOrigen.innerHTML = `<option value="${perfilActual.codigo}">${perfilActual.nombre || perfilActual.codigo}</option>`;
@@ -2946,8 +3188,8 @@
       els.vistaPanel.classList.remove("hidden");
       els.errorClave.textContent = "";
       inicializarDrillParaPerfil();
-      renderFigurasRapidas();
       renderHorasMulti();
+      renderFigurasRapidas();
       renderCarritoTicket();
       els.monto.value = String(MONTO_BASE);
       cambiarPestana(usuario.tipo === "TAQUILLA" ? "jugadas" : "jerarquia");
@@ -3126,10 +3368,17 @@
       });
     }
 
+    if (els.selectorPanoManual) {
+      els.selectorPanoManual.addEventListener("change", () => {
+        renderFigurasRapidas();
+      });
+    }
+
     if (els.btnLimpiarHorasMulti) {
       els.btnLimpiarHorasMulti.addEventListener("click", () => {
         seleccionHorasMulti.clear();
         renderHorasMulti();
+        renderFigurasRapidas();
       });
     }
 
@@ -3146,6 +3395,14 @@
       refrescarSelectsYTablas();
       els.estadoUsuario.innerHTML = "Modificación cancelada.";
     });
+
+    if (els.nuevoSorteoTipoPano) {
+      els.nuevoSorteoTipoPano.addEventListener("change", () => {
+        if (els.bloquePanoPersonalizado) {
+          els.bloquePanoPersonalizado.classList.toggle("hidden", els.nuevoSorteoTipoPano.value !== "PERSONALIZADO");
+        }
+      });
+    }
 
     if (els.modalidad) {
       els.modalidad.addEventListener("change", () => {
@@ -3199,6 +3456,7 @@
       carritoTicket = [];
       seleccionHorasMulti.clear();
       renderHorasMulti();
+      renderFigurasRapidas();
       renderCarritoTicket();
       els.avisoPos.innerHTML = "Ticket en curso vaciado.";
     });
@@ -3383,11 +3641,15 @@
       const sorteos = cargarSorteos();
       const topes = cargarTopes();
       const fechaPremiar = (els.fechaSorteoPremiarInput && els.fechaSorteoPremiarInput.value) || obtenerFechaHoyIso();
+      const sObj = sorteos.find(s => s.id === els.sorteoPremiarSelect.value);
+      const listaPano = obtenerListaPanoPorTipo(detectarTipoPanoSorteo(sObj), sObj);
+      els.animalGanadorSelect.innerHTML = listaPano
+        .map(f => `<option value="${f.code}">${f.code} · ${f.name}</option>`)
+        .join("");
       const ganador = obtenerGanadorPorFechaYSorteo(res, fechaPremiar, els.sorteoPremiarSelect.value);
-      if (ganador) {
+      if (ganador && listaPano.some(f => f.code === ganador)) {
         els.animalGanadorSelect.value = ganador;
       }
-      const sObj = sorteos.find(s => s.id === els.sorteoPremiarSelect.value);
       if (sObj && els.pagoSorteoPremiarInput) {
         els.pagoSorteoPremiarInput.value = String(obtenerPagoSorteo(sObj, topes));
       }
@@ -3449,6 +3711,15 @@
       const orden = !isNaN(ordenRaw) && ordenRaw >= 1 ? ordenRaw : 1;
       const pagoRaw = els.nuevoSorteoPago ? parseFloat(els.nuevoSorteoPago.value) : NaN;
       const pago = !isNaN(pagoRaw) && pagoRaw >= 0 ? pagoRaw : (Number(cargarTopes().multiplicadorGlobal) || 30);
+      const tipoPano = els.nuevoSorteoTipoPano ? els.nuevoSorteoTipoPano.value : "ESTANDAR_36";
+      let panosPersonalizados = [];
+      if (tipoPano === "PERSONALIZADO") {
+        panosPersonalizados = parsearPanoPersonalizadoTexto(els.nuevoSorteoPanoPersonalizado ? els.nuevoSorteoPanoPersonalizado.value : "");
+        if (!panosPersonalizados.length) {
+          els.estadoSorteos.innerHTML = `<span class="warn">Escribe al menos un animal en formato <code>00: Ballena</code> para el paño personalizado.</span>`;
+          return;
+        }
+      }
       if (!nombre || !hora) {
         els.estadoSorteos.innerHTML = `<span class="warn">Indica nombre y hora del sorteo.</span>`;
         return;
@@ -3459,11 +3730,14 @@
         els.estadoSorteos.innerHTML = `<span class="warn">Ese sorteo ya existe.</span>`;
         return;
       }
-      sorteos.push({ id, nombre, orden, hora, pago, activo: true });
+      const nuevoSorteo = { id, nombre, orden, hora, pago, tipoPano, activo: true };
+      if (panosPersonalizados.length) nuevoSorteo.panosPersonalizados = panosPersonalizados;
+      sorteos.push(nuevoSorteo);
       guardarSorteos(sorteos);
       els.nuevoSorteoNombre.value = "";
+      if (els.nuevoSorteoPanoPersonalizado) els.nuevoSorteoPanoPersonalizado.value = "";
       refrescarSelectsYTablas();
-      els.estadoSorteos.innerHTML = `<span class="ok">Sorteo ${nombre} (Orden #${orden} · ${hora} · Pago ${pago.toFixed(2)}) agregado. Cierre: ${calcularHoraCierre(hora)}.</span>`;
+      els.estadoSorteos.innerHTML = `<span class="ok">Sorteo ${nombre} (Orden #${orden} · ${hora} · Paño ${tipoPano} · Pago ${pago.toFixed(2)}) agregado. Cierre: ${calcularHoraCierre(hora)}.</span>`;
     });
 
     inicializarTema();
