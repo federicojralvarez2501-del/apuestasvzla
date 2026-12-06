@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Administrativo - Apuesta VZLA v1.6</title>
+  <title>Panel Administrativo - Apuesta VZLA v1.7</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -596,7 +596,1218 @@
 <body>
   <div id="vistaLogin" class="login-box">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <h1 style="margin:0;">APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.6</span></h1>
+      <h1 style="margin:0;">APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.7</span></h1>
+      <button class="btn-tema-toggle btn-link" type="button" style="margin-top:0;">Modo Claro</button>
+    </div>
+    <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
+    <label for="usuarioLoginInput">Usuario / Código</label>
+    <input id="usuarioLoginInput" type="text" placeholder="Ej: SUPER2026, ADMIN1, SUB1, TAQ1" autocomplete="username" />
+    <label for="claveInput">Clave de acceso</label>
+    <input id="claveInput" type="password" placeholder="Escribe tu clave" autocomplete="current-password" />
+    <div id="errorClave" class="error"></div>
+    <button id="btnEntrar" type="button">Entrar</button>
+    <div class="summary" style="font-size: 0.8rem;">
+      <strong>Claves de prueba:</strong><br/>
+      - Superadministrador: <strong>SUPER2026</strong><br/>
+      - Administrativo 1: <strong>ADMIN1</strong><br/>
+      - Subadministrativo 1: <strong>SUB1</strong><br/>
+      - Taquilla 1: <strong>TAQ1</strong>
+    </div>
+  </div>
+  <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrativo - Apuesta VZLA v1.7</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --panel-dark: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --border: #334155;
+      --danger: #ef4444;
+      --active-tab: #2563eb;
+      --input-bg: #0f172a;
+      --row-hover: #1e293b;
+      --tile-bg: #131c31;
+      --tile-border: #243249;
+      --table-head: #162033;
+      --secondary-btn: #334155;
+      --secondary-hover: #475569;
+    }
+
+    body.light-theme {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --panel-dark: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --active-tab: #1d4ed8;
+      --input-bg: #ffffff;
+      --row-hover: #e2e8f0;
+      --tile-bg: #f8fafc;
+      --tile-border: #cbd5e1;
+      --table-head: #e2e8f0;
+      --secondary-btn: #e2e8f0;
+      --secondary-hover: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
+
+    body.light-theme .card[style*="background:#0f172a"],
+    body.light-theme .summary,
+    body.light-theme .capture-strip,
+    body.light-theme .filtro-fecha-box,
+    body.light-theme .ticket-saved-box,
+    body.light-theme .animal-tile-img {
+      background: #f8fafc !important;
+      color: var(--text);
+    }
+
+    body.light-theme .animal-tile-btn.selected {
+      background: rgba(22, 163, 74, 0.22);
+      border-color: #16a34a;
+      color: #052e16;
+    }
+
+    body.light-theme .animal-tile-code { color: #1d4ed8; }
+    body.light-theme .draw-hour-row.active-draw {
+      background: rgba(29, 78, 216, 0.16);
+      border-color: #1d4ed8;
+      color: #0f172a;
+    }
+
+    .container { max-width: 1280px; margin: 0 auto; }
+    .login-box {
+      max-width: 440px;
+      margin: 50px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 7px 14px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .tab-btn.active { background: var(--active-tab); color: #ffffff; border-color: var(--active-tab); }
+
+    .badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: #15803d;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .badge { color: #4ade80; }
+
+    .pill-cerrado {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.18);
+      color: #b91c1c;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .pill-cerrado { color: #fca5a5; }
+
+    .pill-abierto {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: #15803d;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .pill-abierto { color: #4ade80; }
+
+    h1 { margin: 0 0 2px; font-size: 1.3rem; }
+    .sub { color: var(--muted); margin: 0 0 10px; font-size: 0.86rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1rem; color: var(--text); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 6px; margin-bottom: 3px; }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    input[readonly], select:disabled { opacity: 0.75; cursor: not-allowed; }
+    button {
+      margin-top: 10px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--secondary-btn); color: var(--text); margin-top: 6px; border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--secondary-hover); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #b91c1c;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      margin-top: 0;
+      padding: 4px 8px;
+      width: auto;
+      font-size: 0.78rem;
+    }
+    body:not(.light-theme) .btn-danger { color: #fca5a5; }
+    .btn-link {
+      width: auto;
+      margin-top: 0;
+      padding: 5px 10px;
+      background: rgba(37, 99, 235, 0.16);
+      color: #1d4ed8;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .btn-link { color: #93c5fd; }
+    .btn-small { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.84rem; }
+    .summary {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .warn { color: #d97706; font-weight: 600; }
+    body:not(.light-theme) .warn { color: #fbbf24; }
+    .ok { color: #16a34a; font-weight: 600; }
+    body:not(.light-theme) .ok { color: #4ade80; }
+    .error { color: var(--danger); font-size: 0.86rem; margin-top: 8px; min-height: 18px; }
+    .hidden { display: none !important; }
+    .ruta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.86rem; color: var(--muted); }
+    .nivel-header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .filtro-fecha-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .filtro-fecha-box label { margin: 0; font-size: 0.75rem; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+    .filtro-fecha-box input[type="date"] { width: auto; padding: 4px 7px; font-size: 0.8rem; }
+
+    .saldo-card-venta { border-color: rgba(59, 130, 246, 0.55) !important; }
+    .saldo-val-venta { color: #2563eb; }
+    body:not(.light-theme) .saldo-val-venta { color: #60a5fa; }
+    .saldo-card-com { border-color: rgba(245, 158, 11, 0.55) !important; }
+    .saldo-val-com { color: #d97706; }
+    body:not(.light-theme) .saldo-val-com { color: #fbbf24; }
+    .saldo-card-prem { border-color: rgba(239, 68, 68, 0.55) !important; }
+    .saldo-val-prem { color: #dc2626; }
+    body:not(.light-theme) .saldo-val-prem { color: #f87171; }
+    .saldo-card-final { border-color: rgba(34, 197, 94, 0.55) !important; }
+    .saldo-val-final { color: #16a34a; }
+    body:not(.light-theme) .saldo-val-final { color: #4ade80; }
+
+    .taq-report-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 8px;
+    }
+    .taq-filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .taq-filter-group select, .taq-filter-group input { width: auto; min-width: 190px; padding: 6px 10px; font-size: 0.85rem; }
+
+    .pill-anulado {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .pill-anulado { color: #fcd34d; }
+
+    .modal-ticket-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-ticket-dialog {
+      width: 100%;
+      max-width: 780px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+    .modal-ticket-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .btn-cerrar-modal-x {
+      width: auto;
+      margin-top: 0;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: var(--secondary-btn);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-cerrar-modal-x:hover { background: #ef4444; color: #ffffff; border-color: #ef4444; }
+    .jugada-ganadora-fila { background: rgba(239, 68, 68, 0.14); }
+    .jugada-ganadora-texto { color: #dc2626; font-weight: 800; }
+    body:not(.light-theme) .jugada-ganadora-texto { color: #f87171; }
+
+    .pos-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+    .pos-meta-group { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.86rem; }
+    .pos-kpi-group { display: flex; gap: 16px; align-items: center; }
+    .pos-kpi-label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .pos-kpi-val { font-size: 1.25rem; font-weight: 800; color: #16a34a; }
+    body:not(.light-theme) .pos-kpi-val { color: #4ade80; }
+
+    .pos-main-grid { display: grid; grid-template-columns: 330px 1fr 240px; gap: 12px; align-items: start; }
+    @media (max-width: 1080px) { .pos-main-grid { grid-template-columns: 280px 1fr; } }
+    @media (max-width: 820px) { .pos-main-grid { grid-template-columns: 1fr; } }
+
+    .left-animals-rail { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .left-rail-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .animals-vertical-list {
+      max-height: 560px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+    }
+    .animals-pano-grid {
+      max-height: 560px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+    }
+
+    .animal-tile-btn {
+      position: relative;
+      overflow: hidden;
+      margin: 0;
+      padding: 6px 5px;
+      border-radius: 7px;
+      border: 1px solid var(--tile-border);
+      background: var(--tile-bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 68px;
+    }
+    .animal-tile-btn:hover { background: var(--row-hover); border-color: #60a5fa; }
+    .animal-tile-btn.selected {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: #22c55e;
+      color: #bbf7d0;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.55);
+    }
+    .animal-tile-bg-art {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.24;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .animal-tile-bg-art svg { width: 82%; height: 82%; display: block; }
+    .animal-tile-img { display: none; }
+    .animal-tile-code {
+      position: relative;
+      z-index: 1;
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: #93c5fd;
+      line-height: 1.05;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    body.light-theme .animal-tile-code { text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9); }
+    .animal-tile-btn.selected .animal-tile-code { color: #4ade80; }
+    body.light-theme .animal-tile-btn.selected .animal-tile-code { color: #15803d; }
+
+    .animal-tile-name {
+      position: relative;
+      z-index: 1;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    body.light-theme .animal-tile-name { text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9); }
+
+    .draw-hour-row {
+      margin: 0;
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--tile-border);
+      background: var(--tile-bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .draw-hour-row:hover:not(:disabled) { background: var(--row-hover); border-color: #475569; }
+    .draw-hour-row.active-draw {
+      background: rgba(37, 99, 235, 0.28);
+      border-color: #60a5fa;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .right-pos-screen {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      height: 675px;
+      max-height: 78vh;
+    }
+    .capture-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .cap-field { display: flex; flex-direction: column; }
+    .cap-field label { margin: 0 0 3px; font-size: 0.76rem; font-weight: 700; }
+    .cap-field input, .cap-field select { margin: 0; height: 38px; font-size: 0.92rem; font-weight: 700; }
+    .input-num { width: 175px; }
+    .tripleta-slots-box { display: flex; align-items: center; gap: 6px; height: 38px; }
+    .tripleta-slot-input {
+      width: 58px !important;
+      height: 38px !important;
+      margin: 0 !important;
+      text-align: center;
+      font-weight: 800 !important;
+      padding: 6px 4px !important;
+    }
+    .tripleta-guion { font-weight: 800; color: var(--muted); user-select: none; }
+    .input-monto { width: 120px; }
+    .btn-add-pos { margin: 0; height: 38px; width: auto; padding: 0 16px; background: #22c55e; color: #052e16; font-size: 0.95rem; }
+    .btn-clr-pos {
+      margin: 0;
+      height: 38px;
+      width: auto;
+      padding: 0 12px;
+      background: var(--secondary-btn);
+      color: var(--text);
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+    }
+
+    .ticket-table-box {
+      flex: 1 1 auto;
+      min-height: 180px;
+      max-height: 340px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-dark);
+    }
+    .ticket-table-box th { background: var(--table-head); position: sticky; top: 0; z-index: 1; }
+    .pos-bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .pos-bottom-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-save-ticket { margin: 0; width: auto; padding: 10px 18px; background: #22c55e; color: #052e16; font-size: 0.95rem; }
+    .btn-wa-ticket { margin: 0; width: auto; padding: 10px 14px; background: #16a34a; color: #ffffff; font-size: 0.88rem; }
+    .ticket-saved-box {
+      margin-top: 10px;
+      background: var(--input-bg);
+      border: 1px solid #22c55e;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .print-ticket-slip { display: none; }
+    @media print {
+      @page { margin: 0; size: auto; }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        zoom: 100% !important;
+        transform: none !important;
+      }
+      body > *:not(#vistaPanel) { display: none !important; }
+      .container, .pos-main-grid, .right-pos-screen {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+      }
+      .topbar, .tabs, .pos-top-bar, .left-animals-rail, .capture-strip, .ticket-table-box, .pos-bottom-bar,
+      #avisoPos, #comprobanteGuardado, #cardDetalleTicket { display: none !important; }
+      .print-ticket-slip {
+        display: block !important;
+        position: static !important;
+        font-family: "Courier New", Consolas, monospace !important;
+        font-weight: 600 !important;
+        font-size: 8pt !important;
+        line-height: 1.24 !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        padding: 0 0 8px 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .slip-brand { font-weight: 700 !important; font-size: 8.5pt !important; text-align: left !important; }
+      .slip-meta { font-weight: 600 !important; font-size: 8pt !important; line-height: 1.22 !important; }
+      .slip-sep { border-top: 1px dashed #000000 !important; margin: 3px 0 !important; }
+      .slip-group { display: block !important; margin: 3px 0 4px !important; white-space: normal !important; }
+      .slip-draw-title { font-weight: 700 !important; font-size: 8pt !important; margin-bottom: 1px !important; }
+      .slip-plays { font-weight: 600 !important; font-size: 8pt !important; line-height: 1.24 !important; }
+      .slip-play-item { display: inline-block !important; white-space: nowrap !important; }
+      .slip-total { font-weight: 700 !important; font-size: 8.5pt !important; margin-top: 2px !important; }
+      .slip-footer { margin-top: 3px !important; font-weight: 600 !important; font-size: 7.5pt !important; line-height: 1.2 !important; }
+    }
+  </style>
+</head>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrativo - Apuesta VZLA v1.7</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --panel-dark: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --border: #334155;
+      --danger: #ef4444;
+      --active-tab: #2563eb;
+      --input-bg: #0f172a;
+      --row-hover: #1e293b;
+      --tile-bg: #131c31;
+      --tile-border: #243249;
+      --table-head: #162033;
+      --secondary-btn: #334155;
+      --secondary-hover: #475569;
+    }
+
+    body.light-theme {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --panel-dark: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --active-tab: #1d4ed8;
+      --input-bg: #ffffff;
+      --row-hover: #e2e8f0;
+      --tile-bg: #f8fafc;
+      --tile-border: #cbd5e1;
+      --table-head: #e2e8f0;
+      --secondary-btn: #e2e8f0;
+      --secondary-hover: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
+
+    body.light-theme .card[style*="background:#0f172a"],
+    body.light-theme .summary,
+    body.light-theme .capture-strip,
+    body.light-theme .filtro-fecha-box,
+    body.light-theme .ticket-saved-box,
+    body.light-theme .animal-tile-img {
+      background: #f8fafc !important;
+      color: var(--text);
+    }
+
+    body.light-theme .animal-tile-btn.selected {
+      background: rgba(22, 163, 74, 0.22);
+      border-color: #16a34a;
+      color: #052e16;
+    }
+
+    body.light-theme .animal-tile-code { color: #1d4ed8; }
+    body.light-theme .draw-hour-row.active-draw {
+      background: rgba(29, 78, 216, 0.16);
+      border-color: #1d4ed8;
+      color: #0f172a;
+    }
+
+    .container { max-width: 1280px; margin: 0 auto; }
+    .login-box {
+      max-width: 440px;
+      margin: 50px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 7px 14px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .tab-btn.active { background: var(--active-tab); color: #ffffff; border-color: var(--active-tab); }
+
+    .badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: #15803d;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .badge { color: #4ade80; }
+
+    .pill-cerrado {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.18);
+      color: #b91c1c;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .pill-cerrado { color: #fca5a5; }
+
+    .pill-abierto {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: #15803d;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .pill-abierto { color: #4ade80; }
+
+    h1 { margin: 0 0 2px; font-size: 1.3rem; }
+    .sub { color: var(--muted); margin: 0 0 10px; font-size: 0.86rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1rem; color: var(--text); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 6px; margin-bottom: 3px; }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    input[readonly], select:disabled { opacity: 0.75; cursor: not-allowed; }
+    button {
+      margin-top: 10px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--secondary-btn); color: var(--text); margin-top: 6px; border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--secondary-hover); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #b91c1c;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      margin-top: 0;
+      padding: 4px 8px;
+      width: auto;
+      font-size: 0.78rem;
+    }
+    body:not(.light-theme) .btn-danger { color: #fca5a5; }
+    .btn-link {
+      width: auto;
+      margin-top: 0;
+      padding: 5px 10px;
+      background: rgba(37, 99, 235, 0.16);
+      color: #1d4ed8;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .btn-link { color: #93c5fd; }
+    .btn-small { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.84rem; }
+    .summary {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .warn { color: #d97706; font-weight: 600; }
+    body:not(.light-theme) .warn { color: #fbbf24; }
+    .ok { color: #16a34a; font-weight: 600; }
+    body:not(.light-theme) .ok { color: #4ade80; }
+    .error { color: var(--danger); font-size: 0.86rem; margin-top: 8px; min-height: 18px; }
+    .hidden { display: none !important; }
+    .ruta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.86rem; color: var(--muted); }
+    .nivel-header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .filtro-fecha-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .filtro-fecha-box label { margin: 0; font-size: 0.75rem; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+    .filtro-fecha-box input[type="date"] { width: auto; padding: 4px 7px; font-size: 0.8rem; }
+
+    .saldo-card-venta { border-color: rgba(59, 130, 246, 0.55) !important; }
+    .saldo-val-venta { color: #2563eb; }
+    body:not(.light-theme) .saldo-val-venta { color: #60a5fa; }
+    .saldo-card-com { border-color: rgba(245, 158, 11, 0.55) !important; }
+    .saldo-val-com { color: #d97706; }
+    body:not(.light-theme) .saldo-val-com { color: #fbbf24; }
+    .saldo-card-prem { border-color: rgba(239, 68, 68, 0.55) !important; }
+    .saldo-val-prem { color: #dc2626; }
+    body:not(.light-theme) .saldo-val-prem { color: #f87171; }
+    .saldo-card-final { border-color: rgba(34, 197, 94, 0.55) !important; }
+    .saldo-val-final { color: #16a34a; }
+    body:not(.light-theme) .saldo-val-final { color: #4ade80; }
+
+    .taq-report-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 8px;
+    }
+    .taq-filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .taq-filter-group select, .taq-filter-group input { width: auto; min-width: 190px; padding: 6px 10px; font-size: 0.85rem; }
+
+    .pill-anulado {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .pill-anulado { color: #fcd34d; }
+
+    .modal-ticket-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-ticket-dialog {
+      width: 100%;
+      max-width: 780px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+    .modal-ticket-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .btn-cerrar-modal-x {
+      width: auto;
+      margin-top: 0;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: var(--secondary-btn);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-cerrar-modal-x:hover { background: #ef4444; color: #ffffff; border-color: #ef4444; }
+    .jugada-ganadora-fila { background: rgba(239, 68, 68, 0.14); }
+    .jugada-ganadora-texto { color: #dc2626; font-weight: 800; }
+    body:not(.light-theme) .jugada-ganadora-texto { color: #f87171; }
+
+    .pos-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+    .pos-meta-group { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.86rem; }
+    .pos-kpi-group { display: flex; gap: 16px; align-items: center; }
+    .pos-kpi-label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .pos-kpi-val { font-size: 1.25rem; font-weight: 800; color: #16a34a; }
+    body:not(.light-theme) .pos-kpi-val { color: #4ade80; }
+
+    .pos-main-grid { display: grid; grid-template-columns: 330px 1fr 240px; gap: 12px; align-items: start; }
+    @media (max-width: 1080px) { .pos-main-grid { grid-template-columns: 280px 1fr; } }
+    @media (max-width: 820px) { .pos-main-grid { grid-template-columns: 1fr; } }
+
+    .left-animals-rail { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .left-rail-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .animals-vertical-list {
+      max-height: 560px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+    }
+    .animals-pano-grid {
+      max-height: 560px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+    }
+
+    .animal-tile-btn {
+      position: relative;
+      overflow: hidden;
+      margin: 0;
+      padding: 6px 5px;
+      border-radius: 7px;
+      border: 1px solid var(--tile-border);
+      background: var(--tile-bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 68px;
+    }
+    .animal-tile-btn:hover { background: var(--row-hover); border-color: #60a5fa; }
+    .animal-tile-btn.selected {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: #22c55e;
+      color: #bbf7d0;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.55);
+    }
+    .animal-tile-bg-art {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.24;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .animal-tile-bg-art svg { width: 82%; height: 82%; display: block; }
+    .animal-tile-img { display: none; }
+    .animal-tile-code {
+      position: relative;
+      z-index: 1;
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: #93c5fd;
+      line-height: 1.05;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    body.light-theme .animal-tile-code { text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9); }
+    .animal-tile-btn.selected .animal-tile-code { color: #4ade80; }
+    body.light-theme .animal-tile-btn.selected .animal-tile-code { color: #15803d; }
+
+    .animal-tile-name {
+      position: relative;
+      z-index: 1;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    body.light-theme .animal-tile-name { text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9); }
+
+    .draw-hour-row {
+      margin: 0;
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--tile-border);
+      background: var(--tile-bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .draw-hour-row:hover:not(:disabled) { background: var(--row-hover); border-color: #475569; }
+    .draw-hour-row.active-draw {
+      background: rgba(37, 99, 235, 0.28);
+      border-color: #60a5fa;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .right-pos-screen {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      height: 675px;
+      max-height: 78vh;
+    }
+    .capture-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .cap-field { display: flex; flex-direction: column; }
+    .cap-field label { margin: 0 0 3px; font-size: 0.76rem; font-weight: 700; }
+    .cap-field input, .cap-field select { margin: 0; height: 38px; font-size: 0.92rem; font-weight: 700; }
+    .input-num { width: 175px; }
+    .tripleta-slots-box { display: flex; align-items: center; gap: 6px; height: 38px; }
+    .tripleta-slot-input {
+      width: 58px !important;
+      height: 38px !important;
+      margin: 0 !important;
+      text-align: center;
+      font-weight: 800 !important;
+      padding: 6px 4px !important;
+    }
+    .tripleta-guion { font-weight: 800; color: var(--muted); user-select: none; }
+    .input-monto { width: 120px; }
+    .btn-add-pos { margin: 0; height: 38px; width: auto; padding: 0 16px; background: #22c55e; color: #052e16; font-size: 0.95rem; }
+    .btn-clr-pos {
+      margin: 0;
+      height: 38px;
+      width: auto;
+      padding: 0 12px;
+      background: var(--secondary-btn);
+      color: var(--text);
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+    }
+
+    .ticket-table-box {
+      flex: 1 1 auto;
+      min-height: 180px;
+      max-height: 340px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-dark);
+    }
+    .ticket-table-box th { background: var(--table-head); position: sticky; top: 0; z-index: 1; }
+    .pos-bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .pos-bottom-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-save-ticket { margin: 0; width: auto; padding: 10px 18px; background: #22c55e; color: #052e16; font-size: 0.95rem; }
+    .btn-wa-ticket { margin: 0; width: auto; padding: 10px 14px; background: #16a34a; color: #ffffff; font-size: 0.88rem; }
+    .ticket-saved-box {
+      margin-top: 10px;
+      background: var(--input-bg);
+      border: 1px solid #22c55e;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .print-ticket-slip { display: none; }
+    @media print {
+      @page { margin: 0; size: auto; }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        zoom: 100% !important;
+        transform: none !important;
+      }
+      body > *:not(#vistaPanel) { display: none !important; }
+      .container, .pos-main-grid, .right-pos-screen {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+      }
+      .topbar, .tabs, .pos-top-bar, .left-animals-rail, .capture-strip, .ticket-table-box, .pos-bottom-bar,
+      #avisoPos, #comprobanteGuardado, #cardDetalleTicket { display: none !important; }
+      .print-ticket-slip {
+        display: block !important;
+        position: static !important;
+        font-family: "Courier New", Consolas, monospace !important;
+        font-weight: 600 !important;
+        font-size: 8pt !important;
+        line-height: 1.24 !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        padding: 0 0 8px 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .slip-brand { font-weight: 700 !important; font-size: 8.5pt !important; text-align: left !important; }
+      .slip-meta { font-weight: 600 !important; font-size: 8pt !important; line-height: 1.22 !important; }
+      .slip-sep { border-top: 1px dashed #000000 !important; margin: 3px 0 !important; }
+      .slip-group { display: block !important; margin: 3px 0 4px !important; white-space: normal !important; }
+      .slip-draw-title { font-weight: 700 !important; font-size: 8pt !important; margin-bottom: 1px !important; }
+      .slip-plays { font-weight: 600 !important; font-size: 8pt !important; line-height: 1.24 !important; }
+      .slip-play-item { display: inline-block !important; white-space: nowrap !important; }
+      .slip-total { font-weight: 700 !important; font-size: 8.5pt !important; margin-top: 2px !important; }
+      .slip-footer { margin-top: 3px !important; font-weight: 600 !important; font-size: 7.5pt !important; line-height: 1.2 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="vistaLogin" class="login-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <h1 style="margin:0;">APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.7</span></h1>
       <button class="btn-tema-toggle btn-link" type="button" style="margin-top:0;">Modo Claro</button>
     </div>
     <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
@@ -618,7 +1829,7 @@
   <div id="vistaPanel" class="container hidden">
     <div class="topbar">
       <div>
-        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.6</span></h1>
+        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.7</span></h1>
         <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -659,13 +1870,16 @@
       <div class="card">
         <div class="taq-report-toolbar">
           <h2 id="tituloTablaDrill" style="margin:0;">Elementos del Nivel</h2>
-          <div id="filtroTicketsTaquillaBox" class="taq-filter-group hidden">
-            <label for="filtroTicketsTaquillaSelect" style="margin:0; font-size:0.78rem; color:var(--muted);">Relación de tickets:</label>
-            <select id="filtroTicketsTaquillaSelect">
-              <option value="TODOS">Tickets vendidos (todos)</option>
-              <option value="GANADORES">Solo tickets ganadores</option>
-              <option value="ANULADOS">Solo tickets anulados</option>
-            </select>
+          <div class="taq-filter-group">
+            <input id="busquedaDrillInput" type="search" placeholder="Buscar código, nombre, ticket..." autocomplete="off" />
+            <div id="filtroTicketsTaquillaBox" class="taq-filter-group hidden">
+              <label for="filtroTicketsTaquillaSelect" style="margin:0; font-size:0.78rem; color:var(--muted);">Relación de tickets:</label>
+              <select id="filtroTicketsTaquillaSelect">
+                <option value="TODOS">Tickets vendidos (todos)</option>
+                <option value="GANADORES">Solo tickets ganadores</option>
+                <option value="ANULADOS">Solo tickets anulados</option>
+              </select>
+            </div>
           </div>
         </div>
         <table>
@@ -698,6 +1912,7 @@
         </div>
       </div>
     </div>
+
     <div id="seccionUsuarios" class="hidden">
       <div class="grid">
         <div class="card">
@@ -749,7 +1964,12 @@
       </div>
 
       <div class="card">
-        <h2>Usuarios y Taquillas en tu Alcance</h2>
+        <div class="taq-report-toolbar">
+          <h2 style="margin:0;">Usuarios y Taquillas en tu Alcance</h2>
+          <div class="taq-filter-group">
+            <input id="busquedaUsuariosInput" type="search" placeholder="Filtrar código, nombre, rol, superior..." autocomplete="off" />
+          </div>
+        </div>
         <table>
           <thead>
             <tr>
@@ -935,7 +2155,7 @@
             </div>
             <div class="cap-field">
               <label for="montoInput">Monto</label>
-              <input id="montoInput" class="input-monto" type="number" min="1" step="1" placeholder="Monto" />
+              <input id="montoInput" class="input-monto" type="number" min="1" step="1" value="50" placeholder="Monto" />
             </div>
             <button id="btnAgregarJugada" class="btn-add-pos" type="button">+ Agregar</button>
             <button id="btnLimpiarSeleccion" class="btn-clr-pos" type="button">Limpiar</button>
@@ -991,7 +2211,1009 @@
       <div id="printTicketSlip" class="print-ticket-slip"></div>
     </div>
   </div>
-  <script>
+  <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrativo - Apuesta VZLA v1.7</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --panel-dark: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --border: #334155;
+      --danger: #ef4444;
+      --active-tab: #2563eb;
+      --input-bg: #0f172a;
+      --row-hover: #1e293b;
+      --tile-bg: #131c31;
+      --tile-border: #243249;
+      --table-head: #162033;
+      --secondary-btn: #334155;
+      --secondary-hover: #475569;
+    }
+
+    body.light-theme {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --panel-dark: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --active-tab: #1d4ed8;
+      --input-bg: #ffffff;
+      --row-hover: #e2e8f0;
+      --tile-bg: #f8fafc;
+      --tile-border: #cbd5e1;
+      --table-head: #e2e8f0;
+      --secondary-btn: #e2e8f0;
+      --secondary-hover: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
+
+    body.light-theme .card[style*="background:#0f172a"],
+    body.light-theme .summary,
+    body.light-theme .capture-strip,
+    body.light-theme .filtro-fecha-box,
+    body.light-theme .ticket-saved-box,
+    body.light-theme .animal-tile-img {
+      background: #f8fafc !important;
+      color: var(--text);
+    }
+
+    body.light-theme .animal-tile-btn.selected {
+      background: rgba(22, 163, 74, 0.22);
+      border-color: #16a34a;
+      color: #052e16;
+    }
+
+    body.light-theme .animal-tile-code { color: #1d4ed8; }
+    body.light-theme .draw-hour-row.active-draw {
+      background: rgba(29, 78, 216, 0.16);
+      border-color: #1d4ed8;
+      color: #0f172a;
+    }
+
+    .container { max-width: 1280px; margin: 0 auto; }
+    .login-box {
+      max-width: 440px;
+      margin: 50px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      width: auto;
+      margin-top: 0;
+      padding: 7px 14px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .tab-btn.active { background: var(--active-tab); color: #ffffff; border-color: var(--active-tab); }
+
+    .badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: #15803d;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .badge { color: #4ade80; }
+
+    .pill-cerrado {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.18);
+      color: #b91c1c;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .pill-cerrado { color: #fca5a5; }
+
+    .pill-abierto {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: #15803d;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .pill-abierto { color: #4ade80; }
+
+    h1 { margin: 0 0 2px; font-size: 1.3rem; }
+    .sub { color: var(--muted); margin: 0 0 10px; font-size: 0.86rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1rem; color: var(--text); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 6px; margin-bottom: 3px; }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    input[readonly], select:disabled { opacity: 0.75; cursor: not-allowed; }
+    button {
+      margin-top: 10px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--secondary-btn); color: var(--text); margin-top: 6px; border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--secondary-hover); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #b91c1c;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      margin-top: 0;
+      padding: 4px 8px;
+      width: auto;
+      font-size: 0.78rem;
+    }
+    body:not(.light-theme) .btn-danger { color: #fca5a5; }
+    .btn-link {
+      width: auto;
+      margin-top: 0;
+      padding: 5px 10px;
+      background: rgba(37, 99, 235, 0.16);
+      color: #1d4ed8;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .btn-link { color: #93c5fd; }
+    .btn-small { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.84rem; }
+    .summary {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .warn { color: #d97706; font-weight: 600; }
+    body:not(.light-theme) .warn { color: #fbbf24; }
+    .ok { color: #16a34a; font-weight: 600; }
+    body:not(.light-theme) .ok { color: #4ade80; }
+    .error { color: var(--danger); font-size: 0.86rem; margin-top: 8px; min-height: 18px; }
+    .hidden { display: none !important; }
+    .ruta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.86rem; color: var(--muted); }
+    .nivel-header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .filtro-fecha-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .filtro-fecha-box label { margin: 0; font-size: 0.75rem; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+    .filtro-fecha-box input[type="date"] { width: auto; padding: 4px 7px; font-size: 0.8rem; }
+
+    .saldo-card-venta { border-color: rgba(59, 130, 246, 0.55) !important; }
+    .saldo-val-venta { color: #2563eb; }
+    body:not(.light-theme) .saldo-val-venta { color: #60a5fa; }
+    .saldo-card-com { border-color: rgba(245, 158, 11, 0.55) !important; }
+    .saldo-val-com { color: #d97706; }
+    body:not(.light-theme) .saldo-val-com { color: #fbbf24; }
+    .saldo-card-prem { border-color: rgba(239, 68, 68, 0.55) !important; }
+    .saldo-val-prem { color: #dc2626; }
+    body:not(.light-theme) .saldo-val-prem { color: #f87171; }
+    .saldo-card-final { border-color: rgba(34, 197, 94, 0.55) !important; }
+    .saldo-val-final { color: #16a34a; }
+    body:not(.light-theme) .saldo-val-final { color: #4ade80; }
+
+    .taq-report-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 8px;
+    }
+    .taq-filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .taq-filter-group select, .taq-filter-group input { width: auto; min-width: 190px; padding: 6px 10px; font-size: 0.85rem; }
+
+    .pill-anulado {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    body:not(.light-theme) .pill-anulado { color: #fcd34d; }
+
+    .modal-ticket-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-ticket-dialog {
+      width: 100%;
+      max-width: 780px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+    .modal-ticket-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .btn-cerrar-modal-x {
+      width: auto;
+      margin-top: 0;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: var(--secondary-btn);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-cerrar-modal-x:hover { background: #ef4444; color: #ffffff; border-color: #ef4444; }
+    .jugada-ganadora-fila { background: rgba(239, 68, 68, 0.14); }
+    .jugada-ganadora-texto { color: #dc2626; font-weight: 800; }
+    body:not(.light-theme) .jugada-ganadora-texto { color: #f87171; }
+
+    .pos-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+    .pos-meta-group { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.86rem; }
+    .pos-kpi-group { display: flex; gap: 16px; align-items: center; }
+    .pos-kpi-label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .pos-kpi-val { font-size: 1.25rem; font-weight: 800; color: #16a34a; }
+    body:not(.light-theme) .pos-kpi-val { color: #4ade80; }
+
+    .pos-main-grid { display: grid; grid-template-columns: 330px 1fr 240px; gap: 12px; align-items: start; }
+    @media (max-width: 1080px) { .pos-main-grid { grid-template-columns: 280px 1fr; } }
+    @media (max-width: 820px) { .pos-main-grid { grid-template-columns: 1fr; } }
+
+    .left-animals-rail { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .left-rail-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .animals-vertical-list {
+      max-height: 560px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+    }
+    .animals-pano-grid {
+      max-height: 560px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+    }
+
+    .animal-tile-btn {
+      position: relative;
+      overflow: hidden;
+      margin: 0;
+      padding: 6px 5px;
+      border-radius: 7px;
+      border: 1px solid var(--tile-border);
+      background: var(--tile-bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 68px;
+    }
+    .animal-tile-btn:hover { background: var(--row-hover); border-color: #60a5fa; }
+    .animal-tile-btn.selected {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: #22c55e;
+      color: #bbf7d0;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.55);
+    }
+    .animal-tile-bg-art {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.24;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .animal-tile-bg-art svg { width: 82%; height: 82%; display: block; }
+    .animal-tile-img { display: none; }
+    .animal-tile-code {
+      position: relative;
+      z-index: 1;
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: #93c5fd;
+      line-height: 1.05;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    body.light-theme .animal-tile-code { text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9); }
+    .animal-tile-btn.selected .animal-tile-code { color: #4ade80; }
+    body.light-theme .animal-tile-btn.selected .animal-tile-code { color: #15803d; }
+
+    .animal-tile-name {
+      position: relative;
+      z-index: 1;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    body.light-theme .animal-tile-name { text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9); }
+
+    .draw-hour-row {
+      margin: 0;
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--tile-border);
+      background: var(--tile-bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .draw-hour-row:hover:not(:disabled) { background: var(--row-hover); border-color: #475569; }
+    .draw-hour-row.active-draw {
+      background: rgba(37, 99, 235, 0.28);
+      border-color: #60a5fa;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .right-pos-screen {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      height: 675px;
+      max-height: 78vh;
+    }
+    .capture-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .cap-field { display: flex; flex-direction: column; }
+    .cap-field label { margin: 0 0 3px; font-size: 0.76rem; font-weight: 700; }
+    .cap-field input, .cap-field select { margin: 0; height: 38px; font-size: 0.92rem; font-weight: 700; }
+    .input-num { width: 175px; }
+    .tripleta-slots-box { display: flex; align-items: center; gap: 6px; height: 38px; }
+    .tripleta-slot-input {
+      width: 58px !important;
+      height: 38px !important;
+      margin: 0 !important;
+      text-align: center;
+      font-weight: 800 !important;
+      padding: 6px 4px !important;
+    }
+    .tripleta-guion { font-weight: 800; color: var(--muted); user-select: none; }
+    .input-monto { width: 120px; }
+    .btn-add-pos { margin: 0; height: 38px; width: auto; padding: 0 16px; background: #22c55e; color: #052e16; font-size: 0.95rem; }
+    .btn-clr-pos {
+      margin: 0;
+      height: 38px;
+      width: auto;
+      padding: 0 12px;
+      background: var(--secondary-btn);
+      color: var(--text);
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+    }
+
+    .ticket-table-box {
+      flex: 1 1 auto;
+      min-height: 180px;
+      max-height: 340px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-dark);
+    }
+    .ticket-table-box th { background: var(--table-head); position: sticky; top: 0; z-index: 1; }
+    .pos-bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .pos-bottom-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-save-ticket { margin: 0; width: auto; padding: 10px 18px; background: #22c55e; color: #052e16; font-size: 0.95rem; }
+    .btn-wa-ticket { margin: 0; width: auto; padding: 10px 14px; background: #16a34a; color: #ffffff; font-size: 0.88rem; }
+    .ticket-saved-box {
+      margin-top: 10px;
+      background: var(--input-bg);
+      border: 1px solid #22c55e;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .print-ticket-slip { display: none; }
+    @media print {
+      @page { margin: 0; size: auto; }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        zoom: 100% !important;
+        transform: none !important;
+      }
+      body > *:not(#vistaPanel) { display: none !important; }
+      .container, .pos-main-grid, .right-pos-screen {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+      }
+      .topbar, .tabs, .pos-top-bar, .left-animals-rail, .capture-strip, .ticket-table-box, .pos-bottom-bar,
+      #avisoPos, #comprobanteGuardado, #cardDetalleTicket { display: none !important; }
+      .print-ticket-slip {
+        display: block !important;
+        position: static !important;
+        font-family: "Courier New", Consolas, monospace !important;
+        font-weight: 600 !important;
+        font-size: 8pt !important;
+        line-height: 1.24 !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        padding: 0 0 8px 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .slip-brand { font-weight: 700 !important; font-size: 8.5pt !important; text-align: left !important; }
+      .slip-meta { font-weight: 600 !important; font-size: 8pt !important; line-height: 1.22 !important; }
+      .slip-sep { border-top: 1px dashed #000000 !important; margin: 3px 0 !important; }
+      .slip-group { display: block !important; margin: 3px 0 4px !important; white-space: normal !important; }
+      .slip-draw-title { font-weight: 700 !important; font-size: 8pt !important; margin-bottom: 1px !important; }
+      .slip-plays { font-weight: 600 !important; font-size: 8pt !important; line-height: 1.24 !important; }
+      .slip-play-item { display: inline-block !important; white-space: nowrap !important; }
+      .slip-total { font-weight: 700 !important; font-size: 8.5pt !important; margin-top: 2px !important; }
+      .slip-footer { margin-top: 3px !important; font-weight: 600 !important; font-size: 7.5pt !important; line-height: 1.2 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="vistaLogin" class="login-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <h1 style="margin:0;">APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.7</span></h1>
+      <button class="btn-tema-toggle btn-link" type="button" style="margin-top:0;">Modo Claro</button>
+    </div>
+    <p class="sub">Ingresa tu usuario y clave para abrir tu sesión.</p>
+    <label for="usuarioLoginInput">Usuario / Código</label>
+    <input id="usuarioLoginInput" type="text" placeholder="Ej: SUPER2026, ADMIN1, SUB1, TAQ1" autocomplete="username" />
+    <label for="claveInput">Clave de acceso</label>
+    <input id="claveInput" type="password" placeholder="Escribe tu clave" autocomplete="current-password" />
+    <div id="errorClave" class="error"></div>
+    <button id="btnEntrar" type="button">Entrar</button>
+    <div class="summary" style="font-size: 0.8rem;">
+      <strong>Claves de prueba:</strong><br/>
+      - Superadministrador: <strong>SUPER2026</strong><br/>
+      - Administrativo 1: <strong>ADMIN1</strong><br/>
+      - Subadministrativo 1: <strong>SUB1</strong><br/>
+      - Taquilla 1: <strong>TAQ1</strong>
+    </div>
+  </div>
+
+  <div id="vistaPanel" class="container hidden">
+    <div class="topbar">
+      <div>
+        <h1>APUESTA VZLA <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">v1.7</span></h1>
+        <p id="alcanceTexto" class="sub" style="margin-bottom: 0;"></p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span id="rolBadge" class="badge">TAQUILLA</span>
+        <button class="btn-tema-toggle btn-link" type="button">Modo Claro</button>
+        <button id="btnExportarJson" class="btn-link" type="button">Respaldar JSON</button>
+        <button id="btnImportarJson" class="btn-link" type="button">Restaurar JSON</button>
+        <input id="inputRestaurarJson" type="file" accept="application/json,.json" class="hidden" />
+        <button id="btnSalir" class="btn-secondary btn-small" type="button">Salir</button>
+      </div>
+    </div>
+
+    <div id="barraTabs" class="tabs">
+      <button id="tabJerarquia" class="tab-btn active" type="button">Administrativo</button>
+      <button id="tabUsuarios" class="tab-btn" type="button">Taquillas y Usuarios</button>
+      <button id="tabSorteos" class="tab-btn hidden" type="button">Sorteos y Premiar</button>
+      <button id="tabJugadas" class="tab-btn" type="button">Taquilla / Venta</button>
+    </div>
+
+    <div id="seccionJerarquia">
+      <div class="card">
+        <div class="nivel-header-row">
+          <h2 id="tituloNivelActual" style="margin:0;">Resumen del Nivel</h2>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <div id="filtroFechaBox" class="filtro-fecha-box">
+              <label for="fechaDesdeInput">Desde <input id="fechaDesdeInput" type="date" /></label>
+              <label for="fechaHastaInput">Hasta <input id="fechaHastaInput" type="date" /></label>
+              <button id="btnFiltrarFecha" class="btn-link" type="button">Filtrar</button>
+              <button id="btnLimpiarFecha" class="btn-secondary btn-small" style="margin-top:0; padding:4px 8px; font-size:0.76rem;" type="button">Todo</button>
+            </div>
+            <button id="btnReiniciarDrill" class="btn-link" type="button">Volver al Inicio del Nivel</button>
+          </div>
+        </div>
+        <div id="rutaDrill" class="ruta-bar" style="margin-top:8px;"></div>
+        <div id="resumenNivelGrid" class="grid" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="card">
+        <div class="taq-report-toolbar">
+          <h2 id="tituloTablaDrill" style="margin:0;">Elementos del Nivel</h2>
+          <div class="taq-filter-group">
+            <input id="busquedaDrillInput" type="search" placeholder="Buscar código, nombre, ticket..." autocomplete="off" />
+            <div id="filtroTicketsTaquillaBox" class="taq-filter-group hidden">
+              <label for="filtroTicketsTaquillaSelect" style="margin:0; font-size:0.78rem; color:var(--muted);">Relación de tickets:</label>
+              <select id="filtroTicketsTaquillaSelect">
+                <option value="TODOS">Tickets vendidos (todos)</option>
+                <option value="GANADORES">Solo tickets ganadores</option>
+                <option value="ANULADOS">Solo tickets anulados</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <table>
+          <thead id="theadDrill"></thead>
+          <tbody id="tbodyDrill"></tbody>
+        </table>
+      </div>
+
+      <div id="cardDetalleTicket" class="modal-ticket-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloDetalleTicket">
+        <div class="modal-ticket-dialog">
+          <div class="modal-ticket-header">
+            <h2 id="tituloDetalleTicket" style="margin:0;">Detalle de Jugadas del Ticket</h2>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div id="accionesModalTicket"></div>
+              <button id="btnCerrarModalTicket" class="btn-cerrar-modal-x" type="button" title="Cerrar ventana">X</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Modalidad</th>
+                <th>Sorteo</th>
+                <th>Jugada</th>
+                <th>Monto</th>
+                <th>Premio Liq.</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDetalleTicket"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="seccionUsuarios" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h2 id="tituloCrearUsuario">Crear Usuario</h2>
+          <p id="subCrearUsuario" class="sub">Crea un usuario dentro de tu alcance jerárquico.</p>
+          <label for="nuevoCodigo">Código de usuario</label>
+          <input id="nuevoCodigo" type="text" placeholder="Ej: ADMIN2, SUB2, TAQ2" />
+          <label for="nuevoNombre">Nombre visible</label>
+          <input id="nuevoNombre" type="text" placeholder="Ej: Taquilla Central" />
+          <label for="nuevoRol">Tipo de usuario</label>
+          <select id="nuevoRol"></select>
+          <label for="nuevoSuperior">Superior asignado</label>
+          <select id="nuevoSuperior"></select>
+          <label for="nuevaClave">Clave inicial</label>
+          <input id="nuevaClave" type="text" placeholder="Ej: 1234" />
+          <label for="nuevaComision">Comisión (%)</label>
+          <input id="nuevaComision" type="number" min="0" max="100" step="0.5" value="5" />
+          <label id="labelParticipaUsuario" for="nuevaParticipa">Participa en utilidad / pérdida (%)</label>
+          <input id="nuevaParticipa" type="number" min="0" max="100" step="0.5" value="0" />
+          <label for="nuevoLimite">Límite de apuesta por jugada</label>
+          <input id="nuevoLimite" type="number" min="1" step="1" value="500" />
+          <button id="btnCrearUsuario" type="button">Guardar Usuario</button>
+          <button id="btnCancelarEdicionUsuario" class="btn-secondary hidden" type="button">Cancelar Edición</button>
+          <div id="msgUsuario" class="error"></div>
+        </div>
+
+        <div id="cardTopesGlobales" class="card hidden">
+          <h2>Topes Globales de Banca (Superadmin)</h2>
+          <p class="sub">Define reglas base del sistema de apuestas.</p>
+          <label for="nombreBancaInput">Nombre de Banca</label>
+          <input id="nombreBancaInput" type="text" value="APUESTA VZLA" />
+          <label for="maxComisionInput">Comisión máxima permitida (%)</label>
+          <input id="maxComisionInput" type="number" min="0" max="100" step="0.5" value="16" />
+          <label for="maxParticipaInput">Participación máxima permitida (%)</label>
+          <input id="maxParticipaInput" type="number" min="0" max="100" step="0.5" value="100" />
+          <label for="maxLimiteApuestaInput">Límite máximo por jugada ($)</label>
+          <input id="maxLimiteApuestaInput" type="number" min="1" step="1" value="10000" />
+          <label for="cupoMinAnimalInput">Cupo mínimo por animalito ($)</label>
+          <input id="cupoMinAnimalInput" type="number" min="1" step="1" value="50" />
+          <label for="cupoMaxAnimalInput">Cupo máximo por animalito ($)</label>
+          <input id="cupoMaxAnimalInput" type="number" min="1" step="1" value="10000" />
+          <label for="minutosAnularInput">Minutos límite para anular ticket</label>
+          <input id="minutosAnularInput" type="number" min="1" max="120" step="1" value="5" />
+          <label for="multiplicadorGlobalInput">Pago base por acierto animalito (veces)</label>
+          <input id="multiplicadorGlobalInput" type="number" min="1" step="0.5" value="30" />
+          <button id="btnGuardarTopes" type="button">Guardar Topes Globales</button>
+          <div id="msgTopes" class="error"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="taq-report-toolbar">
+          <h2 style="margin:0;">Usuarios y Taquillas en tu Alcance</h2>
+          <div class="taq-filter-group">
+            <input id="busquedaUsuariosInput" type="search" placeholder="Filtrar código, nombre, rol, superior..." autocomplete="off" />
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nombre</th>
+              <th>Rol</th>
+              <th>Superior</th>
+              <th>Comisión</th>
+              <th>Participa</th>
+              <th>Límite</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyUsuarios"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="seccionSorteos" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>Premiar Sorteo (Superadmin)</h2>
+          <p class="sub">Selecciona fecha, sorteo, hora y animalito o comodín ganador (incluye doble verificación sugerida y control manual).</p>
+          <label for="fechaPremioInput">Fecha del sorteo</label>
+          <input id="fechaPremioInput" type="date" />
+          <label for="filtroNombreSorteoPremioSelect">Filtrar sorteo por nombre</label>
+          <select id="filtroNombreSorteoPremioSelect">
+            <option value="TODOS">Todos los sorteos</option>
+          </select>
+          <label for="sorteoPremioSelect">Sorteo / Hora a premiar</label>
+          <select id="sorteoPremioSelect"></select>
+          <label for="animalGanadorSelect">Animalito / Figura Ganadora</label>
+          <select id="animalGanadorSelect"></select>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-size:0.84rem; color:var(--text);">
+            <input id="chkPremiarTripletas" type="checkbox" checked style="width:auto; margin:0;" />
+            Evaluar y premiar Tripletas automáticamente (según configuración)
+          </label>
+          <button id="btnPremiarSorteo" type="button">Premiar Sorteo</button>
+          <button id="btnAnularPremioSorteo" class="btn-secondary" type="button">Anular Resultado (Premio 0)</button>
+          <div id="msgPremio" class="summary">Selecciona la fecha, el sorteo y el animalito ganador.</div>
+        </div>
+
+        <div class="card">
+          <h2>Agregar Sorteo de Animalitos</h2>
+          <p class="sub">Cada sorteo cierra automáticamente <strong>5 minutos antes</strong>. Configura orden, paño, comodines y tripletas.</p>
+          <label for="nuevoSorteoNombre">Nombre del Sorteo</label>
+          <input id="nuevoSorteoNombre" type="text" placeholder="Ej: Lotto Activo, SelvaPlus Millonario" />
+          <label for="nuevoSorteoOrden">Orden / Prioridad (1 = primero)</label>
+          <input id="nuevoSorteoOrden" type="number" min="1" step="1" value="1" />
+          <label for="nuevoSorteoHora">Hora del Sorteo</label>
+          <input id="nuevoSorteoHora" type="time" value="08:00" />
+          <label for="nuevoSorteoPago">Pago Base por Sorteo (veces)</label>
+          <input id="nuevoSorteoPago" type="number" min="1" step="0.5" value="30" />
+          <label for="nuevoSorteoPano">Paño / Cantidad de Animalitos</label>
+          <select id="nuevoSorteoPano">
+            <option value="ESTANDAR_36">Estándar (00, 0 al 36 · 38 fig.)</option>
+            <option value="GUACHARO_75">Guácharo (0 al 75 · 76 fig.)</option>
+            <option value="GUACHARITO_99">Guacharito (0 al 99 · 100 fig.)</option>
+            <option value="MONJE_75">Monje (00, 0 al 75 · 77 fig.)</option>
+            <option value="CENTENA_PLUS_99">Centena Plus (000, 00, 0 al 99 · 102 fig.)</option>
+            <option value="SELVAPLUS_103">SelvaPlus Millonario (0, 00, 01-99 + A, B · 103 fig.)</option>
+          </select>
+          <label for="nuevoSorteoNombrePano">Nombre Personalizado del Paño (opcional)</label>
+          <input id="nuevoSorteoNombrePano" type="text" placeholder="Ej: SelvaPlus Millonario 103 fig." />
+          <label for="nuevoSorteoComodines">Comodines extra en este sorteo</label>
+          <select id="nuevoSorteoComodines">
+            <option value="0">Sin comodines extra</option>
+            <option value="1">1 comodín (A)</option>
+            <option value="2">2 comodines (A y B)</option>
+          </select>
+          <div class="grid" style="grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 8px; margin-bottom: 0;">
+            <div>
+              <label for="nuevoSorteoPagoComodinA">Pago Comodín A (veces)</label>
+              <input id="nuevoSorteoPagoComodinA" type="number" min="0" step="0.5" value="160" />
+            </div>
+            <div>
+              <label for="nuevoSorteoPagoComodinB">Pago Comodín B (veces)</label>
+              <input id="nuevoSorteoPagoComodinB" type="number" min="0" step="0.5" value="200" />
+            </div>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-size:0.84rem; color:var(--text);">
+            <input id="nuevoSorteoTripletaActiva" type="checkbox" checked style="width:auto; margin:0;" />
+            Habilitar Tripleta en este sorteo
+          </label>
+          <div class="grid" style="grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 8px; margin-bottom: 0;">
+            <div>
+              <label for="nuevoSorteoPagoTripleta">Pago Tripleta (veces)</label>
+              <input id="nuevoSorteoPagoTripleta" type="number" min="1" step="0.5" value="50" />
+            </div>
+            <div>
+              <label for="nuevoSorteoCantTripleta">Sorteos por Tripleta</label>
+              <input id="nuevoSorteoCantTripleta" type="number" min="1" max="50" step="1" value="11" />
+            </div>
+          </div>
+          <button id="btnAgregarSorteo" type="button">Agregar Sorteo</button>
+          <div id="msgSorteo" class="summary">Catálogo de sorteos activo.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="nivel-header-row" style="margin-bottom:8px;">
+          <h2 style="margin:0;">Sorteos de Animalitos y Cierre (5 Min. Antes)</h2>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <label for="filtroNombreTablaSorteosSelect" style="margin:0; font-size:0.78rem; color:var(--muted);">Sorteo:</label>
+            <select id="filtroNombreTablaSorteosSelect" style="width:auto; min-width:170px; padding:4px 8px; font-size:0.82rem;">
+              <option value="TODOS">Todos</option>
+            </select>
+            <label for="fechaTablaSorteosInput" style="margin:0; font-size:0.78rem; color:var(--muted);">Fecha</label>
+            <input id="fechaTablaSorteosInput" type="date" style="width:auto; padding:4px 8px; font-size:0.82rem;" />
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Orden</th>
+              <th>Sorteo</th>
+              <th>Hora Sorteo</th>
+              <th>Cierre (-5m)</th>
+              <th>Paño</th>
+              <th>Pago</th>
+              <th>Tripleta</th>
+              <th>Estado</th>
+              <th>Ganador</th>
+              <th>Premio Liq.</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbodySorteos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="seccionJugadas" class="hidden">
+      <div class="pos-top-bar">
+        <div class="pos-meta-group">
+          <div>Taquilla: <strong id="posTaquillaCodigo">-</strong></div>
+          <div>Fecha: <strong id="posFechaHoy">-</strong></div>
+          <div>Hora actual: <strong id="posHoraActual">-</strong></div>
+          <div>Cierre: <strong>5 min antes</strong></div>
+        </div>
+        <div class="pos-kpi-group">
+          <div>
+            <div class="pos-kpi-label">Total Ticket</div>
+            <div id="posTotalTicket" class="pos-kpi-val">0.00</div>
+          </div>
+          <div>
+            <div class="pos-kpi-label">Premio Pot.</div>
+            <div id="posPremioPotencial" class="pos-kpi-val">0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pos-main-grid">
+        <div class="left-animals-rail">
+          <div class="left-rail-title">
+            <span id="tituloCatalogoIzquierdo">PAÑO DE FIGURAS</span>
+            <span id="contadorAnimales" style="color:#4ade80;">0</span>
+          </div>
+          <div id="gridAnimales" class="animals-pano-grid"></div>
+        </div>
+
+        <div class="right-pos-screen">
+          <div class="capture-strip">
+            <div class="cap-field">
+              <label for="modalidadSelect">Modalidad</label>
+              <select id="modalidadSelect" style="width:132px;">
+                <option value="ANIMALITO">Animalito</option>
+                <option value="TRIPLETA">Tripleta</option>
+              </select>
+            </div>
+            <div class="cap-field">
+              <label id="labelJugadaPos" for="numeroInput">Número / Animalito</label>
+              <input id="numeroInput" class="input-num" type="text" placeholder="Ej: 00, 07, A, B" autocomplete="off" />
+              <div id="tripletaSlotsContainer" class="tripleta-slots-box hidden">
+                <input id="tripletaSlot1" class="tripleta-slot-input" type="text" maxlength="3" placeholder="01" autocomplete="off" />
+                <span class="tripleta-guion">-</span>
+                <input id="tripletaSlot2" class="tripleta-slot-input" type="text" maxlength="3" placeholder="02" autocomplete="off" />
+                <span class="tripleta-guion">-</span>
+                <input id="tripletaSlot3" class="tripleta-slot-input" type="text" maxlength="3" placeholder="03" autocomplete="off" />
+              </div>
+            </div>
+            <div class="cap-field">
+              <label for="montoInput">Monto</label>
+              <input id="montoInput" class="input-monto" type="number" min="1" step="1" value="50" placeholder="Monto" />
+            </div>
+            <button id="btnAgregarJugada" class="btn-add-pos" type="button">+ Agregar</button>
+            <button id="btnLimpiarSeleccion" class="btn-clr-pos" type="button">Limpiar</button>
+          </div>
+
+          <div class="ticket-table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Modalidad</th>
+                  <th>Sorteo</th>
+                  <th>Jugada</th>
+                  <th>Monto</th>
+                  <th>Premio Pot.</th>
+                  <th>Quitar</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyCarrito"></tbody>
+            </table>
+          </div>
+
+          <div class="pos-bottom-bar">
+            <div id="resumenCarrito" style="font-size:0.84rem; color:var(--muted);">Ticket vacío.</div>
+            <div class="pos-bottom-actions">
+              <button id="btnLimpiarCarrito" class="btn-secondary btn-small" style="margin-top:0;" type="button">Borrar Todo</button>
+              <button id="btnEnviarWhatsappPos" class="btn-wa-ticket" type="button">WhatsApp</button>
+              <button id="btnGuardarTicket" class="btn-save-ticket" type="button">Guardar e Imprimir</button>
+            </div>
+          </div>
+
+          <div id="avisoPos" class="error" style="margin-top:6px; min-height:16px;"></div>
+          <div id="comprobanteGuardado" class="ticket-saved-box hidden"></div>
+        </div>
+
+        <div class="left-animals-rail">
+          <div class="left-rail-title" style="flex-direction:column; align-items:stretch; gap:4px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span>SORTEOS Y HORAS</span>
+              <span id="contadorHoras" style="color:#60a5fa;">0</span>
+            </div>
+            <select id="filtroNombreSorteoTaquillaSelect" style="padding:4px 6px; font-size:0.78rem; margin-top:2px;">
+              <option value="TODOS">Todos</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:6px;">
+            <button id="btnSeleccionarTodosSorteos" class="btn-secondary btn-small" style="flex:1; padding:4px 6px; font-size:0.74rem;" type="button">Todos</button>
+            <button id="btnLimpiarSorteos" class="btn-secondary btn-small" style="flex:1; padding:4px 6px; font-size:0.74rem;" type="button">Ninguno</button>
+          </div>
+          <div id="listaHorasSorteos" class="animals-vertical-list"></div>
+        </div>
+      </div>
+
+      <div id="printTicketSlip" class="print-ticket-slip"></div>
+    </div>
+  </div>
+ <script>
   const STORAGE_USUARIOS = "sorteos_vzla_usuarios_v8";
   const STORAGE_SORTEOS = "sorteos_vzla_sorteos_v8";
   const STORAGE_JUGADAS = "sorteos_vzla_jugadas_v8";
@@ -1082,6 +3304,36 @@
     if (cantComodines >= 1 && !lista.includes("A")) lista.push("A");
     if (cantComodines >= 2 && !lista.includes("B")) lista.push("B");
     return lista;
+  }
+
+  function limpiarTextoPos58(txt) {
+    return String(txt || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^A-Za-z0-9 :.,\-\/()·]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function abreviarNombreFigura(codigo, sorteoObj = null) {
+    const cod = String(codigo || "").trim().toUpperCase();
+    if (!cod) return "";
+    if (cod === "A") return "CMA";
+    if (cod === "B") return "CMB";
+    const nomLimpio = limpiarTextoPos58(nombreFigura(cod, sorteoObj)).toUpperCase();
+    if (!nomLimpio) return cod;
+    const soloLetras = nomLimpio.replace(/[^A-Z0-9]/g, "");
+    return (soloLetras.slice(0, 3) || nomLimpio.slice(0, 3));
+  }
+
+  function etiquetaFiguraCortaPos58(codigo, sorteoObj = null) {
+    const cod = String(codigo || "").trim().toUpperCase();
+    if (!cod) return "";
+    if (cod === "A" || cod === "B") return `${cod} ${abreviarNombreFigura(cod, sorteoObj)}`;
+    if (MAPA_ANIMALES[cod] || MAPA_ANIMALES[cod.replace(/^0+/, "") || "0"]) {
+      return `${cod} ${abreviarNombreFigura(cod, sorteoObj)}`;
+    }
+    return cod;
   }
 
   function nombreFigura(codigo, sorteoObj = null) {
@@ -1224,6 +3476,7 @@
     rutaDrill: document.getElementById("rutaDrill"),
     resumenNivelGrid: document.getElementById("resumenNivelGrid"),
     tituloTablaDrill: document.getElementById("tituloTablaDrill"),
+    busquedaDrillInput: document.getElementById("busquedaDrillInput"),
     theadDrill: document.getElementById("theadDrill"),
     tbodyDrill: document.getElementById("tbodyDrill"),
     btnReiniciarDrill: document.getElementById("btnReiniciarDrill"),
@@ -1252,6 +3505,7 @@
     btnCrearUsuario: document.getElementById("btnCrearUsuario"),
     btnCancelarEdicionUsuario: document.getElementById("btnCancelarEdicionUsuario"),
     msgUsuario: document.getElementById("msgUsuario"),
+    busquedaUsuariosInput: document.getElementById("busquedaUsuariosInput"),
     tbodyUsuarios: document.getElementById("tbodyUsuarios"),
     cardTopesGlobales: document.getElementById("cardTopesGlobales"),
     nombreBancaInput: document.getElementById("nombreBancaInput"),
@@ -1548,6 +3802,15 @@
     return min === 0 ? `${h12} ${periodo}` : `${h12}:${String(min).padStart(2, "0")} ${periodo}`;
   }
 
+  function formatoHoraCompactaPos58(hhmm) {
+    const [hStr, mStr] = String(hhmm || "00:00").split(":");
+    const h24 = Number(hStr);
+    const min = Number(mStr || 0);
+    if (!Number.isFinite(h24)) return String(hhmm || "");
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return min === 0 ? String(h12) : `${h12}:${String(min).padStart(2, "0")}`;
+  }
+
   function formatoFechaHora(iso) {
     if (!iso) return "-";
     const d = new Date(iso);
@@ -1611,7 +3874,7 @@
 
   function rolesPermitidosParaCrear(usuario) {
     if (!usuario) return [];
-    if (usuario.tipo === "SUPERADMINISTRATIVO") return ["ADMINISTRATIVO", "SUBADMINISTRATIVO", "TAQUILLA"];
+    if (usuario.tipo === "SUPERADMINISTRATIVO") return ["SUPERADMINISTRATIVO", "ADMINISTRATIVO", "SUBADMINISTRATIVO", "TAQUILLA"];
     if (usuario.tipo === "ADMINISTRATIVO") return ["SUBADMINISTRATIVO", "TAQUILLA"];
     if (usuario.tipo === "SUBADMINISTRATIVO") return ["TAQUILLA"];
     return [];
@@ -1620,6 +3883,9 @@
   function superioresPosiblesParaRol(usuario, rolDestino, usuarios = cargarUsuarios()) {
     if (!usuario || !rolDestino) return [];
     const activos = usuarios.filter((u) => u.estado === "ACTIVO");
+    if (rolDestino === "SUPERADMINISTRATIVO") {
+      return usuario.tipo === "SUPERADMINISTRATIVO" ? [usuario, ...activos.filter((u) => u.tipo === "SUPERADMINISTRATIVO" && u.codigo !== usuario.codigo)] : [];
+    }
     if (rolDestino === "ADMINISTRATIVO") {
       return activos.filter((u) => u.tipo === "SUPERADMINISTRATIVO");
     }
@@ -1761,6 +4027,14 @@
     if (esSuper) listaVisible = usuarios.filter((u) => u.codigo !== perfilActual.codigo);
     else if (esAdminNivel(perfilActual.tipo)) listaVisible = descendientesDe(perfilActual.codigo, usuarios);
     else listaVisible = [perfilActual];
+
+    const filtroTxt = String(els.busquedaUsuariosInput ? els.busquedaUsuariosInput.value : "").trim().toLowerCase();
+    if (filtroTxt) {
+      listaVisible = listaVisible.filter((u) => {
+        const campos = [u.codigo, u.nombre, u.tipo, rolLabel(u.tipo), u.superior, u.estado].map((x) => String(x || "").toLowerCase());
+        return campos.some((c) => c.includes(filtroTxt));
+      });
+    }
 
     els.tbodyUsuarios.innerHTML = "";
     if (!listaVisible.length) {
@@ -2125,6 +4399,8 @@
     renderTarjetasResumen(resumen, nivelVista === "TAQUILLA");
     els.filtroTicketsTaquillaBox.classList.toggle("hidden", nivelVista !== "TAQUILLA");
 
+    const buscarDrill = String(els.busquedaDrillInput ? els.busquedaDrillInput.value : "").trim().toLowerCase();
+
     els.theadDrill.innerHTML = "";
     els.tbodyDrill.innerHTML = "";
 
@@ -2146,6 +4422,12 @@
       let tickets = agruparTickets(jugadasAlcance, usuariosMap, topes);
       if (filtroSel === "GANADORES") tickets = tickets.filter((t) => !t.anulada && t.premio > 0);
       if (filtroSel === "ANULADOS") tickets = tickets.filter((t) => t.anulada);
+      if (buscarDrill) {
+        tickets = tickets.filter((t) => {
+          const jugTxt = (t.jugadas || []).map((x) => `${x.sorteoNombre || ""} ${x.jugadaDisplay || ""} ${x.animalCodigo || ""}`).join(" ");
+          return `${t.ticketId || ""} ${t.taquilla || ""} ${t.fechaSorteo || ""} ${jugTxt}`.toLowerCase().includes(buscarDrill);
+        });
+      }
 
       if (!tickets.length) {
         els.tbodyDrill.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">No hay tickets en el filtro seleccionado.</td></tr>';
@@ -2186,6 +4468,12 @@
     } else if (nivelVista === "SUBADMIN") {
       filasEntidades = hijosDirectos(drillEstado.subSel, usuarios).filter((u) => u.tipo === "TAQUILLA");
       els.tituloTablaDrill.textContent = `Taquillas de ${drillEstado.subSel}`;
+    }
+
+    if (buscarDrill) {
+      filasEntidades = filasEntidades.filter((ent) => {
+        return `${ent.codigo || ""} ${ent.nombre || ""} ${rolLabel(ent.tipo)} ${ent.superior || ""}`.toLowerCase().includes(buscarDrill);
+      });
     }
 
     els.theadDrill.innerHTML = `
@@ -2443,9 +4731,9 @@
     let totalPremiado = 0;
 
     const actualizadas = jugadas.map((j) => {
-      if (j.anulada || j.fechaSorteo !== fecha) return j;
+      if (j.anulada) return j;
 
-      if (j.modalidad === "ANIMALITO" && j.sorteoId === sorteoId) {
+      if (j.modalidad === "ANIMALITO" && j.fechaSorteo === fecha && j.sorteoId === sorteoId) {
         if (anular) {
           return { ...j, premio: 0, resultadoGanador: null };
         }
@@ -2459,7 +4747,7 @@
         return { ...j, premio: premioCalc, multiplicador: mult, resultadoGanador: ganador };
       }
 
-      if (j.modalidad === "TRIPLETA" && incluirTripletas) {
+      if (j.modalidad === "TRIPLETA" && incluirTripletas && j.fechaSorteo === fecha) {
         const partes = Array.isArray(j.tripletaPartes)
           ? j.tripletaPartes.map((x) => String(x || "").trim().toUpperCase())
           : String(j.animalCodigo || "").split("-").map((x) => x.trim().toUpperCase());
@@ -2501,13 +4789,17 @@
     renderSorteosYPremiar();
     renderJerarquia();
   }
-</script>
- <script>
+
   function obtenerSorteosActivosEnTaquilla() {
     const filtroNombre = els.filtroNombreSorteoTaquillaSelect ? (els.filtroNombreSorteoTaquillaSelect.value || "TODOS") : "TODOS";
+    const esTripleta = esTripletaActivaEnPos();
     return cargarSorteos().filter((s) => {
       if (!s.activo) return false;
-      if (estaCerradoPorHora(s.hora, hoyIso())) return false;
+      if (esTripleta) {
+        if (s.tripletaActiva === false) return false;
+      } else if (estaCerradoPorHora(s.hora, hoyIso())) {
+        return false;
+      }
       if (filtroNombre !== "TODOS" && String(s.nombre || "").trim() !== filtroNombre) return false;
       return true;
     });
@@ -2515,7 +4807,12 @@
 
   function poblarFiltroNombresSorteoTaquilla() {
     if (!els.filtroNombreSorteoTaquillaSelect) return;
-    const activos = cargarSorteos().filter((s) => s.activo && !estaCerradoPorHora(s.hora, hoyIso()));
+    const esTripleta = esTripletaActivaEnPos();
+    const activos = cargarSorteos().filter((s) => {
+      if (!s.activo) return false;
+      if (esTripleta) return s.tripletaActiva !== false;
+      return !estaCerradoPorHora(s.hora, hoyIso());
+    });
     const nombres = Array.from(new Set(activos.map((s) => String(s.nombre || "").trim()).filter(Boolean)));
     const prev = els.filtroNombreSorteoTaquillaSelect.value || "TODOS";
     els.filtroNombreSorteoTaquillaSelect.innerHTML = '<option value="TODOS">Todos</option>';
@@ -2535,28 +4832,29 @@
   function calcularRangoTripletaParaSorteo(sorteoBase, todosSorteos) {
     const cant = obtenerCantidadSorteosTripleta(sorteoBase);
     const mismoGrupo = ordenarSorteosAgrupados(
-      todosSorteos.filter((s) => s.activo && String(s.nombre || "").trim() === String(sorteoBase.nombre || "").trim())
+      todosSorteos.filter((s) => s.activo && s.tripletaActiva !== false && String(s.nombre || "").trim() === String(sorteoBase.nombre || "").trim())
     );
-    const fuente = mismoGrupo.length ? mismoGrupo : ordenarSorteosAgrupados(todosSorteos.filter((s) => s.activo));
+    const fuente = mismoGrupo.length ? mismoGrupo : ordenarSorteosAgrupados(todosSorteos.filter((s) => s.activo && s.tripletaActiva !== false));
     if (!fuente.length) {
       const hIni = sorteoBase.hora || "08:00";
-      return { desde: hIni, hasta: hIni, cantidad: cant, ids: [sorteoBase.id], cruzaDia: false };
+      return { desde: hIni, hasta: hIni, cantidad: cant, ids: [sorteoBase.id], horasLista: [hIni], cruzaDia: false };
     }
-   const idxIni = Math.max(0, fuente.findIndex((s) => s.id === sorteoBase.id));
-  const seleccionados = [];
-  for (let i = 0; i < cant && i < fuente.length; i++) {
-    seleccionados.push(fuente[(idxIni + i) % fuente.length]);
-  }
-  const desde = seleccionados[0] ? seleccionados[0].hora : (sorteoBase.hora || "08:00");
-  const hasta = seleccionados.length ? seleccionados[seleccionados.length - 1].hora : desde;
-  const cruzaDia = seleccionados.length > 1 && hhmmToMinutes(hasta) < hhmmToMinutes(desde);
-  return {
-    desde,
-    hasta,
-    cantidad: seleccionados.length || cant,
-    ids: seleccionados.map((x) => x.id),
-    cruzaDia
-  };
+    const idxIni = Math.max(0, fuente.findIndex((s) => s.id === sorteoBase.id));
+    const seleccionados = [];
+    for (let i = 0; i < cant; i++) {
+      seleccionados.push(fuente[(idxIni + i) % fuente.length]);
+    }
+    const desde = seleccionados[0] ? seleccionados[0].hora : (sorteoBase.hora || "08:00");
+    const hasta = seleccionados.length ? seleccionados[seleccionados.length - 1].hora : desde;
+    const cruzaDia = seleccionados.some((item, idx) => idx > 0 && hhmmToMinutos(item.hora) < hhmmToMinutos(seleccionados[idx - 1].hora));
+    return {
+      desde,
+      hasta,
+      cantidad: seleccionados.length || cant,
+      ids: seleccionados.map((x) => x.id),
+      horasLista: seleccionados.map((x) => x.hora),
+      cruzaDia
+    };
   }
 
   function esTripletaActivaEnPos() {
@@ -2717,6 +5015,9 @@
     els.posTaquillaCodigo.textContent = perfilActual.codigo;
     els.posFechaHoy.textContent = hoyIso();
     els.posHoraActual.textContent = formatoHora12(horaActualHhmm());
+    if (els.montoInput && !String(els.montoInput.value || "").trim()) {
+      els.montoInput.value = "50";
+    }
     renderListaHorasSorteos();
     actualizarResumenCarrito();
   }
@@ -2800,14 +5101,14 @@
           sorteoId: sObj.id,
           sorteoNombre: sObj.nombre,
           sorteoHora: rango.desde,
-          sorteoLabel: `${sObj.nombre} (${formatoHoraCorta12(rango.desde)} a ${formatoHoraCorta12(rango.hasta)})`,
+          sorteoLabel: `${sObj.nombre} (${formatoHoraCorta12(rango.desde)} a ${formatoHoraCorta12(rango.hasta)}${rango.cruzaDia ? " +1d" : ""})`,
           rangoDesde: rango.desde,
           rangoHasta: rango.hasta,
           sorteosCubiertos: rango.ids,
           animalCodigo: codCompacto,
           tripletaPartes: partes,
           tripletaDisplay: display,
-          jugadaDisplay: `TRP ${display}`,
+          jugadaDisplay: `TRP ${partes.map((p) => etiquetaFiguraCortaPos58(p, sObj)).join("-")}`,
           monto,
           multiplicador: mult,
           premioPotencial: monto * mult
@@ -2817,7 +5118,7 @@
       els.tripletaSlot1.value = "";
       els.tripletaSlot2.value = "";
       els.tripletaSlot3.value = "";
-  els.montoInput.value = "50";
+      els.montoInput.value = "50";
       actualizarResumenCarrito();
       return;
     }
@@ -2847,6 +5148,7 @@
           sorteoLabel: `${sObj.nombre} (${formatoHoraCorta12(sObj.hora)})`,
           animalCodigo: cod,
           jugadaDisplay: etiquetaFigura(cod, sObj),
+          jugadaPos58: etiquetaFiguraCortaPos58(cod, sObj),
           monto,
           multiplicador: mult,
           premioPotencial: monto * mult
@@ -2854,15 +5156,15 @@
       });
     });
 
-seleccionFiguras.clear();
-      els.numeroInput.value = "";
-      els.montoInput.value = "50";
+    seleccionFiguras.clear();
+    els.numeroInput.value = "";
+    els.montoInput.value = "50";
     renderGridAnimales();
     actualizarResumenCarrito();
   }
 
   function construirTextoTicket(ticketObj) {
-    const banca = obtenerNombreBanca();
+    const banca = limpiarTextoPos58(obtenerNombreBanca());
     const lineas = [
       `*${banca}*`,
       `Ticket: ${ticketObj.ticketId}`,
@@ -2871,7 +5173,8 @@ seleccionFiguras.clear();
       "------------------------------"
     ];
     ticketObj.jugadas.forEach((j) => {
-      lineas.push(`${j.sorteoLabel}: ${j.jugadaDisplay} -> ${Number(j.monto).toFixed(2)}`);
+      const jugTxt = limpiarTextoPos58(j.jugadaPos58 || j.jugadaDisplay || j.animalCodigo);
+      lineas.push(`${limpiarTextoPos58(j.sorteoLabel)}: ${jugTxt} -> ${Number(j.monto).toFixed(0)}`);
     });
     lineas.push("------------------------------");
     lineas.push(`Total: ${Number(ticketObj.totalMonto).toFixed(2)}`);
@@ -2880,16 +5183,44 @@ seleccionFiguras.clear();
 
   function renderizarSlipImpresion(ticketObj) {
     if (!els.printTicketSlip || !ticketObj) return;
-    const banca = obtenerNombreBanca();
-    const grupos = new Map();
+    const banca = limpiarTextoPos58(obtenerNombreBanca());
+    const todosSorteos = cargarSorteos();
+
+    const porFirmaJugadas = new Map();
     ticketObj.jugadas.forEach((j) => {
-      const key = j.sorteoLabel;
-      if (!grupos.has(key)) grupos.set(key, []);
-      grupos.get(key).push(`${j.jugadaDisplay}:${Number(j.monto).toFixed(0)}`);
+      const sObj = todosSorteos.find((x) => x.id === j.sorteoId) || null;
+      const jugCorto = limpiarTextoPos58(j.jugadaPos58 || (j.modalidad === "TRIPLETA"
+        ? `TRP ${(j.tripletaPartes || String(j.animalCodigo || "").split("-")).map((p) => etiquetaFiguraCortaPos58(p, sObj)).join("-")}`
+        : etiquetaFiguraCortaPos58(j.animalCodigo, sObj)));
+      const montoNum = Number(j.monto || 0).toFixed(0);
+      const jugadaItem = `${jugCorto}:${montoNum}`;
+      const nombreLot = limpiarTextoPos58(j.sorteoNombre || "SORTEO");
+      const horaCompacta = formatoHoraCompactaPos58(j.sorteoHora);
+      const firmaKey = `${nombreLot}__${jugadaItem}`;
+
+      if (!porFirmaJugadas.has(firmaKey)) {
+        porFirmaJugadas.set(firmaKey, {
+          nombreLot,
+          jugadaItem,
+          horas: []
+        });
+      }
+      const g = porFirmaJugadas.get(firmaKey);
+      if (horaCompacta && !g.horas.includes(horaCompacta)) {
+        g.horas.push(horaCompacta);
+      }
+    });
+
+    const porTituloAgrupado = new Map();
+    porFirmaJugadas.forEach((entry) => {
+      const horasStr = entry.horas.join(", ");
+      const titulo = horasStr ? `${entry.nombreLot} ${horasStr}` : entry.nombreLot;
+      if (!porTituloAgrupado.has(titulo)) porTituloAgrupado.set(titulo, []);
+      porTituloAgrupado.get(titulo).push(entry.jugadaItem);
     });
 
     let gruposHtml = "";
-    grupos.forEach((plays, titulo) => {
+    porTituloAgrupado.forEach((plays, titulo) => {
       gruposHtml += `
         <div class="slip-group">
           <div class="slip-draw-title">${titulo}</div>
@@ -2939,6 +5270,7 @@ seleccionFiguras.clear();
       tripletaPartes: item.tripletaPartes || null,
       tripletaDisplay: item.tripletaDisplay || null,
       jugadaDisplay: item.jugadaDisplay,
+      jugadaPos58: item.jugadaPos58 || null,
       monto: Number(item.monto),
       multiplicador: Number(item.multiplicador),
       premioPotencial: Number(item.premioPotencial),
@@ -2987,6 +5319,7 @@ seleccionFiguras.clear();
 
     renderizarSlipImpresion(ultimoTicketEmitido);
     carritoTicket = [];
+    if (els.montoInput) els.montoInput.value = "50";
     actualizarResumenCarrito();
     if (imprimirDespues) {
       window.print();
@@ -3041,7 +5374,7 @@ seleccionFiguras.clear();
 
   function exportarRespaldoJson() {
     const payload = {
-      version: "1.6",
+      version: "1.7",
       exportadoEn: new Date().toISOString(),
       topes: cargarTopes(),
       usuarios: cargarUsuarios(),
@@ -3150,6 +5483,14 @@ seleccionFiguras.clear();
       drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
       renderJerarquia();
     });
+
+    if (els.busquedaDrillInput) {
+      els.busquedaDrillInput.addEventListener("input", renderJerarquia);
+    }
+
+    if (els.busquedaUsuariosInput) {
+      els.busquedaUsuariosInput.addEventListener("input", renderUsuariosYTopes);
+    }
 
     els.filtroTicketsTaquillaSelect.addEventListener("change", renderJerarquia);
     els.btnCerrarModalTicket.addEventListener("click", cerrarModalDetalleTicket);
@@ -3268,7 +5609,7 @@ seleccionFiguras.clear();
       }
     });
 
-  els.btnAgregarSorteo.addEventListener("click", () => {
+    els.btnAgregarSorteo.addEventListener("click", () => {
       const nombre = String(els.nuevoSorteoNombre.value || "").trim();
       const orden = Number(els.nuevoSorteoOrden.value || 99);
       const hora = String(els.nuevoSorteoHora.value || "").trim();
@@ -3368,43 +5709,52 @@ seleccionFiguras.clear();
 
     els.btnAgregarJugada.addEventListener("click", agregarJugadaAlCarrito);
     els.montoInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") agregarJugadaAlCarrito();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        agregarJugadaAlCarrito();
+      }
     });
-   els.numeroInput.addEventListener("keydown", (e) => {
+    els.numeroInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (String(els.numeroInput.value || "").trim()) {
+          if (els.montoInput) {
+            els.montoInput.focus();
+            els.montoInput.select();
+          }
+        } else {
+          agregarJugadaAlCarrito();
+        }
+      }
+    });
+
+    if (els.tripletaSlot1) {
+      els.tripletaSlot1.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          if (String(els.numeroInput.value || "").trim() && !String(els.montoInput.value || "").trim()) {
+          if (els.tripletaSlot2) els.tripletaSlot2.focus();
+        }
+      });
+    }
+    if (els.tripletaSlot2) {
+      els.tripletaSlot2.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (els.tripletaSlot3) els.tripletaSlot3.focus();
+        }
+      });
+    }
+    if (els.tripletaSlot3) {
+      els.tripletaSlot3.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (els.montoInput) {
             els.montoInput.focus();
-          } else {
-            agregarJugadaAlCarrito();
+            els.montoInput.select();
           }
         }
       });
-
-      if (els.tripletaSlot1) {
-        els.tripletaSlot1.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            if (els.tripletaSlot2) els.tripletaSlot2.focus();
-          }
-        });
-      }
-      if (els.tripletaSlot2) {
-        els.tripletaSlot2.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            if (els.tripletaSlot3) els.tripletaSlot3.focus();
-          }
-        });
-      }
-      if (els.tripletaSlot3) {
-        els.tripletaSlot3.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            if (els.montoInput) els.montoInput.focus();
-          }
-        });
-      }
+    }
 
     els.btnLimpiarSeleccion.addEventListener("click", () => {
       seleccionFiguras.clear();
@@ -3412,7 +5762,7 @@ seleccionFiguras.clear();
       els.tripletaSlot1.value = "";
       els.tripletaSlot2.value = "";
       els.tripletaSlot3.value = "";
-     els.montoInput.value = "50";
+      els.montoInput.value = "50";
       els.avisoPos.textContent = "";
       renderGridAnimales();
     });
@@ -3462,4 +5812,4 @@ seleccionFiguras.clear();
   inicializarApp();
 </script>
 </body>
-</html> 
+</html>
