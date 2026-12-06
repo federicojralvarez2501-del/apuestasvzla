@@ -2542,18 +2542,21 @@
       const hIni = sorteoBase.hora || "08:00";
       return { desde: hIni, hasta: hIni, cantidad: cant, ids: [sorteoBase.id], cruzaDia: false };
     }
-    const idxIni = Math.max(0, fuente.findIndex((s) => s.id === sorteoBase.id));
-    const seleccionados = fuente.slice(idxIni, idxIni + cant);
-    const desde = seleccionados[0] ? seleccionados[0].hora : (sorteoBase.hora || "08:00");
-    const hasta = seleccionados.length ? seleccionados[seleccionados.length - 1].hora : desde;
-    const cruzaDia = hhmmToMinutos(hasta) < hhmmToMinutos(desde);
-    return {
-      desde,
-      hasta,
-      cantidad: seleccionados.length || cant,
-      ids: seleccionados.map((x) => x.id),
-      cruzaDia
-    };
+   const idxIni = Math.max(0, fuente.findIndex((s) => s.id === sorteoBase.id));
+  const seleccionados = [];
+  for (let i = 0; i < cant && i < fuente.length; i++) {
+    seleccionados.push(fuente[(idxIni + i) % fuente.length]);
+  }
+  const desde = seleccionados[0] ? seleccionados[0].hora : (sorteoBase.hora || "08:00");
+  const hasta = seleccionados.length ? seleccionados[seleccionados.length - 1].hora : desde;
+  const cruzaDia = seleccionados.length > 1 && hhmmToMinutes(hasta) < hhmmToMinutes(desde);
+  return {
+    desde,
+    hasta,
+    cantidad: seleccionados.length || cant,
+    ids: seleccionados.map((x) => x.id),
+    cruzaDia
+  };
   }
 
   function esTripletaActivaEnPos() {
@@ -2814,7 +2817,7 @@
       els.tripletaSlot1.value = "";
       els.tripletaSlot2.value = "";
       els.tripletaSlot3.value = "";
-      els.montoInput.value = "";
+  els.montoInput.value = "50";
       actualizarResumenCarrito();
       return;
     }
@@ -2851,9 +2854,9 @@
       });
     });
 
-    seleccionFiguras.clear();
-    els.numeroInput.value = "";
-    els.montoInput.value = "";
+seleccionFiguras.clear();
+      els.numeroInput.value = "";
+      els.montoInput.value = "50";
     renderGridAnimales();
     actualizarResumenCarrito();
   }
@@ -3367,9 +3370,41 @@
     els.montoInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") agregarJugadaAlCarrito();
     });
-    els.numeroInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") agregarJugadaAlCarrito();
-    });
+   els.numeroInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (String(els.numeroInput.value || "").trim() && !String(els.montoInput.value || "").trim()) {
+            els.montoInput.focus();
+          } else {
+            agregarJugadaAlCarrito();
+          }
+        }
+      });
+
+      if (els.tripletaSlot1) {
+        els.tripletaSlot1.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (els.tripletaSlot2) els.tripletaSlot2.focus();
+          }
+        });
+      }
+      if (els.tripletaSlot2) {
+        els.tripletaSlot2.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (els.tripletaSlot3) els.tripletaSlot3.focus();
+          }
+        });
+      }
+      if (els.tripletaSlot3) {
+        els.tripletaSlot3.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (els.montoInput) els.montoInput.focus();
+          }
+        });
+      }
 
     els.btnLimpiarSeleccion.addEventListener("click", () => {
       seleccionFiguras.clear();
@@ -3377,7 +3412,7 @@
       els.tripletaSlot1.value = "";
       els.tripletaSlot2.value = "";
       els.tripletaSlot3.value = "";
-      els.montoInput.value = "";
+     els.montoInput.value = "50";
       els.avisoPos.textContent = "";
       renderGridAnimales();
     });
