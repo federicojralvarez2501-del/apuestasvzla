@@ -897,10 +897,6 @@
             <div class="pos-kpi-label">Total Ticket</div>
             <div id="posTotalTicket" class="pos-kpi-val">0.00</div>
           </div>
-          <div>
-            <div class="pos-kpi-label">Premio Pot.</div>
-            <div id="posPremioPotencial" class="pos-kpi-val">0.00</div>
-          </div>
         </div>
       </div>
 
@@ -949,7 +945,6 @@
                   <th>Sorteo</th>
                   <th>Jugada</th>
                   <th>Monto</th>
-                  <th>Premio Pot.</th>
                   <th>Quitar</th>
                 </tr>
               </thead>
@@ -1307,7 +1302,6 @@
     posFechaHoy: document.getElementById("posFechaHoy"),
     posHoraActual: document.getElementById("posHoraActual"),
     posTotalTicket: document.getElementById("posTotalTicket"),
-    posPremioPotencial: document.getElementById("posPremioPotencial"),
     tituloCatalogoIzquierdo: document.getElementById("tituloCatalogoIzquierdo"),
     contadorAnimales: document.getElementById("contadorAnimales"),
     gridAnimales: document.getElementById("gridAnimales"),
@@ -1347,6 +1341,14 @@
   function resetearMontoPosPorDefecto() {
     if (els.montoInput) {
       els.montoInput.value = String(obtenerMontoDefectoPos());
+    }
+  }
+
+  function enfocarCampoJugadaPos() {
+    if (esTripletaActivaEnPos()) {
+      if (els.tripletaSlot1) els.tripletaSlot1.focus();
+    } else if (els.numeroInput) {
+      els.numeroInput.focus();
     }
   }
 
@@ -2531,20 +2533,27 @@
   }
 </script>
 <script>
-  function obtenerSorteosActivosEnTaquilla() {
-    const filtroNombre = els.filtroNombreSorteoTaquillaSelect ? (els.filtroNombreSorteoTaquillaSelect.value || "TODOS") : "TODOS";
-    return cargarSorteos().filter((s) => {
-      if (!s.activo) return false;
-      if (estaCerradoPorHora(s.hora, hoyIso())) return false;
-      if (filtroNombre !== "TODOS" && String(s.nombre || "").trim() !== filtroNombre) return false;
-      return true;
-    });
+  function renderPosMeta() {
+    if (!perfilActual) return;
+    const hoy = hoyIso();
+    const hora = horaActualHhmm();
+    els.posTaquillaCodigo.textContent = perfilActual.codigo;
+    els.posFechaHoy.textContent = hoy;
+    els.posHoraActual.textContent = formatoHora12(hora);
+    renderPosCatalogos();
+    renderCarrito();
   }
 
-  function poblarFiltroNombresSorteoTaquilla() {
-    if (!els.filtroNombreSorteoTaquillaSelect) return;
-    const activos = cargarSorteos().filter((s) => s.activo && !estaCerradoPorHora(s.hora, hoyIso()));
-    const nombres = Array.from(new Set(activos.map((s) => String(s.nombre || "").trim()).filter(Boolean)));
+  function obtenerSorteosFiltradosTaquilla() {
+    const filtroNombre = els.filtroNombreSorteoTaquillaSelect.value || "TODOS";
+    const sorteos = cargarSorteos().filter((s) => s.activo !== false);
+    if (filtroNombre === "TODOS") return sorteos;
+    return sorteos.filter((s) => String(s.nombre || "").trim() === filtroNombre);
+  }
+
+  function poblarFiltroNombreSorteoTaquilla() {
+    const sorteos = cargarSorteos().filter((s) => s.activo !== false);
+    const nombres = Array.from(new Set(sorteos.map((s) => String(s.nombre || "").trim()).filter(Boolean)));
     const prev = els.filtroNombreSorteoTaquillaSelect.value || "TODOS";
     els.filtroNombreSorteoTaquillaSelect.innerHTML = '<option value="TODOS">Todos</option>';
     nombres.forEach((nom) => {
@@ -2560,601 +2569,615 @@
     }
   }
 
-  function calcularRangoTripletaParaSorteo(sorteoBase, todosSorteos) {
-    const cant = obtenerCantidadSorteosTripleta(sorteoBase);
-    const mismoGrupo = ordenarSorteosAgrupados(
-      todosSorteos.filter((s) => s.activo && String(s.nombre || "").trim() === String(sorteoBase.nombre || "").trim())
-    );
-    const fuente = mismoGrupo.length ? mismoGrupo : ordenarSorteosAgrupados(todosSorteos.filter((s) => s.activo));
-    if (!fuente.length) {
-      const hIni = sorteoBase.hora || "08:00";
-      return { desde: hIni, hasta: hIni, cantidad: cant, ids: [sorteoBase.id], cruzaDia: false };
-    }
-    const idxIni = Math.max(0, fuente.findIndex((s) => s.id === sorteoBase.id));
-    const seleccionados = [];
-    for (let i = 0; i < cant && i < fuente.length; i++) {
-      seleccionados.push(fuente[(idxIni + i) % fuente.length]);
-    }
-    const desde = seleccionados[0] ? seleccionados[0].hora : (sorteoBase.hora || "08:00");
-    const hasta = seleccionados.length ? seleccionados[seleccionados.length - 1].hora : desde;
-    const cruzaDia = seleccionados.length > 1 && hhmmToMinutos(hasta) < hhmmToMinutos(desde);
-    return {
-      desde,
-      hasta,
-      cantidad: seleccionados.length || cant,
-      ids: seleccionados.map((x) => x.id),
-      cruzaDia
-    };
-  }
-
   function esTripletaActivaEnPos() {
     return els.modalidadSelect && els.modalidadSelect.value === "TRIPLETA";
   }
 
-  function sincronizarControlesModalidadPos() {
-    const esTripleta = esTripletaActivaEnPos();
+  function obtenerPartesTripletaEnPos() {
+    const slots = [els.tripletaSlot1, els.tripletaSlot2, els.tripletaSlot3];
+    return slots.map((inp) => String(inp && inp.value ? inp.value : "").trim().toUpperCase());
+  }
+
+  function limpiarSlotsTripletaEnPos() {
+    [els.tripletaSlot1, els.tripletaSlot2, els.tripletaSlot3].forEach((inp) => {
+      if (inp) inp.value = "";
+    });
+  }
+
+  function actualizarControlesModalidadPos() {
+    const esTrp = esTripletaActivaEnPos();
     if (els.labelJugadaPos) {
-      els.labelJugadaPos.textContent = esTripleta ? "Tripleta (3 números / figuras)" : "Número / Animalito";
+      els.labelJugadaPos.textContent = esTrp ? "Tripleta (3 figuras)" : "Número / Animalito";
     }
     if (els.numeroInput) {
-      els.numeroInput.classList.toggle("hidden", esTripleta);
+      els.numeroInput.classList.toggle("hidden", esTrp);
     }
     if (els.tripletaSlotsContainer) {
-      els.tripletaSlotsContainer.classList.toggle("hidden", !esTripleta);
+      els.tripletaSlotsContainer.classList.toggle("hidden", !esTrp);
     }
-    renderListaHorasSorteos();
-    actualizarResumenCarrito();
+    if (esTrp) {
+      seleccionFiguras.clear();
+      if (els.numeroInput) els.numeroInput.value = "";
+    } else {
+      limpiarSlotsTripletaEnPos();
+    }
+    renderPosCatalogos();
   }
 
-  function obtenerCodigosFigurasActivasPos() {
-    const sorteos = cargarSorteos();
-    const selIds = Array.from(seleccionHorasMulti);
-    const sorteosSel = sorteos.filter((s) => selIds.includes(s.id));
-    if (!sorteosSel.length) {
-      return construirFigurasPorTipoPano("ESTANDAR_36", 0);
+  function dibujarArteFondoFigura(codigo, sorteoObj = null) {
+    const cod = String(codigo || "").trim().toUpperCase();
+    if (cod === "A" || cod === "B") {
+      const letra = cod === "A" ? "A" : "B";
+      const fill = cod === "A" ? "#f59e0b" : "#38bdf8";
+      return `<svg viewBox="0 0 80 60" aria-hidden="true">
+        <polygon points="40,4 50,22 70,22 54,35 60,55 40,43 20,55 26,35 10,22 30,22" fill="${fill}"/>
+        <text x="40" y="37" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">${letra}</text>
+      </svg>`;
     }
-    const setCodigos = new Set();
-    sorteosSel.forEach((s) => {
-      construirFigurasPorTipoPano(s.tipoPano, s.comodinesExtra).forEach((c) => setCodigos.add(c));
-    });
-    return Array.from(setCodigos);
+    const num = parseInt(cod, 10);
+    if (cod === "00" || cod === "000" || cod === "0" || num === 0) {
+      return `<svg viewBox="0 0 80 60" aria-hidden="true">
+        <path d="M12,34 C22,16 48,16 64,28 C58,31 54,35 54,40 C42,46 22,45 12,34 Z" fill="#38bdf8"/>
+        <circle cx="24" cy="29" r="3" fill="#0f172a"/>
+        <path d="M36,19 L42,10 L47,20 Z" fill="#0284c7"/>
+      </svg>`;
+    }
+    const variantes = [
+      `<svg viewBox="0 0 80 60" aria-hidden="true"><ellipse cx="40" cy="34" rx="22" ry="14" fill="#f59e0b"/><circle cx="57" cy="27" r="8" fill="#fbbf24"/><circle cx="59" cy="25" r="2" fill="#0f172a"/><line x1="24" y1="46" x2="22" y2="56" stroke="#d97706" stroke-width="3"/><line x1="50" y1="46" x2="52" y2="56" stroke="#d97706" stroke-width="3"/></svg>`,
+      `<svg viewBox="0 0 80 60" aria-hidden="true"><circle cx="38" cy="33" r="16" fill="#10b981"/><circle cx="55" cy="28" r="9" fill="#34d399"/><circle cx="57" cy="26" r="2" fill="#0f172a"/><path d="M16,32 L24,26 L24,38 Z" fill="#059669"/></svg>`,
+      `<svg viewBox="0 0 80 60" aria-hidden="true"><polygon points="40,10 56,30 40,50 24,30" fill="#a855f7"/><circle cx="40" cy="30" r="7" fill="#e9d5ff"/><circle cx="42" cy="29" r="2" fill="#0f172a"/></svg>`,
+      `<svg viewBox="0 0 80 60" aria-hidden="true"><rect x="18" y="22" width="40" height="18" rx="8" fill="#ef4444"/><circle cx="56" cy="24" r="8" fill="#f87171"/><circle cx="58" cy="22" r="2" fill="#0f172a"/><line x1="25" y1="40" x2="25" y2="54" stroke="#b91c1c" stroke-width="3"/><line x1="47" y1="40" x2="47" y2="54" stroke="#b91c1c" stroke-width="3"/></svg>`
+    ];
+    const idx = Math.abs(Number.isFinite(num) ? num : cod.charCodeAt(0)) % variantes.length;
+    return variantes[idx];
   }
 
-  function renderGridAnimales() {
-    if (!els.gridAnimales) return;
-    const sorteos = cargarSorteos();
-    const selIds = Array.from(seleccionHorasMulti);
-    const sorteosSel = sorteos.filter((s) => selIds.includes(s.id));
-    const primerSorteo = sorteosSel[0] || null;
-    const codigos = obtenerCodigosFigurasActivasPos();
+  function obtenerFigurasCatalogoActual() {
+    const seleccionados = obtenerSorteosFiltradosTaquilla().filter((s) => seleccionHorasMulti.has(s.id));
+    if (!seleccionados.length) {
+      return {
+        titulo: "PAÑO DE FIGURAS",
+        codigos: ANIMALES.map((a) => a.codigo),
+        sorteoRef: null
+      };
+    }
+    const primero = seleccionados[0];
+    const codigos = construirFigurasPorTipoPano(primero.tipoPano, primero.comodinesExtra);
+    return {
+      titulo: descripcionPanoSorteo(primero).toUpperCase(),
+      codigos,
+      sorteoRef: primero
+    };
+  }
 
-    els.tituloCatalogoIzquierdo.textContent = primerSorteo
-      ? descripcionPanoSorteo(primerSorteo).toUpperCase()
-      : "PAÑO DE FIGURAS";
-    els.contadorAnimales.textContent = String(codigos.length);
+  function renderPosCatalogos() {
+    poblarFiltroNombreSorteoTaquilla();
+    const hoy = hoyIso();
+    const catalogo = obtenerFigurasCatalogoActual();
+    if (els.tituloCatalogoIzquierdo) {
+      els.tituloCatalogoIzquierdo.textContent = catalogo.titulo;
+    }
+    els.contadorAnimales.textContent = String(catalogo.codigos.length);
     els.gridAnimales.innerHTML = "";
 
-    codigos.forEach((cod) => {
+    catalogo.codigos.forEach((cod) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "animal-tile-btn" + (seleccionFiguras.has(cod) ? " selected" : "");
+      const nomCorto = nombreFigura(cod, catalogo.sorteoRef);
       btn.innerHTML = `
+        <span class="animal-tile-bg-art">${dibujarArteFondoFigura(cod, catalogo.sorteoRef)}</span>
         <span class="animal-tile-code">${cod}</span>
-        <span class="animal-tile-name">${nombreFigura(cod, primerSorteo)}</span>
+        <span class="animal-tile-name">${nomCorto}</span>
       `;
       btn.addEventListener("click", () => {
         if (esTripletaActivaEnPos()) {
           const slots = [els.tripletaSlot1, els.tripletaSlot2, els.tripletaSlot3];
-          const vacio = slots.find((inp) => inp && !String(inp.value || "").trim());
+          const vacio = slots.find((s) => s && !String(s.value || "").trim());
           if (vacio) {
             vacio.value = cod;
-          } else if (slots[0]) {
-            slots[0].value = cod;
+            const idx = slots.indexOf(vacio);
+            if (idx < 2 && slots[idx + 1]) slots[idx + 1].focus();
+          } else if (els.tripletaSlot1) {
+            els.tripletaSlot1.value = cod;
+            if (els.tripletaSlot2) els.tripletaSlot2.focus();
           }
           return;
         }
-        if (seleccionFiguras.has(cod)) {
-          seleccionFiguras.delete(cod);
+
+        if (seleccionFiguras.has(cod)) seleccionFiguras.delete(cod);
+        else seleccionFiguras.add(cod);
+
+        if (seleccionFiguras.size > 0) {
+          els.numeroInput.value = Array.from(seleccionFiguras).join(", ");
         } else {
-          seleccionFiguras.add(cod);
+          els.numeroInput.value = "";
         }
-        els.numeroInput.value = Array.from(seleccionFiguras).join(", ");
-        renderGridAnimales();
+        renderPosCatalogos();
       });
       els.gridAnimales.appendChild(btn);
     });
-  }
 
-  function renderListaHorasSorteos() {
-    if (!els.listaHorasSorteos) return;
-    poblarFiltroNombresSorteoTaquilla();
-    const todosSorteos = cargarSorteos();
-    const disponibles = obtenerSorteosActivosEnTaquilla();
-    const esTripleta = esTripletaActivaEnPos();
-    const disponiblesIds = new Set(disponibles.map((s) => s.id));
+    const sorteosFiltrados = obtenerSorteosFiltradosTaquilla();
+    els.contadorHoras.textContent = String(sorteosFiltrados.length);
+    els.listaHorasSorteos.innerHTML = "";
 
-    Array.from(seleccionHorasMulti).forEach((id) => {
-      if (!disponiblesIds.has(id)) seleccionHorasMulti.delete(id);
-    });
-
-    if (esTripleta) {
-      const porGrupo = new Map();
-      disponibles.forEach((s) => {
-        if (s.tripletaActiva === false) return;
-        const key = String(s.nombre || "").trim();
-        if (!porGrupo.has(key)) porGrupo.set(key, s);
-      });
-      const grupos = Array.from(porGrupo.values());
-      els.contadorHoras.textContent = String(grupos.length);
-      els.listaHorasSorteos.innerHTML = "";
-
-      if (!grupos.length) {
-        els.listaHorasSorteos.innerHTML = '<div class="sub" style="padding:8px; margin:0;">No hay sorteos abiertos para tripleta.</div>';
-        renderGridAnimales();
-        return;
-      }
-
-      grupos.forEach((g) => {
-        const rango = calcularRangoTripletaParaSorteo(g, todosSorteos);
-        const isActive = seleccionHorasMulti.has(g.id);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "draw-hour-row" + (isActive ? " active-draw" : "");
-        btn.innerHTML = `
-          <span>${g.nombre} · ${formatoHoraCorta12(rango.desde)} a ${formatoHoraCorta12(rango.hasta)}${rango.cruzaDia ? " (+1d)" : ""}</span>
-          <span>${obtenerPagoTripletaEnSorteo(g)}x</span>
-        `;
-        btn.addEventListener("click", () => {
-          if (seleccionHorasMulti.has(g.id)) seleccionHorasMulti.delete(g.id);
-          else seleccionHorasMulti.add(g.id);
-          renderListaHorasSorteos();
-        });
-        els.listaHorasSorteos.appendChild(btn);
-      });
-    } else {
-      els.contadorHoras.textContent = String(disponibles.length);
-      els.listaHorasSorteos.innerHTML = "";
-      if (!disponibles.length) {
-        els.listaHorasSorteos.innerHTML = '<div class="sub" style="padding:8px; margin:0;">No hay sorteos abiertos en este momento.</div>';
-        renderGridAnimales();
-        return;
-      }
-
-      disponibles.forEach((s) => {
-        const isActive = seleccionHorasMulti.has(s.id);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "draw-hour-row" + (isActive ? " active-draw" : "");
-        btn.innerHTML = `
-          <span>${s.nombre} · ${formatoHoraCorta12(s.hora)}</span>
-          <span>${obtenerPagoSorteo(s, cargarTopes())}x</span>
-        `;
-        btn.addEventListener("click", () => {
-          if (seleccionHorasMulti.has(s.id)) seleccionHorasMulti.delete(s.id);
-          else seleccionHorasMulti.add(s.id);
-          renderListaHorasSorteos();
-        });
-        els.listaHorasSorteos.appendChild(btn);
-      });
-    }
-
-    renderGridAnimales();
-  }
-
-  function renderPosMeta() {
-    if (!perfilActual) return;
-    els.posTaquillaCodigo.textContent = perfilActual.codigo;
-    els.posFechaHoy.textContent = hoyIso();
-    els.posHoraActual.textContent = formatoHora12(horaActualHhmm());
-    if (!String(els.montoInput.value || "").trim()) {
-      resetearMontoPosPorDefecto();
-    }
-    renderListaHorasSorteos();
-    actualizarResumenCarrito();
-  }
-
-  function actualizarResumenCarrito() {
-    let totalMonto = 0;
-    let totalPremioPot = 0;
-    els.tbodyCarrito.innerHTML = "";
-
-    carritoTicket.forEach((item, idx) => {
-      totalMonto += item.monto;
-      totalPremioPot += item.premioPotencial;
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${item.modalidad}</td>
-        <td>${item.sorteoLabel}</td>
-        <td><strong>${item.jugadaDisplay}</strong></td>
-        <td>${item.monto.toFixed(2)}</td>
-        <td>${item.premioPotencial.toFixed(2)}</td>
-        <td><button class="btn-danger" type="button" data-del-cart="${idx}">X</button></td>
-      `;
-      els.tbodyCarrito.appendChild(tr);
-    });
-
-    els.tbodyCarrito.querySelectorAll("[data-del-cart]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.getAttribute("data-del-cart"));
-        carritoTicket.splice(idx, 1);
-        actualizarResumenCarrito();
-      });
-    });
-
-    els.posTotalTicket.textContent = totalMonto.toFixed(2);
-    els.posPremioPotencial.textContent = totalPremioPot.toFixed(2);
-    els.resumenCarrito.textContent = carritoTicket.length
-      ? `${carritoTicket.length} jugada(s) · Total: ${totalMonto.toFixed(2)} · Premio Pot.: ${totalPremioPot.toFixed(2)}`
-      : "Ticket vacío.";
-  }
-
-  function agregarJugadaAlCarrito() {
-    if (!perfilActual) return;
-    els.avisoPos.textContent = "";
-    const topes = cargarTopes();
-    const sorteos = cargarSorteos();
-    const monto = Number(els.montoInput.value);
-
-    const horasSel = Array.from(seleccionHorasMulti);
-    if (!horasSel.length) {
-      els.avisoPos.textContent = "Escoja la lotería o sorteo antes de agregar.";
+    if (!sorteosFiltrados.length) {
+      els.listaHorasSorteos.innerHTML = '<div class="sub" style="margin:4px;">No hay sorteos para el filtro.</div>';
       return;
     }
 
+    sorteosFiltrados.forEach((s) => {
+      const cerrada = estaCerradoPorHora(s.hora, hoy);
+      const activa = seleccionHorasMulti.has(s.id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "draw-hour-row" + (activa ? " active-draw" : "");
+      if (cerrada) btn.disabled = true;
+      btn.innerHTML = `
+        <span>${s.nombre} · ${formatoHora12(s.hora)}</span>
+        <span>${cerrada ? "CERRADO" : (activa ? "✓" : "")}</span>
+      `;
+      btn.addEventListener("click", () => {
+        if (cerrada) return;
+        const estabaVacio = seleccionHorasMulti.size === 0;
+        if (seleccionHorasMulti.has(s.id)) seleccionHorasMulti.delete(s.id);
+        else seleccionHorasMulti.add(s.id);
+        if (estabaVacio && seleccionHorasMulti.size === 1) {
+          const figNuevo = construirFigurasPorTipoPano(s.tipoPano, s.comodinesExtra);
+          seleccionFiguras = new Set(Array.from(seleccionFiguras).filter((c) => figNuevo.includes(c)));
+          els.numeroInput.value = Array.from(seleccionFiguras).join(", ");
+        }
+        renderPosCatalogos();
+      });
+      els.listaHorasSorteos.appendChild(btn);
+    });
+  }
+
+  function resolverCodigosJugada(textoRaw, figurasValidasSet = null) {
+    const limpio = String(textoRaw || "").trim().toUpperCase();
+    if (!limpio) return [];
+    const tokens = limpio.split(/[\s,;]+/).map((t) => t.trim()).filter(Boolean);
+    const out = [];
+    for (const tok of tokens) {
+      if (tok === "A" || tok === "B") {
+        if (!figurasValidasSet || figurasValidasSet.has(tok)) out.push(tok);
+        continue;
+      }
+      if (/^\d{1,3}$/.test(tok)) {
+        const val = parseInt(tok, 10);
+        if (figurasValidasSet) {
+          if (figurasValidasSet.has(tok)) {
+            out.push(tok);
+            continue;
+          }
+          const sinCeros = String(val);
+          if (figurasValidasSet.has(sinCeros)) {
+            out.push(sinCeros);
+            continue;
+          }
+          const dosDig = String(val).padStart(2, "0");
+          if (figurasValidasSet.has(dosDig)) {
+            out.push(dosDig);
+            continue;
+          }
+        }
+        if (tok === "00" || tok === "000") out.push(tok);
+        else if (val === 0) out.push("0");
+        else if (val >= 1 && val <= 99) out.push(String(val).padStart(2, "0"));
+      }
+    }
+    return Array.from(new Set(out));
+  }
+
+  function agregarJugadasAlCarrito() {
+    els.avisoPos.textContent = "";
+    if (!perfilActual || perfilActual.tipo !== "TAQUILLA") return;
+
+    const topes = cargarTopes();
+    const hoy = hoyIso();
+    const sorteosActivos = cargarSorteos().filter((s) => s.activo !== false);
+    const sorteosElegidos = sorteosActivos.filter((s) => seleccionHorasMulti.has(s.id));
+
+    if (!sorteosElegidos.length) {
+      els.avisoPos.textContent = "Selecciona al menos un sorteo / hora abierto.";
+      return;
+    }
+
+    const abiertos = sorteosElegidos.filter((s) => !estaCerradoPorHora(s.hora, hoy));
+    if (!abiertos.length) {
+      els.avisoPos.textContent = "Los sorteos seleccionados ya cerraron (5 min antes).";
+      return;
+    }
+
+    const monto = Number(els.montoInput.value);
     if (!Number.isFinite(monto) || monto <= 0) {
       els.avisoPos.textContent = "Ingresa un monto válido mayor a 0.";
       return;
     }
-    if (monto > Number(perfilActual.limite || topes.maxLimiteApuesta || 10000)) {
-      els.avisoPos.textContent = `El monto supera tu límite por jugada (${Number(perfilActual.limite || 0).toFixed(2)}).`;
+
+    const minCupo = Number(topes.cupoMinAnimal || 50);
+    if (monto < minCupo) {
+      els.avisoPos.textContent = `El monto mínimo permitido es ${minCupo.toFixed(2)}.`;
       return;
     }
 
-    if (esTripletaActivaEnPos()) {
-      const p1 = String(els.tripletaSlot1.value || "").trim().toUpperCase();
-      const p2 = String(els.tripletaSlot2.value || "").trim().toUpperCase();
-      const p3 = String(els.tripletaSlot3.value || "").trim().toUpperCase();
-      if (!p1 || !p2 || !p3) {
-        els.avisoPos.textContent = "Completa las 3 figuras de la tripleta.";
+    const maxCupo = Number(topes.cupoMaxAnimal || topes.maxLimiteApuesta || 10000);
+    const limiteTaq = Number(perfilActual.limite || maxCupo);
+    const topeEfectivo = Math.min(maxCupo, limiteTaq);
+    if (monto > topeEfectivo) {
+      els.avisoPos.textContent = `El monto supera el límite permitido (${topeEfectivo.toFixed(2)}).`;
+      return;
+    }
+
+    const esTrp = esTripletaActivaEnPos();
+    if (esTrp) {
+      const partesRaw = obtenerPartesTripletaEnPos();
+      if (partesRaw.some((p) => !p)) {
+        els.avisoPos.textContent = "Completa los 3 números o comodines de la Tripleta.";
         return;
       }
-      const partes = [p1, p2, p3];
-      const display = partes.join(" - ");
-      const codCompacto = partes.join("-");
+      const partes = [];
+      for (const pr of partesRaw) {
+        const res = resolverCodigosJugada(pr);
+        if (!res.length) {
+          els.avisoPos.textContent = `Figura inválida en tripleta: "${pr}".`;
+          return;
+        }
+        partes.push(res[0]);
+      }
+      if (new Set(partes).size < 3) {
+        els.avisoPos.textContent = "Las 3 figuras de la tripleta deben ser distintas.";
+        return;
+      }
 
-      horasSel.forEach((sid) => {
-        const sObj = sorteos.find((x) => x.id === sid);
-        if (!sObj) return;
-        const rango = calcularRangoTripletaParaSorteo(sObj, sorteos);
-        const mult = obtenerPagoTripletaEnSorteo(sObj);
-        carritoTicket.push({
-          modalidad: "TRIPLETA",
-          sorteoId: sObj.id,
-          sorteoNombre: sObj.nombre,
-          sorteoHora: rango.desde,
-          sorteoLabel: `${sObj.nombre} (${formatoHoraCorta12(rango.desde)} a ${formatoHoraCorta12(rango.hasta)})`,
-          rangoDesde: rango.desde,
-          rangoHasta: rango.hasta,
-          sorteosCubiertos: rango.ids,
-          animalCodigo: codCompacto,
-          tripletaPartes: partes,
-          tripletaDisplay: display,
-          jugadaDisplay: `TRP ${display}`,
-          monto,
-          multiplicador: mult,
-          premioPotencial: monto * mult
-        });
+      const sorteoBase = abiertos[0];
+      if (sorteoBase.tripletaActiva === false) {
+        els.avisoPos.textContent = `El sorteo ${sorteoBase.nombre} no tiene Tripleta habilitada.`;
+        return;
+      }
+
+      const cantTrp = obtenerCantidadSorteosTripleta(sorteoBase);
+      const mismoNombre = sorteosActivos.filter(
+        (x) => String(x.nombre || "").trim().toLowerCase() === String(sorteoBase.nombre || "").trim().toLowerCase()
+      );
+      const idxBase = mismoNombre.findIndex((x) => x.id === sorteoBase.id);
+      const cubiertos = (idxBase >= 0 ? mismoNombre.slice(idxBase, idxBase + cantTrp) : [sorteoBase])
+        .filter((x) => !estaCerradoPorHora(x.hora, hoy));
+
+      const multTrp = obtenerPagoTripletaEnSorteo(sorteoBase);
+      const displayTrp = partes.join("-");
+      const labelTrp = partes.map((p) => abreviatura3Letras(p, sorteoBase)).join("-");
+
+      carritoTicket.push({
+        idItem: `TRP-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        modalidad: "TRIPLETA",
+        fechaSorteo: hoy,
+        sorteoId: sorteoBase.id,
+        sorteoNombre: sorteoBase.nombre,
+        sorteoHora: sorteoBase.hora,
+        animalCodigo: displayTrp,
+        animalLabel: `${displayTrp} (${labelTrp})`,
+        tripletaPartes: partes,
+        tripletaDisplay: displayTrp,
+        sorteosCubiertos: cubiertos.map((x) => x.id),
+        cantidadTripleta: cubiertos.length,
+        monto,
+        multiplicador: multTrp,
+        premioPotencial: monto * multTrp
       });
 
-      els.tripletaSlot1.value = "";
-      els.tripletaSlot2.value = "";
-      els.tripletaSlot3.value = "";
-      resetearMontoPosPorDefecto();
-      actualizarResumenCarrito();
+      limpiarSlotsTripletaEnPos();
+      renderCarrito();
+      enfocarCampoJugadaPos();
       return;
     }
 
-    let codigos = Array.from(seleccionFiguras);
-    if (!codigos.length) {
-      const raw = String(els.numeroInput.value || "").trim().toUpperCase();
-      if (raw) {
-        codigos = raw.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
-      }
+    let codigos = [];
+    if (seleccionFiguras.size > 0) {
+      codigos = Array.from(seleccionFiguras);
+    } else {
+      codigos = resolverCodigosJugada(els.numeroInput.value);
     }
+
     if (!codigos.length) {
-      els.avisoPos.textContent = "Selecciona o escribe al menos un animalito / figura.";
+      els.avisoPos.textContent = "Selecciona o escribe al menos un número o comodín válido.";
       return;
     }
 
-    horasSel.forEach((sid) => {
-      const sObj = sorteos.find((x) => x.id === sid);
-      if (!sObj) return;
-      codigos.forEach((cod) => {
-        const mult = obtenerMultiplicadorFiguraEnSorteo(sObj, cod, topes);
-        const abrev = abreviatura3Letras(cod, sObj);
+    let agregadas = 0;
+    abiertos.forEach((s) => {
+      const validasSet = new Set(construirFigurasPorTipoPano(s.tipoPano, s.comodinesExtra));
+      const codigosParaSorteo = codigos.filter((c) => validasSet.has(c));
+      if (!codigosParaSorteo.length) return;
+
+      codigosParaSorteo.forEach((cod) => {
+        const mult = obtenerMultiplicadorFiguraEnSorteo(s, cod, topes);
         carritoTicket.push({
+          idItem: `ANI-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           modalidad: "ANIMALITO",
-          sorteoId: sObj.id,
-          sorteoNombre: sObj.nombre,
-          sorteoHora: sObj.hora,
-          sorteoLabel: `${sObj.nombre} (${formatoHoraCorta12(sObj.hora)})`,
+          fechaSorteo: hoy,
+          sorteoId: s.id,
+          sorteoNombre: s.nombre,
+          sorteoHora: s.hora,
           animalCodigo: cod,
-          jugadaDisplay: `${cod} ${abrev}`,
+          animalLabel: etiquetaFigura(cod, s),
           monto,
           multiplicador: mult,
           premioPotencial: monto * mult
         });
+        agregadas += 1;
       });
     });
+
+    if (!agregadas) {
+      els.avisoPos.textContent = "Ninguna figura seleccionada aplica para el paño de los sorteos abiertos.";
+      return;
+    }
 
     seleccionFiguras.clear();
     els.numeroInput.value = "";
-    resetearMontoPosPorDefecto();
-    renderGridAnimales();
-    actualizarResumenCarrito();
+    renderPosCatalogos();
+    renderCarrito();
+    enfocarCampoJugadaPos();
   }
 
-  function construirTextoTicket(ticketObj) {
-    const banca = obtenerNombreBanca();
-    const lineas = [
-      `*${banca}*`,
-      `Ticket: ${ticketObj.ticketId}`,
-      `Taquilla: ${ticketObj.taquilla}`,
-      `Fecha: ${ticketObj.fechaSorteo} ${formatoHora12(horaActualHhmm())}`,
-      "------------------------------"
-    ];
-    ticketObj.jugadas.forEach((j) => {
-      lineas.push(`${j.sorteoLabel}: ${j.jugadaDisplay} x ${Number(j.monto).toFixed(0)}`);
+  function renderCarrito() {
+    els.tbodyCarrito.innerHTML = "";
+    let totalMonto = 0;
+
+    carritoTicket.forEach((item, idx) => {
+      totalMonto += Number(item.monto || 0);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item.modalidad || "ANIMALITO"}</td>
+        <td>${item.sorteoNombre} (${formatoHoraCorta12(item.sorteoHora)})</td>
+        <td><strong>${item.animalLabel}</strong></td>
+        <td>${Number(item.monto || 0).toFixed(2)}</td>
+        <td><button class="btn-danger" type="button" data-del-item="${idx}">X</button></td>
+      `;
+      els.tbodyCarrito.appendChild(tr);
     });
-    lineas.push("------------------------------");
-    lineas.push(`Total: ${Number(ticketObj.totalMonto).toFixed(2)}`);
+
+    els.tbodyCarrito.querySelectorAll("[data-del-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.getAttribute("data-del-item"));
+        carritoTicket.splice(i, 1);
+        renderCarrito();
+      });
+    });
+
+    els.posTotalTicket.textContent = totalMonto.toFixed(2);
+    els.resumenCarrito.textContent = carritoTicket.length
+      ? `${carritoTicket.length} jugada(s) en ticket · Total: ${totalMonto.toFixed(2)}`
+      : "Ticket vacío.";
+  }
+
+  function agruparJugadasPorAnimalito(items) {
+    const mapa = new Map();
+    (items || []).forEach((it) => {
+      const clave = `${it.modalidad || "ANIMALITO"}|${it.animalCodigo}|${it.animalLabel || it.animalCodigo}`;
+      if (!mapa.has(clave)) {
+        mapa.set(clave, {
+          modalidad: it.modalidad || "ANIMALITO",
+          animalCodigo: it.animalCodigo,
+          animalLabel: it.animalLabel || it.animalCodigo,
+          montoTotal: 0,
+          detalles: []
+        });
+      }
+      const g = mapa.get(clave);
+      g.montoTotal += Number(it.monto || 0);
+      g.detalles.push(`${it.sorteoNombre} ${formatoHoraCorta12(it.sorteoHora)} (${Number(it.monto || 0).toFixed(2)})`);
+    });
+    return Array.from(mapa.values());
+  }
+
+  function construirTextoTicket(ticketObj, paraWhatsapp = false) {
+    const banca = obtenerNombreBanca();
+    const grupos = agruparJugadasPorAnimalito(ticketObj.jugadas || []);
+    const lineas = [];
+    lineas.push(paraWhatsapp ? `*${banca}*` : banca);
+    lineas.push(`Ticket: ${ticketObj.ticketId} | Taq: ${ticketObj.taquilla}`);
+    lineas.push(`Fecha: ${formatoFechaHora(ticketObj.fechaHora)}`);
+    lineas.push("--------------------------------");
+    grupos.forEach((g) => {
+      const tituloFig = g.modalidad === "TRIPLETA" ? `TRP ${g.animalCodigo}` : g.animalLabel;
+      lineas.push(paraWhatsapp ? `*${tituloFig}* · Total: ${g.montoTotal.toFixed(2)}` : `${tituloFig} -> ${g.montoTotal.toFixed(2)}`);
+      g.detalles.forEach((d) => {
+        lineas.push(`  - ${d}`);
+      });
+    });
+    lineas.push("--------------------------------");
+    lineas.push(`TOTAL A PAGAR: ${Number(ticketObj.totalMonto || 0).toFixed(2)}`);
     return lineas.join("\n");
   }
 
-  function construirGruposImpresionTicket(jugadas = []) {
-    const porHora = new Map();
-    jugadas.forEach((j) => {
-      const horaKey = j.modalidad === "TRIPLETA"
-        ? `${j.rangoDesde || j.sorteoHora}-${j.rangoHasta || j.sorteoHora}`
-        : String(j.sorteoHora || "00:00");
-      if (!porHora.has(horaKey)) porHora.set(horaKey, []);
-      porHora.get(horaKey).push(j);
-    });
-
-    const gruposFinales = [];
-    porHora.forEach((itemsHora) => {
-      const porFirma = new Map();
-      itemsHora.forEach((it) => {
-        const firma = `${it.modalidad}|${it.jugadaDisplay}|${Number(it.monto)}`;
-        if (!porFirma.has(firma)) {
-          porFirma.set(firma, {
-            item: it,
-            sorteos: []
-          });
-        }
-        const entry = porFirma.get(firma);
-        if (!entry.sorteos.some((s) => s.sorteoId === it.sorteoId && s.sorteoLabel === it.sorteoLabel)) {
-          entry.sorteos.push(it);
-        }
-      });
-
-      const porConjunto = new Map();
-      porFirma.forEach((entry) => {
-        const claveSorteos = entry.sorteos.map((s) => s.sorteoLabel).sort().join(" || ");
-        if (!porConjunto.has(claveSorteos)) {
-          porConjunto.set(claveSorteos, {
-            titulos: entry.sorteos.map((s) => s.sorteoLabel),
-            jugadasMap: new Map()
-          });
-        }
-        const grupo = porConjunto.get(claveSorteos);
-        const codKey = entry.item.jugadaDisplay;
-        if (!grupo.jugadasMap.has(codKey)) {
-          grupo.jugadasMap.set(codKey, {
-            jugadaDisplay: entry.item.jugadaDisplay,
-            monto: Number(entry.item.monto || 0),
-            premioUnit: Number(entry.item.premioPotencial || 0),
-            cantSorteos: entry.sorteos.length
-          });
-        } else {
-          const prevJ = grupo.jugadasMap.get(codKey);
-          prevJ.premioUnit += Number(entry.item.premioPotencial || 0);
-        }
-      });
-
-      porConjunto.forEach((grupo) => {
-        const plays = Array.from(grupo.jugadasMap.values());
-        const premioGrupo = plays.reduce((acc, p) => acc + p.premioUnit, 0);
-        gruposFinales.push({
-          titulo: grupo.titulos.join(" · "),
-          playsTexto: plays.map((p) => `${p.jugadaDisplay} x ${p.monto.toFixed(0)}`),
-          premioGrupo
-        });
-      });
-    });
-
-    return gruposFinales;
-  }
-
-  function renderizarSlipImpresion(ticketObj) {
+  function renderPrintSlip(ticketObj) {
     if (!els.printTicketSlip || !ticketObj) return;
     const banca = obtenerNombreBanca();
-    const grupos = construirGruposImpresionTicket(ticketObj.jugadas || []);
-
-    let gruposHtml = "";
-    grupos.forEach((g) => {
-      gruposHtml += `
+    const grupos = agruparJugadasPorAnimalito(ticketObj.jugadas || []);
+    const gruposHtml = grupos.map((g) => {
+      const tituloFig = g.modalidad === "TRIPLETA" ? `TRP ${g.animalCodigo}` : g.animalLabel;
+      const itemsHtml = g.detalles
+        .map((d) => `<span class="slip-play-item">${d}</span>`)
+        .join(" · ");
+      return `
         <div class="slip-group">
-          <div class="slip-draw-title">${g.titulo}</div>
-          <div class="slip-plays">${g.playsTexto.map((p) => `<span class="slip-play-item">${p}</span>`).join(" · ")}</div>
-          <div class="slip-meta">Prem. Pot.: ${Number(g.premioGrupo || 0).toFixed(2)}</div>
+          <div class="slip-draw-title">${tituloFig} (${g.montoTotal.toFixed(2)})</div>
+          <div class="slip-plays">${itemsHtml}</div>
         </div>
       `;
-    });
+    }).join("");
 
     els.printTicketSlip.innerHTML = `
       <div class="slip-brand">${banca}</div>
-      <div class="slip-meta">TKT: <strong>${ticketObj.ticketId}</strong> | TAQ: ${ticketObj.taquilla}</div>
-      <div class="slip-meta">${ticketObj.fechaSorteo} ${formatoHora12(horaActualHhmm())}</div>
+      <div class="slip-meta">TKT: ${ticketObj.ticketId} · TAQ: ${ticketObj.taquilla}</div>
+      <div class="slip-meta">${formatoFechaHora(ticketObj.fechaHora)}</div>
       <div class="slip-sep"></div>
       ${gruposHtml}
       <div class="slip-sep"></div>
-      <div class="slip-total">TOTAL: ${Number(ticketObj.totalMonto).toFixed(2)}</div>
+      <div class="slip-total">TOTAL: ${Number(ticketObj.totalMonto || 0).toFixed(2)}</div>
       <div class="slip-footer">Revise su ticket al recibirlo.</div>
     `;
   }
 
-  function guardarTicketPos(imprimirDespues = true) {
-    if (!perfilActual) return;
+  function guardarEImprimirTicket() {
     els.avisoPos.textContent = "";
+    if (!perfilActual || perfilActual.tipo !== "TAQUILLA") return;
     if (!carritoTicket.length) {
       els.avisoPos.textContent = "Agrega al menos una jugada antes de guardar el ticket.";
       return;
     }
 
-    const fecha = hoyIso();
+    const hoy = hoyIso();
+    const sorteosMap = Object.fromEntries(cargarSorteos().map((s) => [s.id, s]));
+    const vigentes = carritoTicket.filter((item) => {
+      const s = sorteosMap[item.sorteoId];
+      const horaRef = s ? s.hora : item.sorteoHora;
+      return !estaCerradoPorHora(horaRef, item.fechaSorteo || hoy);
+    });
+
+    if (!vigentes.length) {
+      els.avisoPos.textContent = "Todas las jugadas del ticket pertenecen a sorteos ya cerrados.";
+      return;
+    }
+
     const ahoraIso = new Date().toISOString();
-    const ticketId = `TKT-${Date.now().toString().slice(-7)}`;
-    const nuevasJugadas = carritoTicket.map((item, idx) => ({
-      id: `${ticketId}-${idx + 1}`,
-      ticketId,
-      taquilla: perfilActual.codigo,
-      fechaHora: ahoraIso,
-      fechaSorteo: fecha,
-      modalidad: item.modalidad,
-      sorteoId: item.sorteoId,
-      sorteoNombre: item.sorteoNombre,
-      sorteoHora: item.sorteoHora,
-      sorteoLabel: item.sorteoLabel,
-      rangoDesde: item.rangoDesde || item.sorteoHora,
-      rangoHasta: item.rangoHasta || item.sorteoHora,
-      sorteosCubiertos: item.sorteosCubiertos || [item.sorteoId],
-      animalCodigo: item.animalCodigo,
-      tripletaPartes: item.tripletaPartes || null,
-      tripletaDisplay: item.tripletaDisplay || null,
-      jugadaDisplay: item.jugadaDisplay,
-      monto: Number(item.monto),
-      multiplicador: Number(item.multiplicador),
-      premioPotencial: Number(item.premioPotencial),
-      premio: 0,
-      anulada: false
-    }));
+    const ticketId = `T-${Date.now().toString().slice(-7)}`;
+    const jugadasGuardadas = cargarJugadas();
+    let totalMonto = 0;
 
-    const todas = cargarJugadas();
-    guardarJugadas([...todas, ...nuevasJugadas]);
+    const nuevasJugadas = vigentes.map((item, idx) => {
+      const monto = Number(item.monto || 0);
+      totalMonto += monto;
+      return {
+        id: `${ticketId}-${idx + 1}`,
+        ticketId,
+        taquilla: perfilActual.codigo,
+        fechaHora: ahoraIso,
+        fechaSorteo: item.fechaSorteo || hoy,
+        modalidad: item.modalidad || "ANIMALITO",
+        sorteoId: item.sorteoId,
+        sorteoNombre: item.sorteoNombre,
+        sorteoHora: item.sorteoHora,
+        animalCodigo: item.animalCodigo,
+        tripletaPartes: item.tripletaPartes || null,
+        tripletaDisplay: item.tripletaDisplay || null,
+        sorteosCubiertos: item.sorteosCubiertos || null,
+        cantidadTripleta: item.cantidadTripleta || null,
+        aciertosTripleta: [],
+        monto,
+        multiplicador: Number(item.multiplicador || 30),
+        premio: 0,
+        anulada: false
+      };
+    });
 
-    const totalMonto = nuevasJugadas.reduce((acc, x) => acc + Number(x.monto || 0), 0);
-    const totalPremioPot = nuevasJugadas.reduce((acc, x) => acc + Number(x.premioPotencial || 0), 0);
+    guardarJugadas([...jugadasGuardadas, ...nuevasJugadas]);
 
     ultimoTicketEmitido = {
       ticketId,
       taquilla: perfilActual.codigo,
-      fechaSorteo: fecha,
+      fechaHora: ahoraIso,
       totalMonto,
-      totalPremioPot,
-      jugadas: nuevasJugadas
+      jugadas: vigentes
     };
 
     els.comprobanteGuardado.classList.remove("hidden");
     els.comprobanteGuardado.innerHTML = `
-      <div><strong>Ticket Guardado: ${ticketId}</strong> · Total: <strong>${totalMonto.toFixed(2)}</strong> · Premio Pot.: <strong>${totalPremioPot.toFixed(2)}</strong></div>
-      <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="btnReimprimirUltimo" class="btn-secondary btn-small" style="margin-top:0;" type="button">Reimprimir</button>
-        <button id="btnWhatsappUltimo" class="btn-wa-ticket btn-small" style="margin-top:0;" type="button">Compartir WhatsApp</button>
-      </div>
+      <div><strong>Ticket ${ticketId} guardado</strong> · Total: <strong>${totalMonto.toFixed(2)}</strong></div>
+      <pre style="margin:6px 0 0; white-space:pre-wrap; font-family:inherit; font-size:0.78rem;">${construirTextoTicket(ultimoTicketEmitido, false)}</pre>
     `;
 
-    const btnReimp = document.getElementById("btnReimprimirUltimo");
-    if (btnReimp) {
-      btnReimp.addEventListener("click", () => {
-        renderizarSlipImpresion(ultimoTicketEmitido);
-        window.print();
-      });
-    }
-    const btnWaU = document.getElementById("btnWhatsappUltimo");
-    if (btnWaU) {
-      btnWaU.addEventListener("click", () => {
-        const url = `https://wa.me/?text=${encodeURIComponent(construirTextoTicket(ultimoTicketEmitido))}`;
-        window.open(url, "_blank", "noopener");
-      });
-    }
-
-    renderizarSlipImpresion(ultimoTicketEmitido);
     carritoTicket = [];
-    seleccionFiguras.clear();
-    seleccionHorasMulti.clear();
-    if (els.numeroInput) els.numeroInput.value = "";
-    if (els.tripletaSlot1) els.tripletaSlot1.value = "";
-    if (els.tripletaSlot2) els.tripletaSlot2.value = "";
-    if (els.tripletaSlot3) els.tripletaSlot3.value = "";
-    resetearMontoPosPorDefecto();
-    renderListaHorasSorteos();
-    actualizarResumenCarrito();
-    if (imprimirDespues) {
-      window.print();
-    }
+    renderCarrito();
+    renderJerarquia();
+    renderPrintSlip(ultimoTicketEmitido);
+    window.print();
+    enfocarCampoJugadaPos();
   }
 
-  function cambiarTab(tabName) {
-    if (!perfilActual) return;
-    const esSuper = perfilActual.tipo === "SUPERADMINISTRATIVO";
-    const esAdmin = esAdminNivel(perfilActual.tipo);
-
-    els.tabJerarquia.classList.toggle("active", tabName === "jerarquia");
-    els.tabUsuarios.classList.toggle("active", tabName === "usuarios");
-    els.tabSorteos.classList.toggle("active", tabName === "sorteos");
-    els.tabJugadas.classList.toggle("active", tabName === "jugadas");
-
-    els.seccionJerarquia.classList.toggle("hidden", tabName !== "jerarquia");
-    els.seccionUsuarios.classList.toggle("hidden", !(tabName === "usuarios" && esAdmin));
-    els.seccionSorteos.classList.toggle("hidden", !(tabName === "sorteos" && esSuper));
-    els.seccionJugadas.classList.toggle("hidden", tabName !== "jugadas");
-
-    if (tabName === "jerarquia") {
-      if (!filtroFechaEstado.desde && !filtroFechaEstado.hasta) {
-        const hoy = hoyIso();
-        filtroFechaEstado = { desde: hoy, hasta: hoy };
-        if (els.fechaDesdeInput) els.fechaDesdeInput.value = hoy;
-        if (els.fechaHastaInput) els.fechaHastaInput.value = hoy;
-      }
-      renderJerarquia();
+  function enviarTicketPorWhatsapp() {
+    els.avisoPos.textContent = "";
+    let payload = ultimoTicketEmitido;
+    if (carritoTicket.length) {
+      const totalTemp = carritoTicket.reduce((acc, x) => acc + Number(x.monto || 0), 0);
+      payload = {
+        ticketId: "BORRADOR",
+        taquilla: perfilActual ? perfilActual.codigo : "TAQ",
+        fechaHora: new Date().toISOString(),
+        totalMonto: totalTemp,
+        jugadas: carritoTicket
+      };
     }
-    if (tabName === "usuarios" && esAdmin) renderUsuariosYTopes();
-    if (tabName === "sorteos" && esSuper) renderSorteosYPremiar();
-    if (tabName === "jugadas") renderPosMeta();
+    if (!payload || !payload.jugadas || !payload.jugadas.length) {
+      els.avisoPos.textContent = "No hay jugadas ni ticket emitido para enviar por WhatsApp.";
+      return;
+    }
+    const texto = encodeURIComponent(construirTextoTicket(payload, true));
+    window.open(`https://wa.me/?text=${texto}`, "_blank", "noopener,noreferrer");
   }
 
-  function iniciarSesion(usuario) {
+  function activarTab(tabNombre) {
+    const tabs = [
+      { btn: els.tabJerarquia, sec: els.seccionJerarquia, key: "jerarquia" },
+      { btn: els.tabUsuarios, sec: els.seccionUsuarios, key: "usuarios" },
+      { btn: els.tabSorteos, sec: els.seccionSorteos, key: "sorteos" },
+      { btn: els.tabJugadas, sec: els.seccionJugadas, key: "jugadas" }
+    ];
+    tabs.forEach((t) => {
+      const activa = t.key === tabNombre;
+      t.btn.classList.toggle("active", activa);
+      t.sec.classList.toggle("hidden", !activa);
+    });
+    if (tabNombre === "jerarquia") renderJerarquia();
+    if (tabNombre === "usuarios") renderUsuariosYTopes();
+    if (tabNombre === "sorteos") renderSorteosYPremiar();
+    if (tabNombre === "jugadas") renderPosMeta();
+  }
+
+  function iniciarSesionConUsuario(usuario) {
     perfilActual = usuario;
     drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
-    codigoEditando = null;
-    const hoy = hoyIso();
-    filtroFechaEstado = { desde: hoy, hasta: hoy };
-    if (els.fechaDesdeInput) els.fechaDesdeInput.value = hoy;
-    if (els.fechaHastaInput) els.fechaHastaInput.value = hoy;
+    carritoTicket = [];
+    ultimoTicketEmitido = null;
+    seleccionFiguras.clear();
+    seleccionHorasMulti.clear();
+    resetearFormularioUsuario();
+    resetearMontoPosPorDefecto();
 
     els.vistaLogin.classList.add("hidden");
     els.vistaPanel.classList.remove("hidden");
     els.rolBadge.textContent = rolLabel(usuario.tipo);
-    els.alcanceTexto.textContent = `${obtenerNombreBanca()} · Usuario: ${usuario.codigo} (${usuario.nombre}) · Comisión: ${Number(usuario.comision || 0).toFixed(2)}%`;
+    els.alcanceTexto.textContent = `${obtenerNombreBanca()} · Usuario: ${usuario.codigo} (${usuario.nombre})`;
 
     const esSuper = usuario.tipo === "SUPERADMINISTRATIVO";
-    const esAdmin = esAdminNivel(usuario.tipo);
+    const esTaq = usuario.tipo === "TAQUILLA";
 
-    els.tabJerarquia.classList.remove("hidden");
-    els.tabUsuarios.classList.toggle("hidden", !esAdmin);
     els.tabSorteos.classList.toggle("hidden", !esSuper);
-    els.tabJugadas.classList.remove("hidden");
+    els.tabUsuarios.classList.toggle("hidden", esTaq);
 
-    if (usuario.tipo === "TAQUILLA") {
-      cambiarTab("jugadas");
+    if (esTaq) {
+      els.tabJugadas.classList.remove("hidden");
+      activarTab("jugadas");
     } else {
-      cambiarTab("jerarquia");
+      activarTab("jerarquia");
     }
   }
 
+  function cerrarSesion() {
+    perfilActual = null;
+    carritoTicket = [];
+    ultimoTicketEmitido = null;
+    els.vistaPanel.classList.add("hidden");
+    els.vistaLogin.classList.remove("hidden");
+    els.claveInput.value = "";
+    els.errorClave.textContent = "";
+  }
+
   function exportarRespaldoJson() {
-    const payload = {
+    const data = {
       version: "1.6",
       exportadoEn: new Date().toISOString(),
       topes: cargarTopes(),
@@ -3162,251 +3185,235 @@
       sorteos: cargarSorteos(),
       jugadas: cargarJugadas()
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `apuesta_vzla_respaldo_${hoyIso()}.json`;
+    a.download = `apuesta-vzla-respaldo-${hoyIso()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
 
-  function importarRespaldoJson(file) {
+  function restaurarRespaldoJson(file) {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = (ev) => {
       try {
-        const data = JSON.parse(String(reader.result || "{}"));
-        if (data.topes) guardarTopes(data.topes);
-        if (Array.isArray(data.usuarios) && data.usuarios.length) guardarUsuarios(data.usuarios);
-        if (Array.isArray(data.sorteos) && data.sorteos.length) guardarSorteos(data.sorteos);
-        if (Array.isArray(data.jugadas)) guardarJugadas(data.jugadas);
+        const parsed = JSON.parse(String(ev.target && ev.target.result ? ev.target.result : "{}"));
+        if (parsed.topes && typeof parsed.topes === "object") guardarTopes(parsed.topes);
+        if (Array.isArray(parsed.usuarios) && parsed.usuarios.length) guardarUsuarios(parsed.usuarios);
+        if (Array.isArray(parsed.sorteos) && parsed.sorteos.length) guardarSorteos(parsed.sorteos);
+        if (Array.isArray(parsed.jugadas)) guardarJugadas(parsed.jugadas);
         alert("Respaldo JSON restaurado correctamente.");
         if (perfilActual) {
-          iniciarSesion(usuarioPorCodigo(perfilActual.codigo) || perfilActual);
+          renderJerarquia();
+          renderUsuariosYTopes();
+          if (perfilActual.tipo === "SUPERADMINISTRATIVO") renderSorteosYPremiar();
+          if (perfilActual.tipo === "TAQUILLA") renderPosMeta();
         }
       } catch (err) {
-        alert("No se pudo leer el archivo JSON de respaldo.");
+        alert("Archivo JSON inválido.");
       }
     };
     reader.readAsText(file);
   }
 
-  function registrarEventos() {
-    document.querySelectorAll(".btn-tema-toggle").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const esClaro = document.body.classList.contains("light-theme");
-        aplicarTema(esClaro ? "dark" : "light");
-      });
+  document.querySelectorAll(".btn-tema-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const esClaroActual = document.body.classList.contains("light-theme");
+      aplicarTema(esClaroActual ? "dark" : "light");
     });
+  });
 
-    const intentarLogin = () => {
-      els.errorClave.textContent = "";
-      const codIngresado = String(els.usuarioLoginInput.value || "").trim().toUpperCase();
-      const claveIngresada = String(els.claveInput.value || "").trim();
-      const usuarios = cargarUsuarios();
-      const found = usuarios.find((u) => {
-        const codMatch = String(u.codigo || "").trim().toUpperCase() === codIngresado;
-        const claveMatch = String(u.clave || "").trim() === claveIngresada;
-        if (!codIngresado) return claveMatch;
-        return codMatch && claveMatch;
-      });
-      if (!found) {
-        els.errorClave.textContent = "Usuario o clave incorrectos.";
-        return;
-      }
-      if (found.estado && found.estado !== "ACTIVO") {
-        els.errorClave.textContent = "Este usuario está inactivo.";
-        return;
-      }
-      iniciarSesion(found);
-    };
-
-    els.btnEntrar.addEventListener("click", intentarLogin);
-    els.claveInput.addEventListener("keydown", (e) => { if (e.key === "Enter") intentarLogin(); });
-    els.usuarioLoginInput.addEventListener("keydown", (e) => { if (e.key === "Enter") intentarLogin(); });
-
-    els.btnSalir.addEventListener("click", () => {
-      perfilActual = null;
-      carritoTicket = [];
-      els.vistaPanel.classList.add("hidden");
-      els.vistaLogin.classList.remove("hidden");
-      els.claveInput.value = "";
+  els.btnEntrar.addEventListener("click", () => {
+    els.errorClave.textContent = "";
+    const codigoIngresado = String(els.usuarioLoginInput.value || "").trim().toUpperCase();
+    const claveIngresada = String(els.claveInput.value || "").trim();
+    const usuarios = cargarUsuarios();
+    const encontrado = usuarios.find((u) => {
+      const codOk = codigoIngresado ? u.codigo.toUpperCase() === codigoIngresado : true;
+      return codOk && u.clave === claveIngresada;
     });
+    if (!encontrado) {
+      els.errorClave.textContent = "Usuario o clave incorrectos.";
+      return;
+    }
+    if (encontrado.estado !== "ACTIVO") {
+      els.errorClave.textContent = "Este usuario está inactivo.";
+      return;
+    }
+    iniciarSesionConUsuario(encontrado);
+  });
 
-    els.btnExportarJson.addEventListener("click", exportarRespaldoJson);
-    els.btnImportarJson.addEventListener("click", () => els.inputRestaurarJson.click());
-    els.inputRestaurarJson.addEventListener("change", (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (f) importarRespaldoJson(f);
-      e.target.value = "";
-    });
+  els.claveInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") els.btnEntrar.click();
+  });
 
-    els.tabJerarquia.addEventListener("click", () => cambiarTab("jerarquia"));
-    els.tabUsuarios.addEventListener("click", () => cambiarTab("usuarios"));
-    els.tabSorteos.addEventListener("click", () => cambiarTab("sorteos"));
-    els.tabJugadas.addEventListener("click", () => cambiarTab("jugadas"));
+  els.btnSalir.addEventListener("click", cerrarSesion);
+  els.btnExportarJson.addEventListener("click", exportarRespaldoJson);
+  els.btnImportarJson.addEventListener("click", () => els.inputRestaurarJson.click());
+  els.inputRestaurarJson.addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) restaurarRespaldoJson(f);
+    e.target.value = "";
+  });
 
-    els.btnFiltrarFecha.addEventListener("click", () => {
-      filtroFechaEstado.desde = els.fechaDesdeInput.value || "";
-      filtroFechaEstado.hasta = els.fechaHastaInput.value || "";
-      renderJerarquia();
-    });
+  els.tabJerarquia.addEventListener("click", () => activarTab("jerarquia"));
+  els.tabUsuarios.addEventListener("click", () => activarTab("usuarios"));
+  els.tabSorteos.addEventListener("click", () => activarTab("sorteos"));
+  els.tabJugadas.addEventListener("click", () => activarTab("jugadas"));
 
-    els.btnLimpiarFecha.addEventListener("click", () => {
-      filtroFechaEstado = { desde: "", hasta: "" };
-      els.fechaDesdeInput.value = "";
-      els.fechaHastaInput.value = "";
-      renderJerarquia();
-    });
+  els.btnReiniciarDrill.addEventListener("click", () => {
+    drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
+    renderJerarquia();
+  });
 
-    els.btnReiniciarDrill.addEventListener("click", () => {
-      drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
-      renderJerarquia();
-    });
+  els.btnFiltrarFecha.addEventListener("click", () => {
+    filtroFechaEstado.desde = els.fechaDesdeInput.value || "";
+    filtroFechaEstado.hasta = els.fechaHastaInput.value || "";
+    renderJerarquia();
+  });
 
-    els.filtroTicketsTaquillaSelect.addEventListener("change", renderJerarquia);
-    els.btnCerrarModalTicket.addEventListener("click", cerrarModalDetalleTicket);
-    els.cardDetalleTicket.addEventListener("click", (e) => {
-      if (e.target === els.cardDetalleTicket) cerrarModalDetalleTicket();
-    });
+  els.btnLimpiarFecha.addEventListener("click", () => {
+    els.fechaDesdeInput.value = "";
+    els.fechaHastaInput.value = "";
+    filtroFechaEstado = { desde: "", hasta: "" };
+    renderJerarquia();
+  });
 
-    els.nuevoRol.addEventListener("change", actualizarFormularioUsuarioSegunRol);
-    els.btnCancelarEdicionUsuario.addEventListener("click", resetearFormularioUsuario);
+  els.filtroTicketsTaquillaSelect.addEventListener("change", renderJerarquia);
+  els.btnCerrarModalTicket.addEventListener("click", cerrarModalDetalleTicket);
+  els.cardDetalleTicket.addEventListener("click", (e) => {
+    if (e.target === els.cardDetalleTicket) cerrarModalDetalleTicket();
+  });
 
-    els.btnCrearUsuario.addEventListener("click", () => {
-      els.msgUsuario.textContent = "";
-      const topes = cargarTopes();
-      const usuarios = cargarUsuarios();
-      const codigo = String(els.nuevoCodigo.value || "").trim().toUpperCase();
-      const nombre = String(els.nuevoNombre.value || "").trim();
-      const tipo = els.nuevoRol.value;
-      const superior = els.nuevoSuperior.value || "-";
-      const clave = String(els.nuevaClave.value || "").trim();
-      const comision = Number(els.nuevaComision.value || 0);
-      const participa = tipo === "TAQUILLA" ? 0 : Number(els.nuevaParticipa.value || 0);
-      const limite = Number(els.nuevoLimite.value || 0);
+  els.nuevoRol.addEventListener("change", actualizarFormularioUsuarioSegunRol);
+  els.btnCancelarEdicionUsuario.addEventListener("click", resetearFormularioUsuario);
 
-      if (!codigo || !nombre || !clave) {
-        els.msgUsuario.textContent = "Completa código, nombre y clave.";
-        return;
-      }
-      if (comision < 0 || comision > Number(topes.maxComision || 100)) {
-        els.msgUsuario.textContent = `La comisión debe estar entre 0% y ${topes.maxComision}%.`;
-        return;
-      }
-      if (participa < 0 || participa > Number(topes.maxParticipa || 100)) {
-        els.msgUsuario.textContent = `La participación debe estar entre 0% y ${topes.maxParticipa}%.`;
-        return;
-      }
-      if (limite <= 0 || limite > Number(topes.maxLimiteApuesta || 100000)) {
-        els.msgUsuario.textContent = `El límite debe ser mayor a 0 y hasta ${topes.maxLimiteApuesta}.`;
-        return;
-      }
+  els.btnCrearUsuario.addEventListener("click", () => {
+    els.msgUsuario.textContent = "";
+    if (!perfilActual) return;
+    const topes = cargarTopes();
+    const usuarios = cargarUsuarios();
+    const codigo = String(els.nuevoCodigo.value || "").trim().toUpperCase();
+    const nombre = String(els.nuevoNombre.value || "").trim();
+    const tipo = els.nuevoRol.value;
+    const superior = els.nuevoSuperior.value || "-";
+    const clave = String(els.nuevaClave.value || "").trim();
+    const comision = Number(els.nuevaComision.value);
+    const participa = tipo === "TAQUILLA" ? 0 : Number(els.nuevaParticipa.value);
+    const limite = Number(els.nuevoLimite.value);
 
-      if (codigoEditando) {
-        const actualizada = usuarios.map((u) => u.codigo === codigoEditando ? {
-          ...u,
-          nombre,
-          tipo,
-          superior,
-          clave,
-          comision,
-          participa,
-          limite
-        } : u);
-        guardarUsuarios(actualizada);
+    if (!codigo || !nombre || !clave) {
+      els.msgUsuario.textContent = "Completa código, nombre y clave.";
+      return;
+    }
+    if (!Number.isFinite(comision) || comision < 0 || comision > Number(topes.maxComision || 16)) {
+      els.msgUsuario.textContent = `Comisión debe estar entre 0% y ${Number(topes.maxComision || 16)}%.`;
+      return;
+    }
+    if (!Number.isFinite(participa) || participa < 0 || participa > Number(topes.maxParticipa || 100)) {
+      els.msgUsuario.textContent = `Participación debe estar entre 0% y ${Number(topes.maxParticipa || 100)}%.`;
+      return;
+    }
+    if (!Number.isFinite(limite) || limite <= 0 || limite > Number(topes.maxLimiteApuesta || 10000)) {
+      els.msgUsuario.textContent = `Límite debe ser mayor a 0 y hasta ${Number(topes.maxLimiteApuesta || 10000)}.`;
+      return;
+    }
+
+    if (codigoEditando) {
+      const idx = usuarios.findIndex((u) => u.codigo === codigoEditando);
+      if (idx >= 0) {
+        usuarios[idx] = { ...usuarios[idx], nombre, tipo, superior, clave, comision, participa, limite };
+        guardarUsuarios(usuarios);
         resetearFormularioUsuario();
         renderUsuariosYTopes();
+        renderJerarquia();
         els.msgUsuario.innerHTML = '<span class="ok">Usuario actualizado correctamente.</span>';
-        return;
       }
+      return;
+    }
 
-      if (usuarios.some((u) => u.codigo.toUpperCase() === codigo)) {
-        els.msgUsuario.textContent = "Ese código de usuario ya existe.";
-        return;
-      }
+    if (usuarios.some((u) => u.codigo.toUpperCase() === codigo)) {
+      els.msgUsuario.textContent = "Ya existe un usuario con ese código.";
+      return;
+    }
 
-      usuarios.push({
-        codigo,
-        nombre,
-        tipo,
-        superior,
-        clave,
-        comision,
-        participa,
-        limite,
-        estado: "ACTIVO"
-      });
-      guardarUsuarios(usuarios);
-      resetearFormularioUsuario();
-      renderUsuariosYTopes();
-      els.msgUsuario.innerHTML = '<span class="ok">Usuario creado correctamente.</span>';
+    usuarios.push({
+      codigo,
+      nombre,
+      tipo,
+      clave,
+      superior,
+      comision,
+      participa,
+      limite,
+      estado: "ACTIVO"
     });
+    guardarUsuarios(usuarios);
+    resetearFormularioUsuario();
+    renderUsuariosYTopes();
+    renderJerarquia();
+    els.msgUsuario.innerHTML = `<span class="ok">Usuario ${codigo} creado correctamente.</span>`;
+  });
 
-    els.btnGuardarTopes.addEventListener("click", () => {
-      const topesActuales = cargarTopes();
-      const cupoMinVal = Number(els.cupoMinAnimalInput.value || 50);
-      guardarTopes({
-        ...topesActuales,
-        nombreBanca: String(els.nombreBancaInput.value || "APUESTA VZLA").trim() || "APUESTA VZLA",
-        maxComision: Number(els.maxComisionInput.value || 16),
-        maxParticipa: Number(els.maxParticipaInput.value || 100),
-        maxLimiteApuesta: Number(els.maxLimiteApuestaInput.value || 10000),
-        cupoMinAnimal: cupoMinVal,
-        cupoMaxAnimal: Number(els.cupoMaxAnimalInput.value || 10000),
-        minutosAnular: Number(els.minutosAnularInput.value || 5),
-        multiplicadorGlobal: Number(els.multiplicadorGlobalInput.value || 30),
-        montoDefectoPos: Number.isFinite(cupoMinVal) && cupoMinVal > 0 ? cupoMinVal : 50
-      });
-      els.msgTopes.innerHTML = '<span class="ok">Topes globales guardados.</span>';
-      if (perfilActual) {
-        els.alcanceTexto.textContent = `${obtenerNombreBanca()} · Usuario: ${perfilActual.codigo} (${perfilActual.nombre}) · Comisión: ${Number(perfilActual.comision || 0).toFixed(2)}%`;
-      }
-    });
+  els.btnGuardarTopes.addEventListener("click", () => {
+    els.msgTopes.textContent = "";
+    if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
+    const topesActuales = cargarTopes();
+    const nuevos = {
+      ...topesActuales,
+      nombreBanca: String(els.nombreBancaInput.value || "").trim() || "APUESTA VZLA",
+      maxComision: Math.max(0, Number(els.maxComisionInput.value || 16)),
+      maxParticipa: Math.max(0, Number(els.maxParticipaInput.value || 100)),
+      maxLimiteApuesta: Math.max(1, Number(els.maxLimiteApuestaInput.value || 10000)),
+      cupoMinAnimal: Math.max(1, Number(els.cupoMinAnimalInput.value || 50)),
+      cupoMaxAnimal: Math.max(1, Number(els.cupoMaxAnimalInput.value || 10000)),
+      minutosAnular: Math.max(1, Number(els.minutosAnularInput.value || 5)),
+      multiplicadorGlobal: Math.max(1, Number(els.multiplicadorGlobalInput.value || 30))
+    };
+    guardarTopes(nuevos);
+    els.alcanceTexto.textContent = `${nuevos.nombreBanca} · Usuario: ${perfilActual.codigo} (${perfilActual.nombre})`;
+    els.msgTopes.innerHTML = '<span class="ok">Topes globales guardados.</span>';
+    renderJerarquia();
+    renderUsuariosYTopes();
+  });
 
-    els.filtroNombreSorteoPremioSelect.addEventListener("change", renderSorteosYPremiar);
-    els.sorteoPremioSelect.addEventListener("change", () => {
-      const sObj = cargarSorteos().find((x) => x.id === els.sorteoPremioSelect.value) || null;
-      poblarSelectorGanadores(sObj);
-    });
-    els.filtroNombreTablaSorteosSelect.addEventListener("change", renderSorteosYPremiar);
-    els.fechaTablaSorteosInput.addEventListener("change", renderSorteosYPremiar);
-    els.btnPremiarSorteo.addEventListener("click", () => evaluarYPremiarSorteo(false));
-    els.btnAnularPremioSorteo.addEventListener("click", () => evaluarYPremiarSorteo(true));
+  els.filtroNombreSorteoPremioSelect.addEventListener("change", renderSorteosYPremiar);
+  els.sorteoPremioSelect.addEventListener("change", () => {
+    const s = cargarSorteos().find((x) => x.id === els.sorteoPremioSelect.value) || null;
+    poblarSelectorGanadores(s);
+  });
+  els.btnPremiarSorteo.addEventListener("click", () => evaluarYPremiarSorteo(false));
+  els.btnAnularPremioSorteo.addEventListener("click", () => evaluarYPremiarSorteo(true));
+  els.filtroNombreTablaSorteosSelect.addEventListener("change", renderSorteosYPremiar);
+  els.fechaTablaSorteosInput.addEventListener("change", renderSorteosYPremiar);
 
-    els.nuevoSorteoPano.addEventListener("change", () => {
-      if (els.nuevoSorteoPano.value === "SELVAPLUS_103") {
-        els.nuevoSorteoComodines.value = "2";
-        if (!els.nuevoSorteoNombrePano.value.trim()) {
-          els.nuevoSorteoNombrePano.value = "SelvaPlus Millonario";
-        }
-      }
-    });
+  els.btnAgregarSorteo.addEventListener("click", () => {
+    const nombre = String(els.nuevoSorteoNombre.value || "").trim();
+    const orden = Math.max(1, Number(els.nuevoSorteoOrden.value || 1));
+    const hora = String(els.nuevoSorteoHora.value || "").trim();
+    const pago = Math.max(1, Number(els.nuevoSorteoPago.value || 30));
+    const tipoPano = String(els.nuevoSorteoPano.value || "ESTANDAR_36");
+    const nombrePano = String(els.nuevoSorteoNombrePano.value || "").trim();
+    const comodinesExtra = Math.max(0, Math.min(2, Number(els.nuevoSorteoComodines.value || 0)));
+    const pagoComodinA = Math.max(0, Number(els.nuevoSorteoPagoComodinA.value || 160));
+    const pagoComodinB = Math.max(0, Number(els.nuevoSorteoPagoComodinB.value || 200));
+    const tripletaActiva = Boolean(els.nuevoSorteoTripletaActiva.checked);
+    const pagoTripleta = Math.max(1, Number(els.nuevoSorteoPagoTripleta.value || 50));
+    const cantidadTripleta = Math.max(1, Math.min(50, Number(els.nuevoSorteoCantTripleta.value || 11)));
 
-    els.btnAgregarSorteo.addEventListener("click", () => {
-      const nombre = String(els.nuevoSorteoNombre.value || "").trim();
-      const orden = Number(els.nuevoSorteoOrden.value || 99);
-      const hora = String(els.nuevoSorteoHora.value || "").trim();
-      const pago = Number(els.nuevoSorteoPago.value || 30);
-      const tipoPano = els.nuevoSorteoPano.value || "ESTANDAR_36";
-      const nombrePano = String(els.nuevoSorteoNombrePano.value || "").trim();
-      const comodinesExtra = Number(els.nuevoSorteoComodines.value || 0);
-      const pagoComodinA = Number(els.nuevoSorteoPagoComodinA.value || 160);
-      const pagoComodinB = Number(els.nuevoSorteoPagoComodinB.value || 200);
-      const tripletaActiva = Boolean(els.nuevoSorteoTripletaActiva.checked);
-      const pagoTripleta = Number(els.nuevoSorteoPagoTripleta.value || 50);
-      const cantidadTripleta = Math.min(50, Math.max(1, Number(els.nuevoSorteoCantTripleta.value || 11)));
+    if (!nombre || !/^\d{2}:\d{2}$/.test(hora)) {
+      els.msgSorteo.innerHTML = '<span class="warn">Ingresa un nombre de sorteo y una hora válida (HH:MM).</span>';
+      return;
+    }
 
-      if (!nombre || !hora) {
-        els.msgSorteo.textContent = "Ingresa nombre y hora del sorteo.";
-        return;
-      }
-
-      const lista = cargarSorteos();
-      if (sorteoEditandoId) {
-        const actualizada = lista.map((x) => x.id === sorteoEditandoId ? {
-          ...x,
+    const lista = cargarSorteos();
+    if (sorteoEditandoId) {
+      const idx = lista.findIndex((x) => x.id === sorteoEditandoId);
+      if (idx >= 0) {
+        lista[idx] = {
+          ...lista[idx],
           nombre,
           orden,
           hora,
@@ -3419,177 +3426,103 @@
           tripletaActiva,
           pagoTripleta,
           cantidadTripleta
-        } : x);
-        guardarSorteos(actualizada);
+        };
+        guardarSorteos(lista);
         limpiarEdicionSorteoFormulario();
-        els.nuevoSorteoNombre.value = "";
-        els.nuevoSorteoNombrePano.value = "";
-        els.msgSorteo.innerHTML = `<span class="ok">Sorteo "${nombre}" actualizado.</span>`;
+        els.msgSorteo.innerHTML = `<span class="ok">Sorteo "${nombre}" (${formatoHora12(hora)}) actualizado.</span>`;
         renderSorteosYPremiar();
         return;
       }
-
-      const slug = nombre.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "sorteo";
-      const nuevoId = `${slug}-${hora.replace(":", "")}-${Date.now().toString().slice(-4)}`;
-      lista.push({
-        id: nuevoId,
-        nombre,
-        orden,
-        hora,
-        pago,
-        tipoPano,
-        nombrePano,
-        comodinesExtra,
-        pagoComodinA,
-        pagoComodinB,
-        nombreComodinA: "Comodín A",
-        nombreComodinB: "Comodín B",
-        tripletaActiva,
-        pagoTripleta,
-        cantidadTripleta,
-        activo: true
-      });
-      guardarSorteos(lista);
-      els.nuevoSorteoNombre.value = "";
-      els.nuevoSorteoNombrePano.value = "";
-      els.msgSorteo.innerHTML = `<span class="ok">Sorteo "${nombre}" (${formatoHora12(hora)}) agregado.</span>`;
-      renderSorteosYPremiar();
-    });
-
-    els.modalidadSelect.addEventListener("change", sincronizarControlesModalidadPos);
-    els.filtroNombreSorteoTaquillaSelect.addEventListener("change", () => {
-      seleccionHorasMulti.clear();
-      renderListaHorasSorteos();
-    });
-
-    els.btnSeleccionarTodosSorteos.addEventListener("click", () => {
-      const disponibles = obtenerSorteosActivosEnTaquilla();
-      if (esTripletaActivaEnPos()) {
-        const porGrupo = new Map();
-        disponibles.forEach((s) => {
-          if (s.tripletaActiva === false) return;
-          const key = String(s.nombre || "").trim();
-          if (!porGrupo.has(key)) porGrupo.set(key, s);
-        });
-        seleccionHorasMulti = new Set(Array.from(porGrupo.values()).map((g) => g.id));
-      } else {
-        seleccionHorasMulti = new Set(disponibles.map((s) => s.id));
-      }
-      renderListaHorasSorteos();
-    });
-
-    els.btnLimpiarSorteos.addEventListener("click", () => {
-      seleccionHorasMulti.clear();
-      renderListaHorasSorteos();
-    });
-
-    els.btnAgregarJugada.addEventListener("click", agregarJugadaAlCarrito);
-    els.montoInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") agregarJugadaAlCarrito();
-    });
-    els.numeroInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        if (String(els.numeroInput.value || "").trim() && !String(els.montoInput.value || "").trim()) {
-          els.montoInput.focus();
-        } else if (String(els.numeroInput.value || "").trim()) {
-          els.montoInput.focus();
-        } else {
-          agregarJugadaAlCarrito();
-        }
-      }
-    });
-
-    if (els.tripletaSlot1) {
-      els.tripletaSlot1.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          if (els.tripletaSlot2) els.tripletaSlot2.focus();
-        }
-      });
-    }
-    if (els.tripletaSlot2) {
-      els.tripletaSlot2.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          if (els.tripletaSlot3) els.tripletaSlot3.focus();
-        }
-      });
-    }
-    if (els.tripletaSlot3) {
-      els.tripletaSlot3.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          if (els.montoInput) els.montoInput.focus();
-        }
-      });
     }
 
-    document.addEventListener("keydown", (e) => {
-      if (!perfilActual || els.seccionJugadas.classList.contains("hidden")) return;
-      if (e.key === "+" || e.code === "NumpadAdd") {
-        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
-        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
-          e.preventDefault();
-          guardarTicketPos(true);
-        }
-      }
+    const nuevoId = `${nombre.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 6) || "SRT"}-${hora.replace(":", "")}-${Date.now().toString().slice(-4)}`;
+    lista.push({
+      id: nuevoId,
+      nombre,
+      orden,
+      hora,
+      pago,
+      tipoPano,
+      nombrePano,
+      comodinesExtra,
+      pagoComodinA,
+      pagoComodinB,
+      nombreComodinA: "Comodín A",
+      nombreComodinB: "Comodín B",
+      tripletaActiva,
+      pagoTripleta,
+      cantidadTripleta,
+      activo: true
     });
+    guardarSorteos(lista);
+    els.msgSorteo.innerHTML = `<span class="ok">Sorteo "${nombre}" (${formatoHora12(hora)}) agregado.</span>`;
+    renderSorteosYPremiar();
+  });
 
-    els.btnLimpiarSeleccion.addEventListener("click", () => {
-      seleccionFiguras.clear();
-      els.numeroInput.value = "";
-      els.tripletaSlot1.value = "";
-      els.tripletaSlot2.value = "";
-      els.tripletaSlot3.value = "";
-      resetearMontoPosPorDefecto();
-      els.avisoPos.textContent = "";
-      renderGridAnimales();
-    });
+  els.modalidadSelect.addEventListener("change", actualizarControlesModalidadPos);
+  els.filtroNombreSorteoTaquillaSelect.addEventListener("change", renderPosCatalogos);
 
-    els.btnLimpiarCarrito.addEventListener("click", () => {
-      carritoTicket = [];
-      els.avisoPos.textContent = "";
-      actualizarResumenCarrito();
+  els.btnSeleccionarTodosSorteos.addEventListener("click", () => {
+    const hoy = hoyIso();
+    obtenerSorteosFiltradosTaquilla().forEach((s) => {
+      if (!estaCerradoPorHora(s.hora, hoy)) seleccionHorasMulti.add(s.id);
     });
+    renderPosCatalogos();
+  });
 
-    els.btnGuardarTicket.addEventListener("click", () => guardarTicketPos(true));
-    els.btnEnviarWhatsappPos.addEventListener("click", () => {
-      if (!carritoTicket.length && !ultimoTicketEmitido) {
-        els.avisoPos.textContent = "No hay jugadas ni ticket guardado para enviar por WhatsApp.";
-        return;
-      }
-      const baseTicket = carritoTicket.length
-        ? {
-            ticketId: "BORRADOR",
-            taquilla: perfilActual ? perfilActual.codigo : "TAQ",
-            fechaSorteo: hoyIso(),
-            totalMonto: carritoTicket.reduce((acc, x) => acc + Number(x.monto || 0), 0),
-            jugadas: carritoTicket
-          }
-        : ultimoTicketEmitido;
-      const url = `https://wa.me/?text=${encodeURIComponent(construirTextoTicket(baseTicket))}`;
-      window.open(url, "_blank", "noopener");
-    });
+  els.btnLimpiarSorteos.addEventListener("click", () => {
+    seleccionHorasMulti.clear();
+    renderPosCatalogos();
+  });
+
+  els.btnAgregarJugada.addEventListener("click", agregarJugadasAlCarrito);
+
+  els.btnLimpiarSeleccion.addEventListener("click", () => {
+    seleccionFiguras.clear();
+    els.numeroInput.value = "";
+    limpiarSlotsTripletaEnPos();
+    els.avisoPos.textContent = "";
+    renderPosCatalogos();
+    enfocarCampoJugadaPos();
+  });
+
+  els.btnLimpiarCarrito.addEventListener("click", () => {
+    carritoTicket = [];
+    resetearMontoPosPorDefecto();
+    els.avisoPos.textContent = "";
+    renderCarrito();
+    enfocarCampoJugadaPos();
+  });
+
+  els.btnGuardarTicket.addEventListener("click", guardarEImprimirTicket);
+  els.btnEnviarWhatsappPos.addEventListener("click", enviarTicketPorWhatsapp);
+
+  function manejarAtajoTecladoPos(e) {
+    if (!perfilActual || perfilActual.tipo !== "TAQUILLA") return;
+    if (els.seccionJugadas.classList.contains("hidden")) return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+    const enInput = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
+
+    if (e.key === "+" || (e.key === "=" && e.shiftKey)) {
+      e.preventDefault();
+      guardarEImprimirTicket();
+      return;
+    }
+
+    if (e.key === "Enter" && enInput) {
+      e.preventDefault();
+      agregarJugadasAlCarrito();
+    }
   }
 
-  function inicializarApp() {
-    cargarTopes();
-    cargarUsuarios();
-    cargarSorteos();
-    cargarJugadas();
-    aplicarTema(cargarTema());
-    registrarEventos();
-    sincronizarControlesModalidadPos();
-    setInterval(() => {
-      if (perfilActual && !els.seccionJugadas.classList.contains("hidden")) {
-        els.posHoraActual.textContent = formatoHora12(horaActualHhmm());
-        renderListaHorasSorteos();
-      }
-    }, 30000);
-  }
+  document.addEventListener("keydown", manejarAtajoTecladoPos);
 
-  inicializarApp();
+  aplicarTema(cargarTema());
+  setInterval(() => {
+    if (perfilActual && perfilActual.tipo === "TAQUILLA" && !els.seccionJugadas.classList.contains("hidden")) {
+      els.posHoraActual.textContent = formatoHora12(horaActualHhmm());
+    }
+  }, 15000);
 </script>
 </body>
 </html>
