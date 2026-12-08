@@ -252,6 +252,20 @@
     .taq-filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .taq-filter-group select, .taq-filter-group input { width: auto; min-width: 190px; padding: 6px 10px; font-size: 0.85rem; }
 
+    .cascada-usuarios-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .cascada-usuarios-bar label { margin: 0; font-size: 0.78rem; color: var(--muted); }
+    .cascada-usuarios-bar select { width: auto; min-width: 170px; padding: 5px 8px; font-size: 0.84rem; }
+
     .pill-anulado {
       display: inline-block;
       background: rgba(245, 158, 11, 0.18);
@@ -750,6 +764,18 @@
 
       <div class="card">
         <h2>Usuarios y Taquillas en tu Alcance</h2>
+        <div id="cascadaUsuariosBar" class="cascada-usuarios-bar">
+          <span style="font-size:0.78rem; font-weight:700; color:var(--muted);">Filtro jerárquico:</span>
+          <label id="lblFiltroAdminCascada" for="filtroAdminCascadaSelect">Admin:
+            <select id="filtroAdminCascadaSelect"><option value="TODOS">Todos</option></select>
+          </label>
+          <label id="lblFiltroSubCascada" for="filtroSubCascadaSelect">Subadmin:
+            <select id="filtroSubCascadaSelect"><option value="TODOS">Todos</option></select>
+          </label>
+          <label id="lblFiltroTaqCascada" for="filtroTaqCascadaSelect">Taquilla:
+            <select id="filtroTaqCascadaSelect"><option value="TODOS">Todas</option></select>
+          </label>
+        </div>
         <table>
           <thead>
             <tr>
@@ -807,10 +833,10 @@
           <label for="nuevoSorteoPano">Paño / Cantidad de Animalitos</label>
           <select id="nuevoSorteoPano">
             <option value="ESTANDAR_36">Estándar (00, 0 al 36 · 38 fig.)</option>
-            <option value="GUACHARO_75">Guácharo (0 al 75 · 76 fig.)</option>
+            <option value="GUACHARO_75">Guácharo (00, 0 al 75 · 77 fig.)</option>
             <option value="GUACHARITO_99">Guacharito (0 al 99 · 100 fig.)</option>
             <option value="MONJE_75">Monje (00, 0 al 75 · 77 fig.)</option>
-            <option value="CENTENA_PLUS_99">Centena Plus (000, 00, 0 al 99 · 102 fig.)</option>
+            <option value="CENTENA_PLUS_99">Centena Plus (00, 0 al 99 · 101 fig.)</option>
             <option value="SELVAPLUS_103">SelvaPlus Millonario (0, 00, 01-99 + A, B · 103 fig.)</option>
           </select>
           <label for="nuevoSorteoNombrePano">Nombre Personalizado del Paño (opcional)</label>
@@ -897,10 +923,6 @@
             <div class="pos-kpi-label">Total Ticket</div>
             <div id="posTotalTicket" class="pos-kpi-val">0.00</div>
           </div>
-          <div>
-            <div class="pos-kpi-label">Premio Pot.</div>
-            <div id="posPremioPotencial" class="pos-kpi-val">0.00</div>
-          </div>
         </div>
       </div>
 
@@ -949,7 +971,6 @@
                   <th>Sorteo</th>
                   <th>Jugada</th>
                   <th>Monto</th>
-                  <th>Premio Pot.</th>
                   <th>Quitar</th>
                 </tr>
               </thead>
@@ -1064,13 +1085,13 @@
     const tipo = String(tipoPano || "ESTANDAR_36").toUpperCase();
     let base = [];
     if (tipo === "GUACHARO_75") {
-      base = ["0", ...crearRangoNumerico(1, 75, 2)];
+      base = ["00", "0", ...crearRangoNumerico(1, 75, 2)];
     } else if (tipo === "GUACHARITO_99") {
       base = ["0", ...crearRangoNumerico(1, 99, 2)];
     } else if (tipo === "MONJE_75") {
       base = ["00", "0", ...crearRangoNumerico(1, 75, 2)];
     } else if (tipo === "CENTENA_PLUS_99") {
-      base = ["000", "00", "0", ...crearRangoNumerico(1, 99, 2)];
+      base = ["00", "0", ...crearRangoNumerico(1, 99, 2)];
     } else if (tipo === "SELVAPLUS_103") {
       base = construirFigurasSelvaPlus103();
     } else {
@@ -1266,6 +1287,13 @@
     btnCrearUsuario: document.getElementById("btnCrearUsuario"),
     btnCancelarEdicionUsuario: document.getElementById("btnCancelarEdicionUsuario"),
     msgUsuario: document.getElementById("msgUsuario"),
+    cascadaUsuariosBar: document.getElementById("cascadaUsuariosBar"),
+    lblFiltroAdminCascada: document.getElementById("lblFiltroAdminCascada"),
+    filtroAdminCascadaSelect: document.getElementById("filtroAdminCascadaSelect"),
+    lblFiltroSubCascada: document.getElementById("lblFiltroSubCascada"),
+    filtroSubCascadaSelect: document.getElementById("filtroSubCascadaSelect"),
+    lblFiltroTaqCascada: document.getElementById("lblFiltroTaqCascada"),
+    filtroTaqCascadaSelect: document.getElementById("filtroTaqCascadaSelect"),
     tbodyUsuarios: document.getElementById("tbodyUsuarios"),
     cardTopesGlobales: document.getElementById("cardTopesGlobales"),
     nombreBancaInput: document.getElementById("nombreBancaInput"),
@@ -1307,7 +1335,6 @@
     posFechaHoy: document.getElementById("posFechaHoy"),
     posHoraActual: document.getElementById("posHoraActual"),
     posTotalTicket: document.getElementById("posTotalTicket"),
-    posPremioPotencial: document.getElementById("posPremioPotencial"),
     tituloCatalogoIzquierdo: document.getElementById("tituloCatalogoIzquierdo"),
     contadorAnimales: document.getElementById("contadorAnimales"),
     gridAnimales: document.getElementById("gridAnimales"),
@@ -1693,9 +1720,16 @@
     if (!perfilActual) return;
     const rolDestino = els.nuevoRol.value;
     const esTaquilla = rolDestino === "TAQUILLA";
-    els.labelParticipaUsuario.textContent = esTaquilla ? "Participa en utilidad / pérdida (%) (0 en taquilla)" : "Participa en utilidad / pérdida (%)";
-    els.nuevaParticipa.value = esTaquilla ? "0" : (els.nuevaParticipa.value || "0");
-    els.nuevaParticipa.disabled = esTaquilla;
+    els.labelParticipaUsuario.textContent = esTaquilla
+      ? "Participa en utilidad / pérdida (%) (0 en taquilla)"
+      : "Participa en utilidad / pérdida (%)";
+    if (esTaquilla) {
+      els.nuevaParticipa.value = "0";
+      els.nuevaParticipa.disabled = true;
+    } else {
+      els.nuevaParticipa.disabled = false;
+      if (els.nuevaParticipa.value === "") els.nuevaParticipa.value = "0";
+    }
     actualizarOpcionesSuperior();
   }
 
@@ -1743,16 +1777,81 @@
       els.nuevoRol.appendChild(opt);
     });
     els.nuevoRol.value = u.tipo;
+    els.nuevaParticipa.value = String(u.participa ?? 0);
     actualizarFormularioUsuarioSegunRol();
     if (u.superior && u.superior !== "-") els.nuevoSuperior.value = u.superior;
     els.nuevaClave.value = u.clave;
     els.nuevaComision.value = String(u.comision ?? 0);
-    els.nuevaParticipa.value = String(u.participa ?? 0);
     els.nuevoLimite.value = String(u.limite ?? 500);
     els.btnCrearUsuario.textContent = "Actualizar Usuario";
     els.btnCancelarEdicionUsuario.classList.remove("hidden");
     els.msgUsuario.textContent = "";
     els.nuevoNombre.focus();
+  }
+
+  function sincronizarFiltrosCascadaUsuarios(listaBase, usuarios) {
+    if (!perfilActual || !els.cascadaUsuariosBar) return;
+    const esSuper = perfilActual.tipo === "SUPERADMINISTRATIVO";
+    const esAdmin = perfilActual.tipo === "ADMINISTRATIVO";
+    const esSub = perfilActual.tipo === "SUBADMINISTRATIVO";
+
+    els.lblFiltroAdminCascada.classList.toggle("hidden", !esSuper);
+    els.lblFiltroSubCascada.classList.toggle("hidden", !(esSuper || esAdmin));
+    els.lblFiltroTaqCascada.classList.toggle("hidden", !(esSuper || esAdmin || esSub));
+
+    if (esSuper) {
+      const admins = usuarios.filter((u) => u.tipo === "ADMINISTRATIVO");
+      const prevAdmin = els.filtroAdminCascadaSelect.value || "TODOS";
+      els.filtroAdminCascadaSelect.innerHTML = '<option value="TODOS">Todos</option>';
+      admins.forEach((a) => {
+        const opt = document.createElement("option");
+        opt.value = a.codigo;
+        opt.textContent = `${a.codigo} - ${a.nombre}`;
+        els.filtroAdminCascadaSelect.appendChild(opt);
+      });
+      els.filtroAdminCascadaSelect.value = admins.some((a) => a.codigo === prevAdmin) ? prevAdmin : "TODOS";
+    }
+
+    const adminFiltro = esSuper ? els.filtroAdminCascadaSelect.value : (esAdmin ? perfilActual.codigo : "TODOS");
+    let subsCandidatos = usuarios.filter((u) => u.tipo === "SUBADMINISTRATIVO");
+    if (adminFiltro && adminFiltro !== "TODOS") {
+      const descAdmin = new Set(descendientesDe(adminFiltro, usuarios).map((d) => d.codigo));
+      subsCandidatos = subsCandidatos.filter((s) => descAdmin.has(s.codigo));
+    } else if (!esSuper && !esAdmin) {
+      subsCandidatos = [];
+    }
+
+    const prevSub = els.filtroSubCascadaSelect.value || "TODOS";
+    els.filtroSubCascadaSelect.innerHTML = '<option value="TODOS">Todos</option>';
+    subsCandidatos.forEach((s) => {
+      const opt = document.createElement("option");
+      opt.value = s.codigo;
+      opt.textContent = `${s.codigo} - ${s.nombre}`;
+      els.filtroSubCascadaSelect.appendChild(opt);
+    });
+    els.filtroSubCascadaSelect.value = subsCandidatos.some((s) => s.codigo === prevSub) ? prevSub : "TODOS";
+
+    const subFiltro = esSub ? perfilActual.codigo : els.filtroSubCascadaSelect.value;
+    let taqsCandidatas = usuarios.filter((u) => u.tipo === "TAQUILLA");
+    if (subFiltro && subFiltro !== "TODOS") {
+      const descSub = new Set(descendientesDe(subFiltro, usuarios).map((d) => d.codigo));
+      taqsCandidatas = taqsCandidatas.filter((t) => descSub.has(t.codigo));
+    } else if (adminFiltro && adminFiltro !== "TODOS") {
+      const descAdmin = new Set(descendientesDe(adminFiltro, usuarios).map((d) => d.codigo));
+      taqsCandidatas = taqsCandidatas.filter((t) => descAdmin.has(t.codigo));
+    } else if (!esSuper && !esAdmin && !esSub) {
+      taqsCandidatas = listaBase.filter((u) => u.tipo === "TAQUILLA");
+    }
+
+    const prevTaq = els.filtroTaqCascadaSelect.value || "TODOS";
+    els.filtroTaqCascadaSelect.innerHTML = '<option value="TODOS">Todas</option>';
+    taqsCandidatas.forEach((t) => {
+      const opt = document.createElement("option");
+      opt.value = t.codigo;
+      opt.textContent = `${t.codigo} - ${t.nombre}`;
+      els.filtroTaqCascadaSelect.appendChild(opt);
+    });
+    els.filtroTaqCascadaSelect.value = taqsCandidatas.some((t) => t.codigo === prevTaq) ? prevTaq : "TODOS";
   }
 
   function renderUsuariosYTopes() {
@@ -1790,6 +1889,23 @@
     else if (esAdminNivel(perfilActual.tipo)) listaVisible = descendientesDe(perfilActual.codigo, usuarios);
     else listaVisible = [perfilActual];
 
+    sincronizarFiltrosCascadaUsuarios(listaVisible, usuarios);
+
+    const selAdmin = esSuper ? (els.filtroAdminCascadaSelect.value || "TODOS") : "TODOS";
+    const selSub = (esSuper || perfilActual.tipo === "ADMINISTRATIVO") ? (els.filtroSubCascadaSelect.value || "TODOS") : "TODOS";
+    const selTaq = els.filtroTaqCascadaSelect.value || "TODOS";
+
+    if (selTaq !== "TODOS") {
+      const cadenaTaq = new Set([selTaq, ...ascendientesDe(selTaq, usuarios).map((a) => a.codigo)]);
+      listaVisible = listaVisible.filter((u) => cadenaTaq.has(u.codigo) && u.codigo !== perfilActual.codigo);
+    } else if (selSub !== "TODOS") {
+      const ramaSub = new Set([selSub, ...descendientesDe(selSub, usuarios).map((d) => d.codigo)]);
+      listaVisible = listaVisible.filter((u) => ramaSub.has(u.codigo));
+    } else if (selAdmin !== "TODOS") {
+      const ramaAdmin = new Set([selAdmin, ...descendientesDe(selAdmin, usuarios).map((d) => d.codigo)]);
+      listaVisible = listaVisible.filter((u) => ramaAdmin.has(u.codigo));
+    }
+
     els.tbodyUsuarios.innerHTML = "";
     if (!listaVisible.length) {
       els.tbodyUsuarios.innerHTML = '<tr><td colspan="9" style="color:var(--muted);">No hay usuarios subordinados en tu alcance.</td></tr>';
@@ -1818,47 +1934,30 @@
     });
   }
 
-  function calcularFinancieroJugada(j, usuariosMap, topes) {
+  function calcularFinancieroJugada(j, usuariosMap, topes, entidadRef = null) {
     const monto = Number(j.monto || 0);
     const premio = j.anulada ? 0 : Number(j.premio || 0);
     const taq = usuariosMap[j.taquilla];
     const comTaqPct = taq ? Number(taq.comision || 0) : 0;
     const comisionTaquilla = j.anulada ? 0 : (monto * comTaqPct) / 100;
 
-    let comisionSub = 0;
-    let comisionAdmin = 0;
-    let participaSub = 0;
-    let participaAdmin = 0;
-
-    if (taq && !j.anulada) {
-      const cadena = ascendientesDe(taq.codigo, Object.values(usuariosMap));
-      const sub = cadena.find((x) => x.tipo === "SUBADMINISTRATIVO");
-      const adm = cadena.find((x) => x.tipo === "ADMINISTRATIVO");
-      if (sub) {
-        comisionSub = (monto * Number(sub.comision || 0)) / 100;
-        participaSub = Number(sub.participa || 0);
-      }
-      if (adm) {
-        comisionAdmin = (monto * Number(adm.comision || 0)) / 100;
-        participaAdmin = Number(adm.participa || 0);
-      }
+    let pctNivel = comTaqPct;
+    if (entidadRef) {
+      pctNivel = Number(entidadRef.comision || 0);
+    } else if (perfilActual && perfilActual.tipo !== "SUPERADMINISTRATIVO") {
+      pctNivel = Number(perfilActual.comision || 0);
     }
 
-    const utilidadNetaBase = j.anulada ? 0 : (monto - comisionTaquilla - premio);
-    const aporteSub = (utilidadNetaBase * participaSub) / 100;
-    const aporteAdmin = (utilidadNetaBase * participaAdmin) / 100;
-    const netoBanca = utilidadNetaBase - comisionSub - comisionAdmin - aporteSub - aporteAdmin;
+    const comisionNivel = j.anulada ? 0 : (monto * pctNivel) / 100;
+    const balanceNivel = j.anulada ? 0 : (monto - comisionNivel - premio);
 
     return {
       monto,
       premio,
       comisionTaquilla,
-      comisionSub,
-      comisionAdmin,
-      aporteSub,
-      aporteAdmin,
-      utilidadNetaBase,
-      netoBanca,
+      comisionNivel,
+      utilidadNetaBase: balanceNivel,
+      netoBanca: balanceNivel,
       multiplicadorUsado: Number(j.multiplicador || topes.multiplicadorGlobal || 30)
     };
   }
@@ -1871,12 +1970,12 @@
     return true;
   }
 
-  function agruparTickets(jugadas, usuariosMap, topes) {
+  function agruparTickets(jugadas, usuariosMap, topes, entidadRef = null) {
     const mapa = new Map();
     jugadas.forEach((j) => {
       if (!jugadaCumpleRangoFecha(j)) return;
       const tid = j.ticketId || j.id;
-      const fin = calcularFinancieroJugada(j, usuariosMap, topes);
+      const fin = calcularFinancieroJugada(j, usuariosMap, topes, entidadRef);
       if (!mapa.has(tid)) {
         mapa.set(tid, {
           ticketId: tid,
@@ -1888,6 +1987,7 @@
           monto: 0,
           premio: 0,
           comisionTaquilla: 0,
+          comisionNivel: 0,
           utilidadNetaBase: 0,
           netoBanca: 0,
           jugadas: []
@@ -1901,6 +2001,7 @@
       t.monto += fin.monto;
       t.premio += fin.premio;
       t.comisionTaquilla += fin.comisionTaquilla;
+      t.comisionNivel += fin.comisionNivel;
       t.utilidadNetaBase += fin.utilidadNetaBase;
       t.netoBanca += fin.netoBanca;
       t.jugadas.push(j);
@@ -1908,7 +2009,7 @@
     return Array.from(mapa.values()).sort((a, b) => String(b.fechaHora || "").localeCompare(String(a.fechaHora || "")));
   }
 
-  function resumirMetricas(jugadas, usuariosMap, topes) {
+  function resumirMetricas(jugadas, usuariosMap, topes, entidadRef = null) {
     let ventaBruta = 0;
     let comisiones = 0;
     let premios = 0;
@@ -1920,10 +2021,10 @@
       if (!jugadaCumpleRangoFecha(j)) return;
       totalJugadas += 1;
       if (j.ticketId) ticketsSet.add(j.ticketId);
-      const fin = calcularFinancieroJugada(j, usuariosMap, topes);
+      const fin = calcularFinancieroJugada(j, usuariosMap, topes, entidadRef);
       if (!j.anulada) {
         ventaBruta += fin.monto;
-        comisiones += fin.comisionTaquilla;
+        comisiones += fin.comisionNivel;
         premios += fin.premio;
         utilidadNeta += fin.netoBanca;
       }
@@ -2125,23 +2226,28 @@
 
     let alcanceTaquillas = [];
     let nivelVista = "BANCA";
+    let entidadActualRef = null;
     if (drillEstado.taqSel) {
       alcanceTaquillas = [drillEstado.taqSel];
       nivelVista = "TAQUILLA";
+      entidadActualRef = usuarioPorCodigo(drillEstado.taqSel, usuarios);
     } else if (drillEstado.subSel) {
       alcanceTaquillas = taquillasEnAlcance(usuarioPorCodigo(drillEstado.subSel, usuarios), usuarios).map((t) => t.codigo);
       nivelVista = "SUBADMIN";
+      entidadActualRef = usuarioPorCodigo(drillEstado.subSel, usuarios);
     } else if (drillEstado.adminSel) {
       alcanceTaquillas = taquillasEnAlcance(usuarioPorCodigo(drillEstado.adminSel, usuarios), usuarios).map((t) => t.codigo);
       nivelVista = "ADMIN";
+      entidadActualRef = usuarioPorCodigo(drillEstado.adminSel, usuarios);
     } else {
       alcanceTaquillas = taquillasEnAlcance(perfilActual, usuarios).map((t) => t.codigo);
       nivelVista = tipo === "TAQUILLA" ? "TAQUILLA" : "BANCA";
+      entidadActualRef = perfilActual;
     }
 
     const setAlcance = new Set(alcanceTaquillas);
     const jugadasAlcance = jugadas.filter((j) => setAlcance.has(j.taquilla));
-    const resumen = resumirMetricas(jugadasAlcance, usuariosMap, topes);
+    const resumen = resumirMetricas(jugadasAlcance, usuariosMap, topes, entidadActualRef);
     els.tituloNivelActual.textContent = nivelVista === "TAQUILLA"
       ? `Resumen Taquilla ${drillEstado.taqSel}`
       : nivelVista === "SUBADMIN"
@@ -2171,7 +2277,7 @@
         </tr>
       `;
       const filtroSel = els.filtroTicketsTaquillaSelect.value || "TODOS";
-      let tickets = agruparTickets(jugadasAlcance, usuariosMap, topes);
+      let tickets = agruparTickets(jugadasAlcance, usuariosMap, topes, entidadActualRef);
       if (filtroSel === "GANADORES") tickets = tickets.filter((t) => !t.anulada && t.premio > 0);
       if (filtroSel === "ANULADOS") tickets = tickets.filter((t) => t.anulada);
 
@@ -2191,7 +2297,7 @@
           <td>${formatoFechaHora(t.fechaHora)}</td>
           <td>${t.jugadas.length}</td>
           <td>${t.monto.toFixed(2)}</td>
-          <td>${t.comisionTaquilla.toFixed(2)}</td>
+          <td>${t.comisionNivel.toFixed(2)}</td>
           <td>${t.premio.toFixed(2)}</td>
           <td>${estadoHtml}</td>
           <td><button class="btn-link" type="button" data-ver-ticket="${t.ticketId}">Ver</button></td>
@@ -2237,7 +2343,7 @@
     filasEntidades.forEach((ent) => {
       const taqs = ent.tipo === "TAQUILLA" ? [ent.codigo] : taquillasEnAlcance(ent, usuarios).map((x) => x.codigo);
       const setT = new Set(taqs);
-      const m = resumirMetricas(jugadas.filter((j) => setT.has(j.taquilla)), usuariosMap, topes);
+      const m = resumirMetricas(jugadas.filter((j) => setT.has(j.taquilla)), usuariosMap, topes, ent);
       const utilDisplay = ent.tipo === "TAQUILLA" ? (m.ventaBruta - m.comisiones - m.premios) : m.utilidadNeta;
       const tr = document.createElement("tr");
       tr.innerHTML = `
@@ -2414,7 +2520,7 @@
         <td>${obtenerPagoSorteo(s, topes)}x</td>
         <td>${trpTxt}</td>
         <td><span class="${cerrado ? "pill-cerrado" : "pill-abierto"}">${cerrado ? "CERRADO" : "ABIERTO"}</span></td>
-        <td>${ganadorCod === "-" ? "-" : etiquetaFigura(ganadorCod, s)}</td>
+        <td><strong>${ganadorCod === "-" ? "-" : etiquetaFigura(ganadorCod, s)}</strong></td>
         <td>${premioTotalSorteo.toFixed(2)}</td>
         <td>
           <button class="btn-link" type="button" data-edit-sorteo="${s.id}">Modificar</button>
@@ -2591,6 +2697,14 @@
     return els.modalidadSelect && els.modalidadSelect.value === "TRIPLETA";
   }
 
+  function enfocarEntradaJugadaPos() {
+    if (esTripletaActivaEnPos()) {
+      if (els.tripletaSlot1) els.tripletaSlot1.focus();
+    } else if (els.numeroInput) {
+      els.numeroInput.focus();
+    }
+  }
+
   function sincronizarControlesModalidadPos() {
     const esTripleta = esTripletaActivaEnPos();
     if (els.labelJugadaPos) {
@@ -2755,19 +2869,16 @@
 
   function actualizarResumenCarrito() {
     let totalMonto = 0;
-    let totalPremioPot = 0;
     els.tbodyCarrito.innerHTML = "";
 
     carritoTicket.forEach((item, idx) => {
       totalMonto += item.monto;
-      totalPremioPot += item.premioPotencial;
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>${item.modalidad}</td>
         <td>${item.sorteoLabel}</td>
         <td><strong>${item.jugadaDisplay}</strong></td>
         <td>${item.monto.toFixed(2)}</td>
-        <td>${item.premioPotencial.toFixed(2)}</td>
         <td><button class="btn-danger" type="button" data-del-cart="${idx}">X</button></td>
       `;
       els.tbodyCarrito.appendChild(tr);
@@ -2782,9 +2893,8 @@
     });
 
     els.posTotalTicket.textContent = totalMonto.toFixed(2);
-    els.posPremioPotencial.textContent = totalPremioPot.toFixed(2);
     els.resumenCarrito.textContent = carritoTicket.length
-      ? `${carritoTicket.length} jugada(s) · Total: ${totalMonto.toFixed(2)} · Premio Pot.: ${totalPremioPot.toFixed(2)}`
+      ? `${carritoTicket.length} jugada(s) · Total: ${totalMonto.toFixed(2)}`
       : "Ticket vacío.";
   }
 
@@ -2849,8 +2959,8 @@
       els.tripletaSlot1.value = "";
       els.tripletaSlot2.value = "";
       els.tripletaSlot3.value = "";
-      resetearMontoPosPorDefecto();
       actualizarResumenCarrito();
+      enfocarEntradaJugadaPos();
       return;
     }
 
@@ -2889,9 +2999,9 @@
 
     seleccionFiguras.clear();
     els.numeroInput.value = "";
-    resetearMontoPosPorDefecto();
     renderGridAnimales();
     actualizarResumenCarrito();
+    enfocarEntradaJugadaPos();
   }
 
   function construirTextoTicket(ticketObj) {
@@ -3057,7 +3167,7 @@
 
     els.comprobanteGuardado.classList.remove("hidden");
     els.comprobanteGuardado.innerHTML = `
-      <div><strong>Ticket Guardado: ${ticketId}</strong> · Total: <strong>${totalMonto.toFixed(2)}</strong> · Premio Pot.: <strong>${totalPremioPot.toFixed(2)}</strong></div>
+      <div><strong>Ticket Guardado: ${ticketId}</strong> · Total: <strong>${totalMonto.toFixed(2)}</strong></div>
       <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
         <button id="btnReimprimirUltimo" class="btn-secondary btn-small" style="margin-top:0;" type="button">Reimprimir</button>
         <button id="btnWhatsappUltimo" class="btn-wa-ticket btn-small" style="margin-top:0;" type="button">Compartir WhatsApp</button>
@@ -3090,6 +3200,7 @@
     resetearMontoPosPorDefecto();
     renderListaHorasSorteos();
     actualizarResumenCarrito();
+    enfocarEntradaJugadaPos();
     if (imprimirDespues) {
       window.print();
     }
@@ -3128,6 +3239,9 @@
     perfilActual = usuario;
     drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
     codigoEditando = null;
+    if (els.filtroAdminCascadaSelect) els.filtroAdminCascadaSelect.value = "TODOS";
+    if (els.filtroSubCascadaSelect) els.filtroSubCascadaSelect.value = "TODOS";
+    if (els.filtroTaqCascadaSelect) els.filtroTaqCascadaSelect.value = "TODOS";
     const hoy = hoyIso();
     filtroFechaEstado = { desde: hoy, hasta: hoy };
     if (els.fechaDesdeInput) els.fechaDesdeInput.value = hoy;
@@ -3136,7 +3250,7 @@
     els.vistaLogin.classList.add("hidden");
     els.vistaPanel.classList.remove("hidden");
     els.rolBadge.textContent = rolLabel(usuario.tipo);
-    els.alcanceTexto.textContent = `${obtenerNombreBanca()} · Usuario: ${usuario.codigo} (${usuario.nombre}) · Comisión: ${Number(usuario.comision || 0).toFixed(2)}%`;
+    els.alcanceTexto.textContent = `${obtenerNombreBanca()} · Usuario: ${usuario.codigo} (${usuario.nombre})`;
 
     const esSuper = usuario.tipo === "SUPERADMINISTRATIVO";
     const esAdmin = esAdminNivel(usuario.tipo);
@@ -3271,6 +3385,23 @@
       if (e.target === els.cardDetalleTicket) cerrarModalDetalleTicket();
     });
 
+    if (els.filtroAdminCascadaSelect) {
+      els.filtroAdminCascadaSelect.addEventListener("change", () => {
+        if (els.filtroSubCascadaSelect) els.filtroSubCascadaSelect.value = "TODOS";
+        if (els.filtroTaqCascadaSelect) els.filtroTaqCascadaSelect.value = "TODOS";
+        renderUsuariosYTopes();
+      });
+    }
+    if (els.filtroSubCascadaSelect) {
+      els.filtroSubCascadaSelect.addEventListener("change", () => {
+        if (els.filtroTaqCascadaSelect) els.filtroTaqCascadaSelect.value = "TODOS";
+        renderUsuariosYTopes();
+      });
+    }
+    if (els.filtroTaqCascadaSelect) {
+      els.filtroTaqCascadaSelect.addEventListener("change", renderUsuariosYTopes);
+    }
+
     els.nuevoRol.addEventListener("change", actualizarFormularioUsuarioSegunRol);
     els.btnCancelarEdicionUsuario.addEventListener("click", resetearFormularioUsuario);
 
@@ -3361,7 +3492,7 @@
       });
       els.msgTopes.innerHTML = '<span class="ok">Topes globales guardados.</span>';
       if (perfilActual) {
-        els.alcanceTexto.textContent = `${obtenerNombreBanca()} · Usuario: ${perfilActual.codigo} (${perfilActual.nombre}) · Comisión: ${Number(perfilActual.comision || 0).toFixed(2)}%`;
+        els.alcanceTexto.textContent = `${obtenerNombreBanca()} · Usuario: ${perfilActual.codigo} (${perfilActual.nombre})`;
       }
     });
 
@@ -3485,17 +3616,17 @@
 
     els.btnAgregarJugada.addEventListener("click", agregarJugadaAlCarrito);
     els.montoInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") agregarJugadaAlCarrito();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        agregarJugadaAlCarrito();
+      }
     });
     els.numeroInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        if (String(els.numeroInput.value || "").trim() && !String(els.montoInput.value || "").trim()) {
+        if (els.montoInput) {
           els.montoInput.focus();
-        } else if (String(els.numeroInput.value || "").trim()) {
-          els.montoInput.focus();
-        } else {
-          agregarJugadaAlCarrito();
+          els.montoInput.select();
         }
       }
     });
@@ -3520,7 +3651,10 @@
       els.tripletaSlot3.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          if (els.montoInput) els.montoInput.focus();
+          if (els.montoInput) {
+            els.montoInput.focus();
+            els.montoInput.select();
+          }
         }
       });
     }
