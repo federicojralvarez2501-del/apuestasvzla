@@ -474,8 +474,8 @@
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      height: 675px;
-      max-height: 78vh;
+      min-height: 675px;
+      max-height: 82vh;
     }
     .capture-strip {
       display: flex;
@@ -518,8 +518,8 @@
 
     .ticket-table-box {
       flex: 1 1 auto;
-      min-height: 180px;
-      max-height: 340px;
+      min-height: 160px;
+      max-height: 290px;
       overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -550,6 +550,37 @@
       flex-shrink: 0;
     }
 
+    .pie-config-box {
+      margin-top: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      flex-shrink: 0;
+    }
+    .editor-figuras-box {
+      margin-top: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .editor-figuras-lista {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .editor-figura-fila {
+      display: grid;
+      grid-template-columns: 95px 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .editor-figura-fila input { margin: 0; padding: 5px 8px; font-size: 0.82rem; }
+
     .print-ticket-slip { display: none; }
     @media print {
       @page { margin: 0; size: auto; }
@@ -579,7 +610,7 @@
         box-shadow: none !important;
       }
       .topbar, .tabs, .pos-top-bar, .left-animals-rail, .capture-strip, .ticket-table-box, .pos-bottom-bar,
-      #avisoPos, #comprobanteGuardado, #cardDetalleTicket { display: none !important; }
+      .pie-config-box, #avisoPos, #comprobanteGuardado, #cardDetalleTicket { display: none !important; }
       .print-ticket-slip {
         display: block !important;
         position: static !important;
@@ -595,15 +626,15 @@
         max-width: 100% !important;
         box-sizing: border-box !important;
       }
-      .slip-brand { font-weight: 700 !important; font-size: 8.5pt !important; text-align: left !important; }
+      .slip-brand { font-weight: 800 !important; font-size: 9pt !important; text-align: center !important; margin-bottom: 2px !important; }
       .slip-meta { font-weight: 600 !important; font-size: 8pt !important; line-height: 1.22 !important; }
       .slip-sep { border-top: 1px dashed #000000 !important; margin: 3px 0 !important; }
       .slip-group { display: block !important; margin: 3px 0 4px !important; white-space: normal !important; }
       .slip-draw-title { font-weight: 700 !important; font-size: 8pt !important; margin-bottom: 1px !important; }
       .slip-plays { font-weight: 600 !important; font-size: 8pt !important; line-height: 1.24 !important; }
       .slip-play-item { display: inline-block !important; white-space: nowrap !important; }
-      .slip-total { font-weight: 700 !important; font-size: 8.5pt !important; margin-top: 2px !important; }
-      .slip-footer { margin-top: 3px !important; font-weight: 600 !important; font-size: 7.5pt !important; line-height: 1.2 !important; }
+      .slip-total { font-weight: 800 !important; font-size: 8.5pt !important; margin-top: 2px !important; }
+      .slip-footer { margin-top: 5px !important; font-weight: 600 !important; font-size: 7.5pt !important; line-height: 1.22 !important; text-align: center !important; }
     }
   </style>
 </head>
@@ -712,6 +743,7 @@
         </div>
       </div>
     </div>
+
     <div id="seccionUsuarios" class="hidden">
       <div class="grid">
         <div class="card">
@@ -740,10 +772,10 @@
 
         <div id="cardTopesGlobales" class="card hidden">
           <h2>Topes Globales de Banca (Superadmin)</h2>
-          <p class="sub">Define reglas base del sistema de apuestas.</p>
+          <p class="sub">Define reglas base y limita jerárquicamente sin pisar configuraciones previas.</p>
           <label for="nombreBancaInput">Nombre de Banca</label>
           <input id="nombreBancaInput" type="text" value="APUESTA VZLA" />
-          <label for="maxComisionInput">Comisión máxima permitida (%)</label>
+          <label for="maxComisionInput">Comisión Superadmin / Tope jerárquico (%)</label>
           <input id="maxComisionInput" type="number" min="0" max="100" step="0.5" value="16" />
           <label for="maxParticipaInput">Participación máxima permitida (%)</label>
           <input id="maxParticipaInput" type="number" min="0" max="100" step="0.5" value="100" />
@@ -757,6 +789,19 @@
           <input id="minutosAnularInput" type="number" min="1" max="120" step="1" value="5" />
           <label for="multiplicadorGlobalInput">Pago base por acierto animalito (veces)</label>
           <input id="multiplicadorGlobalInput" type="number" min="1" step="0.5" value="30" />
+
+          <div class="pie-config-box">
+            <div style="font-size:0.82rem; font-weight:700; margin-bottom:4px;">Pie de Página del Ticket (Superadmin)</div>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.8rem; color:var(--text);">
+              <input id="pieActivoSuperInput" type="checkbox" checked style="width:auto; margin:0;" />
+              Mostrar aviso final en el ticket
+            </label>
+            <label for="pieTextoSuperInput">Texto principal del pie</label>
+            <input id="pieTextoSuperInput" type="text" value="Revise su ticket al recibirlo" />
+            <label for="pieExtraSuperInput">Texto adicional / agregado (opcional)</label>
+            <input id="pieExtraSuperInput" type="text" placeholder="Ej: Ticket válido solo el día del sorteo" />
+          </div>
+
           <button id="btnGuardarTopes" type="button">Guardar Topes Globales</button>
           <div id="msgTopes" class="error"></div>
         </div>
@@ -820,8 +865,8 @@
         </div>
 
         <div class="card">
-          <h2>Agregar Sorteo de Animalitos</h2>
-          <p class="sub">Cada sorteo cierra automáticamente <strong>5 minutos antes</strong>. Configura orden, paño, comodines y tripletas.</p>
+          <h2>Agregar / Modificar Sorteo y Paño</h2>
+          <p class="sub">Cada sorteo cierra automáticamente <strong>5 minutos antes</strong>. Define dígitos, nombres y tamaño del paño.</p>
           <label for="nuevoSorteoNombre">Nombre del Sorteo</label>
           <input id="nuevoSorteoNombre" type="text" placeholder="Ej: Lotto Activo, SelvaPlus Millonario" />
           <label for="nuevoSorteoOrden">Orden / Prioridad (1 = primero)</label>
@@ -857,6 +902,24 @@
               <input id="nuevoSorteoPagoComodinB" type="number" min="0" step="0.5" value="200" />
             </div>
           </div>
+
+          <div class="editor-figuras-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong style="font-size:0.84rem;">Editor de Dígitos y Nombres (<span id="cantidadFigurasSorteoLbl">0</span> fig.)</strong>
+              <button id="btnCargarPlantillaFiguras" class="btn-link" type="button">Cargar Plantilla</button>
+            </div>
+            <div style="display:flex; gap:6px; align-items:flex-end; flex-wrap:wrap; margin-top:6px;">
+              <div style="flex:1; min-width:120px;">
+                <label for="cantidadFigurasObjetivoInput" style="margin-top:0;">Cantidad de figuras</label>
+                <input id="cantidadFigurasObjetivoInput" type="number" min="1" max="300" step="1" value="38" />
+              </div>
+              <button id="btnAplicarCantidadFiguras" class="btn-secondary btn-small" type="button">Ajustar Cantidad</button>
+              <button id="btnAgregarFiguraFila" class="btn-link" type="button">+ Agregar Fila</button>
+            </div>
+            <div id="avisoRepetidosFiguras" class="error" style="margin-top:4px; min-height:0;"></div>
+            <div id="editorFigurasLista" class="editor-figuras-lista"></div>
+          </div>
+
           <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-size:0.84rem; color:var(--text);">
             <input id="nuevoSorteoTripletaActiva" type="checkbox" checked style="width:auto; margin:0;" />
             Habilitar Tripleta en este sorteo
@@ -872,6 +935,7 @@
             </div>
           </div>
           <button id="btnAgregarSorteo" type="button">Agregar Sorteo</button>
+          <button id="btnCancelarEdicionSorteo" class="btn-secondary hidden" type="button">Cancelar Edición</button>
           <div id="msgSorteo" class="summary">Catálogo de sorteos activo.</div>
         </div>
       </div>
@@ -976,6 +1040,21 @@
               </thead>
               <tbody id="tbodyCarrito"></tbody>
             </table>
+          </div>
+
+          <div class="pie-config-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.8rem;">Pie de Página del Ticket</strong>
+              <label style="display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer; font-size:0.78rem; color:var(--text);">
+                <input id="pieActivoPosInput" type="checkbox" checked style="width:auto; margin:0;" />
+                Mostrar mensaje final
+              </label>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:6px; margin-top:6px;">
+              <input id="pieTextoPosInput" type="text" placeholder="Revise su ticket al recibirlo" style="padding:6px 8px; font-size:0.82rem;" />
+              <input id="pieExtraPosInput" type="text" placeholder="Agregar texto extra (opcional)" style="padding:6px 8px; font-size:0.82rem;" />
+              <button id="btnGuardarPiePos" class="btn-secondary btn-small" style="margin-top:0; padding:6px 10px; font-size:0.78rem;" type="button">Aplicar Pie</button>
+            </div>
           </div>
 
           <div class="pos-bottom-bar">
@@ -1105,9 +1184,41 @@
     return lista;
   }
 
+  function construirListaFigurasDetallada(tipoPano, comodinesExtra = 0, sorteoObj = null) {
+    if (sorteoObj && Array.isArray(sorteoObj.figurasPersonalizadas) && sorteoObj.figurasPersonalizadas.length > 0) {
+      return sorteoObj.figurasPersonalizadas
+        .map((f, idx) => ({
+          codigo: String(f.codigo ?? "").trim().toUpperCase(),
+          nombre: String(f.nombre ?? "").trim() || `Figura ${idx + 1}`
+        }))
+        .filter((f) => f.codigo !== "");
+    }
+    const codigos = construirFigurasPorTipoPano(tipoPano, comodinesExtra);
+    return codigos.map((cod) => ({
+      codigo: cod,
+      nombre: nombreFigura(cod, sorteoObj)
+    }));
+  }
+
+  function obtenerCodigosDeSorteo(sorteoObj) {
+    if (!sorteoObj) return construirFigurasPorTipoPano("ESTANDAR_36", 0);
+    if (Array.isArray(sorteoObj.figurasPersonalizadas) && sorteoObj.figurasPersonalizadas.length > 0) {
+      return sorteoObj.figurasPersonalizadas
+        .map((f) => String(f.codigo ?? "").trim().toUpperCase())
+        .filter(Boolean);
+    }
+    return construirFigurasPorTipoPano(sorteoObj.tipoPano, sorteoObj.comodinesExtra);
+  }
+
   function nombreFigura(codigo, sorteoObj = null) {
     const cod = String(codigo || "").trim().toUpperCase();
     if (!cod) return "";
+    if (sorteoObj && Array.isArray(sorteoObj.figurasPersonalizadas) && sorteoObj.figurasPersonalizadas.length > 0) {
+      const custom = sorteoObj.figurasPersonalizadas.find((f) => String(f.codigo ?? "").trim().toUpperCase() === cod);
+      if (custom && String(custom.nombre || "").trim()) {
+        return String(custom.nombre).trim();
+      }
+    }
     if (cod === "A") {
       const lbl = sorteoObj && sorteoObj.nombreComodinA ? String(sorteoObj.nombreComodinA).trim() : "Comodín A";
       return lbl;
@@ -1125,9 +1236,13 @@
   function etiquetaFigura(codigo, sorteoObj = null) {
     const cod = String(codigo || "").trim().toUpperCase();
     if (!cod) return "";
-    if (cod === "A" || cod === "B") return `${cod} · ${nombreFigura(cod, sorteoObj)}`;
+    const nom = nombreFigura(cod, sorteoObj);
+    if (cod === "A" || cod === "B") return `${cod} · ${nom}`;
+    if (sorteoObj && Array.isArray(sorteoObj.figurasPersonalizadas) && sorteoObj.figurasPersonalizadas.length > 0) {
+      return `${cod} · ${nom}`;
+    }
     if (MAPA_ANIMALES[cod] || MAPA_ANIMALES[cod.replace(/^0+/, "") || "0"]) {
-      return `${cod} · ${nombreFigura(cod, sorteoObj)}`;
+      return `${cod} · ${nom}`;
     }
     return cod;
   }
@@ -1135,8 +1250,8 @@
   function abreviatura3Letras(codigo, sorteoObj = null) {
     const cod = String(codigo || "").trim().toUpperCase();
     if (!cod) return "";
-    if (cod === "A") return "CMA";
-    if (cod === "B") return "CMB";
+    if (cod === "A" && (!sorteoObj || !Array.isArray(sorteoObj.figurasPersonalizadas))) return "CMA";
+    if (cod === "B" && (!sorteoObj || !Array.isArray(sorteoObj.figurasPersonalizadas))) return "CMB";
     const nom = nombreFigura(cod, sorteoObj)
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
@@ -1179,6 +1294,7 @@
           tripletaActiva: extra.tripletaActiva !== false,
           pagoTripleta: extra.pagoTripleta ?? 50,
           cantidadTripleta: extra.cantidadTripleta ?? 11,
+          figurasPersonalizadas: null,
           activo: true
         });
       });
@@ -1207,6 +1323,7 @@
 
   const TOPES_DEFAULT = {
     nombreBanca: "APUESTA VZLA",
+    comisionSuperadmin: 16,
     maxComision: 16,
     maxParticipa: 100,
     maxLimiteApuesta: 10000,
@@ -1214,7 +1331,10 @@
     cupoMaxAnimal: 10000,
     minutosAnular: 5,
     multiplicadorGlobal: 30,
-    montoDefectoPos: 50
+    montoDefectoPos: 50,
+    pieActivo: true,
+    pieTexto: "Revise su ticket al recibirlo",
+    pieExtra: ""
   };
 
   const USUARIOS_INICIALES = [
@@ -1232,6 +1352,7 @@
   let drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
   let filtroFechaEstado = { desde: "", hasta: "" };
   let codigoEditando = null;
+  let figurasBorradorSorteo = construirListaFigurasDetallada("ESTANDAR_36", 0);
 
   const els = {
     vistaLogin: document.getElementById("vistaLogin"),
@@ -1304,6 +1425,9 @@
     cupoMaxAnimalInput: document.getElementById("cupoMaxAnimalInput"),
     minutosAnularInput: document.getElementById("minutosAnularInput"),
     multiplicadorGlobalInput: document.getElementById("multiplicadorGlobalInput"),
+    pieActivoSuperInput: document.getElementById("pieActivoSuperInput"),
+    pieTextoSuperInput: document.getElementById("pieTextoSuperInput"),
+    pieExtraSuperInput: document.getElementById("pieExtraSuperInput"),
     btnGuardarTopes: document.getElementById("btnGuardarTopes"),
     msgTopes: document.getElementById("msgTopes"),
     fechaPremioInput: document.getElementById("fechaPremioInput"),
@@ -1323,10 +1447,18 @@
     nuevoSorteoComodines: document.getElementById("nuevoSorteoComodines"),
     nuevoSorteoPagoComodinA: document.getElementById("nuevoSorteoPagoComodinA"),
     nuevoSorteoPagoComodinB: document.getElementById("nuevoSorteoPagoComodinB"),
+    cantidadFigurasSorteoLbl: document.getElementById("cantidadFigurasSorteoLbl"),
+    btnCargarPlantillaFiguras: document.getElementById("btnCargarPlantillaFiguras"),
+    cantidadFigurasObjetivoInput: document.getElementById("cantidadFigurasObjetivoInput"),
+    btnAplicarCantidadFiguras: document.getElementById("btnAplicarCantidadFiguras"),
+    btnAgregarFiguraFila: document.getElementById("btnAgregarFiguraFila"),
+    avisoRepetidosFiguras: document.getElementById("avisoRepetidosFiguras"),
+    editorFigurasLista: document.getElementById("editorFigurasLista"),
     nuevoSorteoTripletaActiva: document.getElementById("nuevoSorteoTripletaActiva"),
     nuevoSorteoPagoTripleta: document.getElementById("nuevoSorteoPagoTripleta"),
     nuevoSorteoCantTripleta: document.getElementById("nuevoSorteoCantTripleta"),
     btnAgregarSorteo: document.getElementById("btnAgregarSorteo"),
+    btnCancelarEdicionSorteo: document.getElementById("btnCancelarEdicionSorteo"),
     msgSorteo: document.getElementById("msgSorteo"),
     filtroNombreTablaSorteosSelect: document.getElementById("filtroNombreTablaSorteosSelect"),
     fechaTablaSorteosInput: document.getElementById("fechaTablaSorteosInput"),
@@ -1349,6 +1481,10 @@
     btnAgregarJugada: document.getElementById("btnAgregarJugada"),
     btnLimpiarSeleccion: document.getElementById("btnLimpiarSeleccion"),
     tbodyCarrito: document.getElementById("tbodyCarrito"),
+    pieActivoPosInput: document.getElementById("pieActivoPosInput"),
+    pieTextoPosInput: document.getElementById("pieTextoPosInput"),
+    pieExtraPosInput: document.getElementById("pieExtraPosInput"),
+    btnGuardarPiePos: document.getElementById("btnGuardarPiePos"),
     resumenCarrito: document.getElementById("resumenCarrito"),
     btnLimpiarCarrito: document.getElementById("btnLimpiarCarrito"),
     btnEnviarWhatsappPos: document.getElementById("btnEnviarWhatsappPos"),
@@ -1362,258 +1498,277 @@
     listaHorasSorteos: document.getElementById("listaHorasSorteos"),
     printTicketSlip: document.getElementById("printTicketSlip")
   };
-
-  function obtenerMontoDefectoPos() {
-    const topes = cargarTopes();
-    const minCupo = Number(topes.cupoMinAnimal || 50);
-    const val = Number(topes.montoDefectoPos);
-    if (Number.isFinite(val) && val > 0) return val;
-    return Number.isFinite(minCupo) && minCupo > 0 ? minCupo : 50;
+function cargarTopes() {
+    try {
+      const raw = localStorage.getItem(STORAGE_TOPES);
+      if (!raw) {
+        localStorage.setItem(STORAGE_TOPES, JSON.stringify(TOPES_DEFAULT));
+        return { ...TOPES_DEFAULT };
+      }
+      const parsed = JSON.parse(raw);
+      const merged = { ...TOPES_DEFAULT, ...parsed };
+      if (parsed && parsed.maxComision !== undefined && parsed.comisionSuperadmin === undefined) {
+        merged.comisionSuperadmin = Number(parsed.maxComision);
+      }
+      return merged;
+    } catch {
+      return { ...TOPES_DEFAULT };
+    }
   }
 
-  function resetearMontoPosPorDefecto() {
-    if (els.montoInput) {
-      els.montoInput.value = String(obtenerMontoDefectoPos());
+  function guardarTopes(topes) {
+    localStorage.setItem(STORAGE_TOPES, JSON.stringify(topes));
+  }
+
+  function cargarUsuarios() {
+    try {
+      const raw = localStorage.getItem(STORAGE_USUARIOS);
+      if (!raw) {
+        localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(USUARIOS_INICIALES));
+        return [...USUARIOS_INICIALES];
+      }
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length ? parsed : [...USUARIOS_INICIALES];
+    } catch {
+      return [...USUARIOS_INICIALES];
+    }
+  }
+
+  function guardarUsuarios(lista) {
+    localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(lista));
+  }
+
+  function cargarSorteos() {
+    try {
+      const raw = localStorage.getItem(STORAGE_SORTEOS);
+      if (!raw) {
+        localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(SORTEOS_INICIALES));
+        return [...SORTEOS_INICIALES];
+      }
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length ? parsed : [...SORTEOS_INICIALES];
+    } catch {
+      return [...SORTEOS_INICIALES];
+    }
+  }
+
+  function guardarSorteos(lista) {
+    localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(lista));
+  }
+
+  function cargarJugadas() {
+    try {
+      const raw = localStorage.getItem(STORAGE_JUGADAS);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function guardarJugadas(lista) {
+    localStorage.setItem(STORAGE_JUGADAS, JSON.stringify(lista));
+  }
+
+  function cargarTema() {
+    try {
+      const t = localStorage.getItem(STORAGE_TEMA);
+      return t === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
     }
   }
 
   function aplicarTema(tema) {
     const esClaro = tema === "light";
     document.body.classList.toggle("light-theme", esClaro);
-    try { localStorage.setItem(STORAGE_TEMA, esClaro ? "light" : "dark"); } catch (e) {}
+    try {
+      localStorage.setItem(STORAGE_TEMA, esClaro ? "light" : "dark");
+    } catch {}
     document.querySelectorAll(".btn-tema-toggle").forEach((btn) => {
       btn.textContent = esClaro ? "Modo Oscuro" : "Modo Claro";
     });
   }
 
-  function cargarTema() {
-    try { return localStorage.getItem(STORAGE_TEMA) === "light" ? "light" : "dark"; } catch (e) { return "dark"; }
+  function hoyIso() {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
   }
 
-  function cargarTopes() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_TOPES));
-      return { ...TOPES_DEFAULT, ...(raw && typeof raw === "object" ? raw : {}) };
-    } catch (e) { return { ...TOPES_DEFAULT }; }
-  }
-
-  function guardarTopes(topes) {
-    localStorage.setItem(STORAGE_TOPES, JSON.stringify({ ...TOPES_DEFAULT, ...topes }));
-  }
-
-  function cargarUsuarios() {
-    try {
-      const list = JSON.parse(localStorage.getItem(STORAGE_USUARIOS));
-      if (Array.isArray(list) && list.length) return list;
-    } catch (e) {}
-    localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(USUARIOS_INICIALES));
-    return [...USUARIOS_INICIALES];
-  }
-
-  function guardarUsuarios(list) {
-    localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(list));
+  function horaActualHhmm() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   }
 
   function hhmmToMinutos(hhmm) {
-    const [h, m] = String(hhmm || "00:00").split(":").map(Number);
-    return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+    const partes = String(hhmm || "00:00").split(":");
+    return (Number(partes[0]) || 0) * 60 + (Number(partes[1]) || 0);
   }
 
-  function minutosToHhmm(totalMins) {
-    const mins = ((totalMins % 1440) + 1440) % 1440;
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  function minutosToHhmm(totalMin) {
+    const norm = ((totalMin % 1440) + 1440) % 1440;
+    return `${String(Math.floor(norm / 60)).padStart(2, "0")}:${String(norm % 60).padStart(2, "0")}`;
   }
 
   function obtenerHoraCierreSorteo(horaSorteo, minutosAntes = MINUTOS_CIERRE_DEFAULT) {
     return minutosToHhmm(hhmmToMinutos(horaSorteo) - Number(minutosAntes || MINUTOS_CIERRE_DEFAULT));
   }
 
-  function obtenerOrdenSorteo(s) {
-    if (typeof s.orden === "number" && Number.isFinite(s.orden)) return s.orden;
-    const nom = String(s.nombre || "").toLowerCase();
-    if (nom.includes("lotto activo")) return 1;
-    if (nom.includes("granjita")) return 2;
-    if (nom.includes("guáuacharo activo") || nom.includes("guacharo activo")) return 3;
-    if (nom.includes("guacharito millonario")) return 4;
-    if (nom.includes("lotto internacional")) return 5;
-    if (nom.includes("selvaplus") || nom.includes("selva plus")) return 6;
-    if (nom.includes("monje millonario")) return 7;
-    if (nom.includes("centena animalitos")) return 8;
-    if (nom.includes("centena plus")) return 9;
-    if (nom.includes("ruleta activa")) return 10;
-    return 99;
-  }
-
-  function obtenerPagoSorteo(s, topes) {
-    if (typeof s.pago === "number" && Number.isFinite(s.pago) && s.pago > 0) return s.pago;
-    return Number(topes.multiplicadorGlobal) || 30;
-  }
-
-  function ordenarSorteosAgrupados(lista) {
-    return [...(Array.isArray(lista) ? lista : [])].sort((a, b) => {
-      const ordA = obtenerOrdenSorteo(a);
-      const ordB = obtenerOrdenSorteo(b);
-      if (ordA !== ordB) return ordA - ordB;
-      const nomA = String(a.nombre || "").trim();
-      const nomB = String(b.nombre || "").trim();
-      const cmpNombre = nomA.localeCompare(nomB, "es", { sensitivity: "base" });
-      if (cmpNombre !== 0) return cmpNombre;
-      return hhmmToMinutos(a.hora) - hhmmToMinutos(b.hora);
-    });
-  }
-
-  function cargarSorteos() {
-    const topes = cargarTopes();
-    try {
-      const list = JSON.parse(localStorage.getItem(STORAGE_SORTEOS));
-      if (Array.isArray(list) && list.length) {
-        const vistos = new Set();
-        const limpios = [];
-        for (const s of list) {
-          const nombreLim = String(s.nombre || "Sorteo").trim();
-          const horaLim = String(s.hora || "00:00").trim();
-          const claveUnica = `${nombreLim.toLowerCase()}|${horaLim}`;
-          if (vistos.has(claveUnica)) continue;
-          vistos.add(claveUnica);
-          limpios.push({
-            ...s,
-            nombre: nombreLim,
-            orden: obtenerOrdenSorteo({ ...s, nombre: nombreLim }),
-            hora: horaLim,
-            pago: obtenerPagoSorteo(s, topes),
-            tipoPano: s.tipoPano || "ESTANDAR_36",
-            nombrePano: s.nombrePano || "",
-            comodinesExtra: Number.isFinite(Number(s.comodinesExtra)) ? Number(s.comodinesExtra) : (s.tipoPano === "SELVAPLUS_103" ? 2 : 0),
-            pagoComodinA: Number.isFinite(Number(s.pagoComodinA)) && Number(s.pagoComodinA) > 0 ? Number(s.pagoComodinA) : 160,
-            pagoComodinB: Number.isFinite(Number(s.pagoComodinB)) && Number(s.pagoComodinB) > 0 ? Number(s.pagoComodinB) : 200,
-            nombreComodinA: s.nombreComodinA || "Comodín A",
-            nombreComodinB: s.nombreComodinB || "Comodín B",
-            tripletaActiva: s.tripletaActiva !== false,
-            pagoTripleta: Number.isFinite(Number(s.pagoTripleta)) && Number(s.pagoTripleta) > 0 ? Number(s.pagoTripleta) : 50,
-            cantidadTripleta: Number.isFinite(Number(s.cantidadTripleta)) && Number(s.cantidadTripleta) > 0 ? Number(s.cantidadTripleta) : 11,
-            activo: s.activo !== false
-          });
-        }
-        return ordenarSorteosAgrupados(limpios);
-      }
-    } catch (e) {}
-    const iniciales = ordenarSorteosAgrupados(SORTEOS_INICIALES);
-    localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(iniciales));
-    return iniciales;
-  }
-
-  function guardarSorteos(list) {
-    localStorage.setItem(STORAGE_SORTEOS, JSON.stringify(ordenarSorteosAgrupados(list)));
-  }
-
-  function obtenerMultiplicadorFiguraEnSorteo(sorteo, codigoFigura, topes) {
-    const cod = String(codigoFigura || "").trim().toUpperCase();
-    const base = obtenerPagoSorteo(sorteo, topes);
-    if (cod === "A") return Number(sorteo && sorteo.pagoComodinA) > 0 ? Number(sorteo.pagoComodinA) : 160;
-    if (cod === "B") return Number(sorteo && sorteo.pagoComodinB) > 0 ? Number(sorteo.pagoComodinB) : 200;
-    return base;
-  }
-
-  function obtenerPagoTripletaEnSorteo(sorteo) {
-    if (sorteo && Number.isFinite(Number(sorteo.pagoTripleta)) && Number(sorteo.pagoTripleta) > 0) {
-      return Number(sorteo.pagoTripleta);
-    }
-    return 50;
-  }
-
-  function obtenerCantidadSorteosTripleta(sorteo) {
-    if (sorteo && Number.isFinite(Number(sorteo.cantidadTripleta)) && Number(sorteo.cantidadTripleta) > 0) {
-      return Math.min(50, Math.max(1, Number(sorteo.cantidadTripleta)));
-    }
-    return 11;
-  }
-
-  function descripcionPanoSorteo(sorteo) {
-    const tipo = sorteo && sorteo.tipoPano ? String(sorteo.tipoPano) : "ESTANDAR_36";
-    const cant = construirFigurasPorTipoPano(tipo, sorteo ? sorteo.comodinesExtra : 0).length;
-    const personalizado = sorteo && sorteo.nombrePano ? String(sorteo.nombrePano).trim() : "";
-    if (personalizado) return `${personalizado} (${cant} fig.)`;
-    const mapa = {
-      ESTANDAR_36: "ESTANDAR 36",
-      GUACHARO_75: "GUACHARO 75",
-      GUACHARITO_99: "GUACHARITO 99",
-      MONJE_75: "MONJE 75",
-      CENTENA_PLUS_99: "CENTENA PLUS",
-      SELVAPLUS_103: "SELVAPLUS 103"
-    };
-    return `${mapa[tipo] || tipo} (${cant} fig.)`;
-  }
-
-  function cargarJugadas() {
-    try {
-      const list = JSON.parse(localStorage.getItem(STORAGE_JUGADAS));
-      return Array.isArray(list) ? list : [];
-    } catch (e) { return []; }
-  }
-
-  function guardarJugadas(list) {
-    localStorage.setItem(STORAGE_JUGADAS, JSON.stringify(list));
-  }
-
-  function obtenerNombreBanca() {
-    return String(cargarTopes().nombreBanca || "APUESTA VZLA").trim() || "APUESTA VZLA";
-  }
-
-  function hoyIso() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  }
-
-  function horaActualHhmm() {
-    const now = new Date();
-    return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-  }
-
-  function estaCerradoPorHora(horaSorteo, fechaSorteo = hoyIso()) {
-    const hoy = hoyIso();
-    if (fechaSorteo < hoy) return true;
-    if (fechaSorteo > hoy) return false;
-    const cierreMins = hhmmToMinutos(obtenerHoraCierreSorteo(horaSorteo, MINUTOS_CIERRE_DEFAULT));
-    const ahoraMins = hhmmToMinutos(horaActualHhmm());
-    return ahoraMins >= cierreMins;
-  }
-
   function formatoHora12(hhmm) {
-    const [hStr, mStr] = String(hhmm || "00:00").split(":");
-    const h24 = Number(hStr);
-    const min = String(mStr || "00").padStart(2, "0");
-    if (!Number.isFinite(h24)) return hhmm;
-    const periodo = h24 >= 12 ? "p. m." : "a. m.";
-    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-    return `${String(h12).padStart(2, "0")}:${min} ${periodo}`;
+    const partes = String(hhmm || "00:00").split(":");
+    let h = Number(partes[0]) || 0;
+    const m = String(Number(partes[1]) || 0).padStart(2, "0");
+    const suf = h >= 12 ? "PM" : "AM";
+    h = h % 12;
+    if (h === 0) h = 12;
+    return `${String(h).padStart(2, "0")}:${m} ${suf}`;
   }
 
   function formatoHoraCorta12(hhmm) {
-    const [hStr, mStr] = String(hhmm || "00:00").split(":");
-    const h24 = Number(hStr);
-    const min = Number(mStr || 0);
-    if (!Number.isFinite(h24)) return hhmm;
-    const periodo = h24 >= 12 ? "PM" : "AM";
-    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-    return min === 0 ? `${h12} ${periodo}` : `${h12}:${String(min).padStart(2, "0")} ${periodo}`;
+    const partes = String(hhmm || "00:00").split(":");
+    let h = Number(partes[0]) || 0;
+    const m = Number(partes[1]) || 0;
+    const suf = h >= 12 ? "PM" : "AM";
+    h = h % 12;
+    if (h === 0) h = 12;
+    return m === 0 ? `${h} ${suf}` : `${h}:${String(m).padStart(2, "0")} ${suf}`;
   }
 
-  function formatoFechaHora(iso) {
-    if (!iso) return "-";
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return iso;
-    return d.toLocaleString("es-VE", { dateStyle: "short", timeStyle: "short" });
+  function estaCerradoPorHora(horaSorteo, fechaIso) {
+    const hoy = hoyIso();
+    if (fechaIso && fechaIso < hoy) return true;
+    if (fechaIso && fechaIso > hoy) return false;
+    const cierreMin = hhmmToMinutos(obtenerHoraCierreSorteo(horaSorteo, MINUTOS_CIERRE_DEFAULT));
+    const ahoraMin = hhmmToMinutos(horaActualHhmm());
+    return ahoraMin >= cierreMin;
+  }
+
+  function obtenerNombreBanca() {
+    const topes = cargarTopes();
+    return String(topes.nombreBanca || "APUESTA VZLA").trim() || "APUESTA VZLA";
+  }
+
+  function obtenerConfigPieTicket() {
+    const topes = cargarTopes();
+    return {
+      activo: topes.pieActivo !== false,
+      texto: String(topes.pieTexto !== undefined ? topes.pieTexto : "Revise su ticket al recibirlo").trim(),
+      extra: String(topes.pieExtra || "").trim()
+    };
+  }
+
+  function sincronizarCamposPieTicket() {
+    const cfg = obtenerConfigPieTicket();
+    if (els.pieActivoSuperInput) els.pieActivoSuperInput.checked = cfg.activo;
+    if (els.pieTextoSuperInput) els.pieTextoSuperInput.value = cfg.texto;
+    if (els.pieExtraSuperInput) els.pieExtraSuperInput.value = cfg.extra;
+    if (els.pieActivoPosInput) els.pieActivoPosInput.checked = cfg.activo;
+    if (els.pieTextoPosInput) els.pieTextoPosInput.value = cfg.texto;
+    if (els.pieExtraPosInput) els.pieExtraPosInput.value = cfg.extra;
+  }
+
+  function guardarConfigPieTicket(desdePos = false) {
+    const actual = cargarTopes();
+    const activo = desdePos
+      ? Boolean(els.pieActivoPosInput && els.pieActivoPosInput.checked)
+      : Boolean(els.pieActivoSuperInput && els.pieActivoSuperInput.checked);
+    const texto = desdePos
+      ? String((els.pieTextoPosInput && els.pieTextoPosInput.value) || "").trim()
+      : String((els.pieTextoSuperInput && els.pieTextoSuperInput.value) || "").trim();
+    const extra = desdePos
+      ? String((els.pieExtraPosInput && els.pieExtraPosInput.value) || "").trim()
+      : String((els.pieExtraSuperInput && els.pieExtraSuperInput.value) || "").trim();
+
+    guardarTopes({
+      ...actual,
+      pieActivo: activo,
+      pieTexto: texto,
+      pieExtra: extra
+    });
+    sincronizarCamposPieTicket();
+    if (ultimoTicketEmitido) {
+      renderizarSlipImpresion(ultimoTicketEmitido);
+    }
+    if (desdePos && els.avisoPos) {
+      els.avisoPos.innerHTML = '<span class="ok">Pie de página del ticket actualizado.</span>';
+    }
+  }
+
+  function resetearMontoPosPorDefecto() {
+    const topes = cargarTopes();
+    const def = Number(topes.montoDefectoPos || topes.cupoMinAnimal || 50);
+    if (els.montoInput) {
+      els.montoInput.value = String(Number.isFinite(def) && def > 0 ? def : 50);
+    }
+  }
+
+  function descripcionPanoSorteo(sorteoObj) {
+    if (!sorteoObj) return "Estándar (00, 0-36)";
+    if (String(sorteoObj.nombrePano || "").trim()) {
+      const cant = obtenerCodigosDeSorteo(sorteoObj).length;
+      return `${String(sorteoObj.nombrePano).trim()} (${cant} fig.)`;
+    }
+    const cant = obtenerCodigosDeSorteo(sorteoObj).length;
+    const tipo = String(sorteoObj.tipoPano || "ESTANDAR_36").toUpperCase();
+    if (tipo === "GUACHARO_75") return `Guácharo (${cant} fig.)`;
+    if (tipo === "GUACHARITO_99") return `Guacharito (${cant} fig.)`;
+    if (tipo === "MONJE_75") return `Monje (${cant} fig.)`;
+    if (tipo === "CENTENA_PLUS_99") return `Centena Plus (${cant} fig.)`;
+    if (tipo === "SELVAPLUS_103") return `SelvaPlus (${cant} fig.)`;
+    return `Estándar (${cant} fig.)`;
+  }
+
+  function obtenerPagoSorteo(sorteoObj, topesObj = null) {
+    const t = topesObj || cargarTopes();
+    if (sorteoObj && Number(sorteoObj.pago) > 0) return Number(sorteoObj.pago);
+    return Number(t.multiplicadorGlobal || 30);
+  }
+
+  function obtenerMultiplicadorFiguraEnSorteo(sorteoObj, codigo, topesObj = null) {
+    const t = topesObj || cargarTopes();
+    const cod = String(codigo || "").trim().toUpperCase();
+    const base = obtenerPagoSorteo(sorteoObj, t);
+    if (!sorteoObj) return base;
+    if (cod === "A") return Number(sorteoObj.pagoComodinA ?? 160);
+    if (cod === "B") return Number(sorteoObj.pagoComodinB ?? 200);
+    return base;
+  }
+
+  function obtenerPagoTripletaEnSorteo(sorteoObj) {
+    if (!sorteoObj) return 50;
+    return Number(sorteoObj.pagoTripleta ?? 50);
+  }
+
+  function obtenerCantidadSorteosTripleta(sorteoObj) {
+    if (!sorteoObj) return 11;
+    const c = Number(sorteoObj.cantidadTripleta ?? 11);
+    return Number.isFinite(c) && c >= 1 ? Math.min(50, Math.floor(c)) : 11;
+  }
+
+  function obtenerOrdenSorteo(sorteoObj) {
+    const n = Number(sorteoObj && sorteoObj.orden);
+    return Number.isFinite(n) && n > 0 ? n : 99;
+  }
+
+  function ordenarSorteosAgrupados(lista) {
+    return [...lista].sort((a, b) => {
+      const ordA = obtenerOrdenSorteo(a);
+      const ordB = obtenerOrdenSorteo(b);
+      if (ordA !== ordB) return ordA - ordB;
+      const nomA = String(a.nombre || "").localeCompare(String(b.nombre || ""), "es");
+      if (nomA !== 0) return nomA;
+      return hhmmToMinutos(a.hora) - hhmmToMinutos(b.hora);
+    });
   }
 
   function rolLabel(tipo) {
     if (tipo === "SUPERADMINISTRATIVO") return "SUPERADMINISTRADOR";
     if (tipo === "ADMINISTRATIVO") return "ADMINISTRATIVO";
-    if (tipo === "SUBADMINISTRATIVO") return "SUBADMINISTRADOR";
+    if (tipo === "SUBADMINISTRATIVO") return "SUBADMINISTRATIVO";
     return "TAQUILLA";
   }
 
@@ -1621,127 +1776,391 @@
     return tipo === "SUPERADMINISTRATIVO" || tipo === "ADMINISTRATIVO" || tipo === "SUBADMINISTRATIVO";
   }
 
-  function usuarioPorCodigo(codigo, usuarios = cargarUsuarios()) {
-    return usuarios.find((u) => u.codigo === codigo) || null;
+  function usuarioPorCodigo(codigo) {
+    return cargarUsuarios().find((u) => u.codigo === codigo) || null;
   }
 
-  function hijosDirectos(codigo, usuarios = cargarUsuarios()) {
-    return usuarios.filter((u) => u.superior === codigo);
+  function obtenerTopeComisionJerarquica(superiorCodigo, rolObjetivo, topesObj = null) {
+    const t = topesObj || cargarTopes();
+    const topeGlobal = Number(t.comisionSuperadmin ?? t.maxComision ?? 16);
+    if (rolObjetivo === "SUPERADMINISTRATIVO") return topeGlobal;
+    if (!superiorCodigo || superiorCodigo === "-") return topeGlobal;
+    const sup = usuarioPorCodigo(superiorCodigo);
+    if (!sup) return topeGlobal;
+    return Math.min(topeGlobal, Number(sup.comision ?? topeGlobal));
   }
 
-  function ascendientesDe(codigo, usuarios = cargarUsuarios()) {
-    const chain = [];
-    let actual = usuarioPorCodigo(codigo, usuarios);
-    const vistos = new Set();
-    while (actual && actual.superior && actual.superior !== "-" && !vistos.has(actual.superior)) {
-      vistos.add(actual.superior);
-      const sup = usuarioPorCodigo(actual.superior, usuarios);
-      if (!sup) break;
-      chain.push(sup);
-      actual = sup;
+  function aplicarTopeJerarquicoEnCascada(usuariosLista, topesObj) {
+    const topeGlobal = Number(topesObj.comisionSuperadmin ?? topesObj.maxComision ?? 16);
+    const mapa = new Map(
+      usuariosLista.map((u) => {
+        if (u.tipo === "SUPERADMINISTRATIVO") {
+          return [u.codigo, { ...u, comision: topeGlobal }];
+        }
+        return [u.codigo, { ...u }];
+      })
+    );
+
+    let cambio = true;
+    let guard = 0;
+    while (cambio && guard < 20) {
+      cambio = false;
+      guard += 1;
+      mapa.forEach((u, cod) => {
+        if (u.tipo === "SUPERADMINISTRATIVO") return;
+        const sup = u.superior && u.superior !== "-" ? mapa.get(u.superior) : null;
+        const techo = sup ? Math.min(topeGlobal, Number(sup.comision ?? topeGlobal)) : topeGlobal;
+        const actual = Number(u.comision ?? techo);
+        if (actual > techo) {
+          mapa.set(cod, { ...u, comision: techo });
+          cambio = true;
+        }
+      });
     }
-    return chain;
+
+    return Array.from(mapa.values());
   }
 
-  function descendientesDe(codigo, usuarios = cargarUsuarios()) {
-    const res = [];
-    const queue = [...hijosDirectos(codigo, usuarios)];
-    const vistos = new Set();
-    while (queue.length) {
-      const u = queue.shift();
-      if (!u || vistos.has(u.codigo)) continue;
-      vistos.add(u.codigo);
-      res.push(u);
-      hijosDirectos(u.codigo, usuarios).forEach((h) => queue.push(h));
+  function obtenerTaquillasBajoUsuario(usuarioObj, todosUsuarios) {
+    if (!usuarioObj) return [];
+    if (usuarioObj.tipo === "TAQUILLA") return [usuarioObj];
+    if (usuarioObj.tipo === "SUPERADMINISTRATIVO") {
+      return todosUsuarios.filter((u) => u.tipo === "TAQUILLA");
     }
-    return res;
-  }
-
-  function taquillasEnAlcance(usuario, usuarios = cargarUsuarios()) {
-    if (!usuario) return [];
-    if (usuario.tipo === "TAQUILLA") return [usuario];
-    if (usuario.tipo === "SUPERADMINISTRATIVO") return usuarios.filter((u) => u.tipo === "TAQUILLA");
-    return descendientesDe(usuario.codigo, usuarios).filter((u) => u.tipo === "TAQUILLA");
-  }
-
-  function rolesPermitidosParaCrear(usuario) {
-    if (!usuario) return [];
-    if (usuario.tipo === "SUPERADMINISTRATIVO") return ["ADMINISTRATIVO", "SUBADMINISTRATIVO", "TAQUILLA"];
-    if (usuario.tipo === "ADMINISTRATIVO") return ["SUBADMINISTRATIVO", "TAQUILLA"];
-    if (usuario.tipo === "SUBADMINISTRATIVO") return ["TAQUILLA"];
-    return [];
-  }
-
-  function superioresPosiblesParaRol(usuario, rolDestino, usuarios = cargarUsuarios()) {
-    if (!usuario || !rolDestino) return [];
-    const activos = usuarios.filter((u) => u.estado === "ACTIVO");
-    if (rolDestino === "ADMINISTRATIVO") {
-      return activos.filter((u) => u.tipo === "SUPERADMINISTRATIVO");
+    if (usuarioObj.tipo === "ADMINISTRATIVO") {
+      const subs = todosUsuarios.filter((u) => u.tipo === "SUBADMINISTRATIVO" && u.superior === usuarioObj.codigo).map((s) => s.codigo);
+      return todosUsuarios.filter((u) => u.tipo === "TAQUILLA" && (u.superior === usuarioObj.codigo || subs.includes(u.superior)));
     }
-    if (rolDestino === "SUBADMINISTRATIVO") {
-      if (usuario.tipo === "SUPERADMINISTRATIVO") return activos.filter((u) => u.tipo === "ADMINISTRATIVO");
-      if (usuario.tipo === "ADMINISTRATIVO") return [usuario];
-      return [];
-    }
-    if (rolDestino === "TAQUILLA") {
-      if (usuario.tipo === "SUPERADMINISTRATIVO") return activos.filter((u) => u.tipo === "SUBADMINISTRATIVO" || u.tipo === "ADMINISTRATIVO");
-      if (usuario.tipo === "ADMINISTRATIVO") return activos.filter((u) => u.tipo === "SUBADMINISTRATIVO" || u.codigo === usuario.codigo);
-      if (usuario.tipo === "SUBADMINISTRATIVO") return [usuario];
-      return [];
+    if (usuarioObj.tipo === "SUBADMINISTRATIVO") {
+      return todosUsuarios.filter((u) => u.tipo === "TAQUILLA" && u.superior === usuarioObj.codigo);
     }
     return [];
   }
 
-  function actualizarOpcionesSuperior() {
-    if (!perfilActual) return;
-    const usuarios = cargarUsuarios();
-    const rolDestino = els.nuevoRol.value;
-    const candidatos = superioresPosiblesParaRol(perfilActual, rolDestino, usuarios);
-    const prev = els.nuevoSuperior.value;
+  function obtenerJugadasEnRangoFecha(jugadas) {
+    const { desde, hasta } = filtroFechaEstado;
+    return jugadas.filter((j) => {
+      const f = String(j.fechaSorteo || "");
+      if (desde && f < desde) return false;
+      if (hasta && f > hasta) return false;
+      return true;
+    });
+  }
 
-    els.nuevoSuperior.innerHTML = "";
-    candidatos.forEach((c) => {
-      const opt = document.createElement("option");
-      opt.value = c.codigo;
-      opt.textContent = `${c.codigo} - ${c.nombre} (${rolLabel(c.tipo)})`;
-      els.nuevoSuperior.appendChild(opt);
+  function calcularMetricasDeTaquillas(taquillas, jugadas) {
+    const codigosTaq = new Set(taquillas.map((t) => t.codigo));
+    const jugadasValidas = jugadas.filter((j) => !j.anulada && codigosTaq.has(j.taquilla));
+    const venta = jugadasValidas.reduce((acc, j) => acc + Number(j.monto || 0), 0);
+    const premios = jugadasValidas.reduce((acc, j) => acc + Number(j.premio || 0), 0);
+    const comision = jugadasValidas.reduce((acc, j) => {
+      const taqObj = taquillas.find((t) => t.codigo === j.taquilla);
+      const pct = Number(taqObj ? taqObj.comision : 0);
+      return acc + (Number(j.monto || 0) * pct) / 100;
+    }, 0);
+    const balanceFinal = venta - comision - premios;
+    const ticketsMap = new Map();
+    jugadas.filter((j) => codigosTaq.has(j.taquilla)).forEach((j) => {
+      if (!ticketsMap.has(j.ticketId)) {
+        ticketsMap.set(j.ticketId, {
+          ticketId: j.ticketId,
+          taquilla: j.taquilla,
+          fechaSorteo: j.fechaSorteo,
+          fechaHora: j.fechaHora,
+          anulada: Boolean(j.anulada),
+          monto: 0,
+          premio: 0,
+          jugadas: []
+        });
+      }
+      const tk = ticketsMap.get(j.ticketId);
+      tk.jugadas.push(j);
+      if (j.anulada) {
+        tk.anulada = true;
+      } else {
+        tk.monto += Number(j.monto || 0);
+        tk.premio += Number(j.premio || 0);
+      }
+    });
+    return {
+      venta,
+      comision,
+      premios,
+      balanceFinal,
+      tickets: Array.from(ticketsMap.values())
+    };
+  }
+
+  function renderTarjetasResumen(m) {
+    els.resumenNivelGrid.innerHTML = `
+      <div class="card saldo-card-venta" style="margin-bottom:0;">
+        <div class="sub" style="margin:0 0 4px;">Venta Bruta</div>
+        <div class="saldo-val-venta" style="font-size:1.3rem; font-weight:800;">${m.venta.toFixed(2)}</div>
+      </div>
+      <div class="card saldo-card-com" style="margin-bottom:0;">
+        <div class="sub" style="margin:0 0 4px;">Comisiones</div>
+        <div class="saldo-val-com" style="font-size:1.3rem; font-weight:800;">${m.comision.toFixed(2)}</div>
+      </div>
+      <div class="card saldo-card-prem" style="margin-bottom:0;">
+        <div class="sub" style="margin:0 0 4px;">Premios Pagados</div>
+        <div class="saldo-val-prem" style="font-size:1.3rem; font-weight:800;">${m.premios.toFixed(2)}</div>
+      </div>
+      <div class="card saldo-card-final" style="margin-bottom:0;">
+        <div class="sub" style="margin:0 0 4px;">Utilidad / Balance</div>
+        <div class="saldo-val-final" style="font-size:1.3rem; font-weight:800;">${m.balanceFinal.toFixed(2)}</div>
+      </div>
+    `;
+  }
+
+  function abrirModalDetalleTicket(ticketId) {
+    const todas = cargarJugadas();
+    const items = todas.filter((j) => j.ticketId === ticketId);
+    if (!items.length || !els.cardDetalleTicket) return;
+    const primero = items[0];
+    const esAnulado = items.some((x) => x.anulada);
+    els.tituloDetalleTicket.textContent = `Ticket ${ticketId} · ${primero.taquilla} (${primero.fechaSorteo})`;
+    els.tbodyDetalleTicket.innerHTML = "";
+
+    items.forEach((j) => {
+      const gano = !j.anulada && Number(j.premio || 0) > 0;
+      const tr = document.createElement("tr");
+      if (gano) tr.classList.add("jugada-ganadora-fila");
+      tr.innerHTML = `
+        <td>${j.modalidad}</td>
+        <td>${j.sorteoLabel || j.sorteoNombre}</td>
+        <td class="${gano ? "jugada-ganadora-texto" : ""}"><strong>${j.jugadaDisplay}</strong></td>
+        <td>${Number(j.monto || 0).toFixed(2)}</td>
+        <td class="${gano ? "jugada-ganadora-texto" : ""}">${Number(j.premio || 0).toFixed(2)}</td>
+      `;
+      els.tbodyDetalleTicket.appendChild(tr);
     });
 
-    if (prev && candidatos.some((c) => c.codigo === prev)) {
-      els.nuevoSuperior.value = prev;
-    } else if (perfilActual.tipo === "SUBADMINISTRATIVO" && candidatos.some((c) => c.codigo === perfilActual.codigo)) {
-      els.nuevoSuperior.value = perfilActual.codigo;
-    } else if (candidatos.length) {
-      els.nuevoSuperior.value = candidatos[0].codigo;
+    const topes = cargarTopes();
+    const minsLimite = Number(topes.minutosAnular || 5);
+    const edadMin = primero.fechaHora ? (Date.now() - new Date(primero.fechaHora).getTime()) / 60000 : 999;
+    const puedeAnular = !esAnulado && (perfilActual.tipo === "SUPERADMINISTRATIVO" || edadMin <= minsLimite);
+
+    els.accionesModalTicket.innerHTML = esAnulado
+      ? '<span class="pill-anulado">TICKET ANULADO</span>'
+      : (puedeAnular ? `<button id="btnAnularTicketModal" class="btn-danger" type="button">Anular Ticket</button>` : "");
+
+    const btnAnular = document.getElementById("btnAnularTicketModal");
+    if (btnAnular) {
+      btnAnular.addEventListener("click", () => {
+        if (!confirm(`¿Anular el ticket ${ticketId}?`)) return;
+        const act = cargarJugadas().map((x) => (x.ticketId === ticketId ? { ...x, anulada: true, premio: 0 } : x));
+        guardarJugadas(act);
+        cerrarModalDetalleTicket();
+        renderJerarquia();
+      });
+    }
+
+    els.cardDetalleTicket.classList.remove("hidden");
+  }
+
+  function cerrarModalDetalleTicket() {
+    if (els.cardDetalleTicket) els.cardDetalleTicket.classList.add("hidden");
+  }
+
+  function renderJerarquia() {
+    if (!perfilActual) return;
+    const usuarios = cargarUsuarios();
+    const jugadasFiltradas = obtenerJugadasEnRangoFecha(cargarJugadas());
+    els.filtroTicketsTaquillaBox.classList.add("hidden");
+
+    const chips = [];
+    if (drillEstado.adminSel) chips.push(`Admin: ${drillEstado.adminSel}`);
+    if (drillEstado.subSel) chips.push(`Subadmin: ${drillEstado.subSel}`);
+    if (drillEstado.taqSel) chips.push(`Taquilla: ${drillEstado.taqSel}`);
+    els.rutaDrill.textContent = chips.length ? `Ruta actual: ${chips.join(" > ")}` : `Vista general: ${rolLabel(perfilActual.tipo)}`;
+
+    let objetivoUsuario = perfilActual;
+    if (drillEstado.taqSel) {
+      objetivoUsuario = usuarioPorCodigo(drillEstado.taqSel) || perfilActual;
+    } else if (drillEstado.subSel) {
+      objetivoUsuario = usuarioPorCodigo(drillEstado.subSel) || perfilActual;
+    } else if (drillEstado.adminSel) {
+      objetivoUsuario = usuarioPorCodigo(drillEstado.adminSel) || perfilActual;
+    }
+
+    const taquillasAlcance = obtenerTaquillasBajoUsuario(objetivoUsuario, usuarios);
+    const metricas = calcularMetricasDeTaquillas(taquillasAlcance, jugadasFiltradas);
+    els.tituloNivelActual.textContent = `Resumen · ${objetivoUsuario.codigo} (${objetivoUsuario.nombre})`;
+    renderTarjetasResumen(metricas);
+
+    els.theadDrill.innerHTML = "";
+    els.tbodyDrill.innerHTML = "";
+
+    if (objetivoUsuario.tipo === "TAQUILLA" || drillEstado.taqSel) {
+      els.filtroTicketsTaquillaBox.classList.remove("hidden");
+      els.tituloTablaDrill.textContent = `Tickets de ${objetivoUsuario.codigo}`;
+      els.theadDrill.innerHTML = `
+        <tr>
+          <th>Ticket</th>
+          <th>Fecha</th>
+          <th>Monto</th>
+          <th>Premio</th>
+          <th>Estado</th>
+          <th>Detalle</th>
+        </tr>
+      `;
+      const modoTicket = els.filtroTicketsTaquillaSelect ? els.filtroTicketsTaquillaSelect.value : "TODOS";
+      const listaTickets = metricas.tickets.filter((tk) => {
+        if (modoTicket === "GANADORES") return !tk.anulada && tk.premio > 0;
+        if (modoTicket === "ANULADOS") return tk.anulada;
+        return true;
+      });
+
+      if (!listaTickets.length) {
+        els.tbodyDrill.innerHTML = `<tr><td colspan="6" class="sub">No hay tickets para el filtro seleccionado.</td></tr>`;
+        return;
+      }
+
+      listaTickets.slice().reverse().forEach((tk) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${tk.ticketId}</strong></td>
+          <td>${tk.fechaSorteo}</td>
+          <td>${tk.monto.toFixed(2)}</td>
+          <td>${tk.premio.toFixed(2)}</td>
+          <td>${tk.anulada ? '<span class="pill-anulado">ANULADO</span>' : (tk.premio > 0 ? '<span class="pill-abierto">GANADOR</span>' : 'VENDIDO')}</td>
+          <td><button class="btn-link" type="button" data-ver-ticket="${tk.ticketId}">Ver</button></td>
+        `;
+        els.tbodyDrill.appendChild(tr);
+      });
+
+      els.tbodyDrill.querySelectorAll("[data-ver-ticket]").forEach((btn) => {
+        btn.addEventListener("click", () => abrirModalDetalleTicket(btn.getAttribute("data-ver-ticket")));
+      });
+      return;
+    }
+
+    let hijos = [];
+    if (objetivoUsuario.tipo === "SUPERADMINISTRATIVO") {
+      hijos = usuarios.filter((u) => u.tipo === "ADMINISTRATIVO");
+      if (!hijos.length) hijos = usuarios.filter((u) => u.tipo === "TAQUILLA");
+    } else if (objetivoUsuario.tipo === "ADMINISTRATIVO") {
+      hijos = usuarios.filter((u) => u.tipo === "SUBADMINISTRATIVO" && u.superior === objetivoUsuario.codigo);
+      if (!hijos.length) hijos = usuarios.filter((u) => u.tipo === "TAQUILLA" && u.superior === objetivoUsuario.codigo);
+    } else if (objetivoUsuario.tipo === "SUBADMINISTRATIVO") {
+      hijos = usuarios.filter((u) => u.tipo === "TAQUILLA" && u.superior === objetivoUsuario.codigo);
+    }
+
+    els.tituloTablaDrill.textContent = `Desglose subordinado (${hijos.length})`;
+    els.theadDrill.innerHTML = `
+      <tr>
+        <th>Código</th>
+        <th>Nombre</th>
+        <th>Rol</th>
+        <th>Comisión %</th>
+        <th>Venta</th>
+        <th>Premios</th>
+        <th>Acción</th>
+      </tr>
+    `;
+
+    if (!hijos.length) {
+      els.tbodyDrill.innerHTML = `<tr><td colspan="7" class="sub">No hay usuarios subordinados en este nivel.</td></tr>`;
+      return;
+    }
+
+    hijos.forEach((h) => {
+      const mHijo = calcularMetricasDeTaquillas(obtenerTaquillasBajoUsuario(h, usuarios), jugadasFiltradas);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${h.codigo}</strong></td>
+        <td>${h.nombre}</td>
+        <td>${rolLabel(h.tipo)}</td>
+        <td>${Number(h.comision || 0).toFixed(1)}%</td>
+        <td>${mHijo.venta.toFixed(2)}</td>
+        <td>${mHijo.premios.toFixed(2)}</td>
+        <td><button class="btn-link" type="button" data-drill-cod="${h.codigo}" data-drill-rol="${h.tipo}">Abrir</button></td>
+      `;
+      els.tbodyDrill.appendChild(tr);
+    });
+
+    els.tbodyDrill.querySelectorAll("[data-drill-cod]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cod = btn.getAttribute("data-drill-cod");
+        const rol = btn.getAttribute("data-drill-rol");
+        if (rol === "ADMINISTRATIVO") drillEstado.adminSel = cod;
+        else if (rol === "SUBADMINISTRATIVO") drillEstado.subSel = cod;
+        else if (rol === "TAQUILLA") drillEstado.taqSel = cod;
+        renderJerarquia();
+      });
+    });
+  }
+
+  function poblarRolesYSuperioresFormulario() {
+    if (!perfilActual) return;
+    const usuarios = cargarUsuarios();
+    const rolesPermitidos = [];
+    if (perfilActual.tipo === "SUPERADMINISTRATIVO") {
+      rolesPermitidos.push("ADMINISTRATIVO", "SUBADMINISTRATIVO", "TAQUILLA");
+    } else if (perfilActual.tipo === "ADMINISTRATIVO") {
+      rolesPermitidos.push("SUBADMINISTRATIVO", "TAQUILLA");
+    } else if (perfilActual.tipo === "SUBADMINISTRATIVO") {
+      rolesPermitidos.push("TAQUILLA");
+    }
+
+    const prevRol = els.nuevoRol.value;
+    els.nuevoRol.innerHTML = "";
+    rolesPermitidos.forEach((r) => {
+      const opt = document.createElement("option");
+      opt.value = r;
+      opt.textContent = rolLabel(r);
+      els.nuevoRol.appendChild(opt);
+    });
+    if (rolesPermitidos.includes(prevRol)) els.nuevoRol.value = prevRol;
+
+    const rolSel = els.nuevoRol.value || rolesPermitidos[0] || "TAQUILLA";
+    const posiblesSuperiores = usuarios.filter((u) => {
+      if (perfilActual.tipo === "SUPERADMINISTRATIVO") {
+        if (rolSel === "ADMINISTRATIVO") return u.tipo === "SUPERADMINISTRATIVO";
+        if (rolSel === "SUBADMINISTRATIVO") return u.tipo === "ADMINISTRATIVO" || u.tipo === "SUPERADMINISTRATIVO";
+        return u.tipo === "SUBADMINISTRATIVO" || u.tipo === "ADMINISTRATIVO" || u.tipo === "SUPERADMINISTRATIVO";
+      }
+      if (perfilActual.tipo === "ADMINISTRATIVO") {
+        if (rolSel === "SUBADMINISTRATIVO") return u.codigo === perfilActual.codigo;
+        return u.codigo === perfilActual.codigo || (u.tipo === "SUBADMINISTRATIVO" && u.superior === perfilActual.codigo);
+      }
+      return u.codigo === perfilActual.codigo;
+    });
+
+    const prevSup = els.nuevoSuperior.value;
+    els.nuevoSuperior.innerHTML = "";
+    posiblesSuperiores.forEach((s) => {
+      const opt = document.createElement("option");
+      opt.value = s.codigo;
+      opt.textContent = `${s.codigo} (${s.nombre})`;
+      els.nuevoSuperior.appendChild(opt);
+    });
+    if (posiblesSuperiores.some((s) => s.codigo === prevSup)) {
+      els.nuevoSuperior.value = prevSup;
+    } else if (posiblesSuperiores.length) {
+      els.nuevoSuperior.value = posiblesSuperiores[0].codigo;
     }
   }
 
   function actualizarFormularioUsuarioSegunRol() {
-    if (!perfilActual) return;
-    const rolDestino = els.nuevoRol.value;
-    const esTaquilla = rolDestino === "TAQUILLA";
-    els.labelParticipaUsuario.textContent = esTaquilla
-      ? "Participa en utilidad / pérdida (%) (0 en taquilla)"
-      : "Participa en utilidad / pérdida (%)";
-    if (esTaquilla) {
-      els.nuevaParticipa.value = "0";
-      els.nuevaParticipa.disabled = true;
-    } else {
-      els.nuevaParticipa.disabled = false;
-      if (els.nuevaParticipa.value === "") els.nuevaParticipa.value = "0";
+    poblarRolesYSuperioresFormulario();
+    const rolSel = els.nuevoRol.value;
+    const esTaq = rolSel === "TAQUILLA";
+    els.nuevaParticipa.disabled = esTaq;
+    if (esTaq) els.nuevaParticipa.value = "0";
+    const topeSup = obtenerTopeComisionJerarquica(els.nuevoSuperior.value, rolSel);
+    els.nuevaComision.max = String(topeSup);
+    if (!codigoEditando && Number(els.nuevaComision.value) > topeSup) {
+      els.nuevaComision.value = String(topeSup);
     }
-    actualizarOpcionesSuperior();
   }
 
   function resetearFormularioUsuario() {
     codigoEditando = null;
     els.tituloCrearUsuario.textContent = "Crear Usuario";
-    els.subCrearUsuario.textContent = "Crea un usuario dentro de tu alcance jerárquico.";
     els.nuevoCodigo.disabled = false;
     els.nuevoCodigo.value = "";
     els.nuevoNombre.value = "";
     els.nuevaClave.value = "";
-    els.nuevaComision.value = "5";
     els.nuevaParticipa.value = "0";
     els.nuevoLimite.value = "500";
     els.btnCrearUsuario.textContent = "Guardar Usuario";
@@ -1749,109 +2168,71 @@
     actualizarFormularioUsuarioSegunRol();
   }
 
-  function iniciarEdicionUsuario(codigo) {
-    if (!perfilActual) return;
-    const usuarios = cargarUsuarios();
-    const u = usuarioPorCodigo(codigo, usuarios);
+  function cargarUsuarioParaEditar(codigo) {
+    const u = usuarioPorCodigo(codigo);
     if (!u) return;
-    if (perfilActual.tipo !== "SUPERADMINISTRATIVO") {
-      const permitidos = new Set(descendientesDe(perfilActual.codigo, usuarios).map((x) => x.codigo));
-      if (!permitidos.has(u.codigo)) {
-        els.msgUsuario.textContent = "No tienes permiso para editar este usuario.";
-        return;
-      }
-    }
     codigoEditando = u.codigo;
-    els.tituloCrearUsuario.textContent = `Editando Usuario: ${u.codigo}`;
-    els.subCrearUsuario.textContent = "Modifica datos, jerarquía, comisión, participación o límite.";
+    els.tituloCrearUsuario.textContent = `Editando Usuario ${u.codigo}`;
     els.nuevoCodigo.value = u.codigo;
     els.nuevoCodigo.disabled = true;
     els.nuevoNombre.value = u.nombre;
-    const roles = rolesPermitidosParaCrear(perfilActual);
-    if (!roles.includes(u.tipo)) roles.unshift(u.tipo);
-    els.nuevoRol.innerHTML = "";
-    roles.forEach((r) => {
-      const opt = document.createElement("option");
-      opt.value = r;
-      opt.textContent = rolLabel(r);
-      els.nuevoRol.appendChild(opt);
-    });
-    els.nuevoRol.value = u.tipo;
-    els.nuevaParticipa.value = String(u.participa ?? 0);
     actualizarFormularioUsuarioSegunRol();
-    if (u.superior && u.superior !== "-") els.nuevoSuperior.value = u.superior;
-    els.nuevaClave.value = u.clave;
+    els.nuevoRol.value = u.tipo;
+    els.nuevoSuperior.value = u.superior || "-";
+    els.nuevaClave.value = u.clave || "";
     els.nuevaComision.value = String(u.comision ?? 0);
+    els.nuevaParticipa.value = String(u.participa ?? 0);
     els.nuevoLimite.value = String(u.limite ?? 500);
     els.btnCrearUsuario.textContent = "Actualizar Usuario";
     els.btnCancelarEdicionUsuario.classList.remove("hidden");
-    els.msgUsuario.textContent = "";
-    els.nuevoNombre.focus();
   }
 
-  function sincronizarFiltrosCascadaUsuarios(listaBase, usuarios) {
-    if (!perfilActual || !els.cascadaUsuariosBar) return;
-    const esSuper = perfilActual.tipo === "SUPERADMINISTRATIVO";
-    const esAdmin = perfilActual.tipo === "ADMINISTRATIVO";
-    const esSub = perfilActual.tipo === "SUBADMINISTRATIVO";
+  function poblarFiltrosCascadaUsuarios(usuarios) {
+    if (!els.filtroAdminCascadaSelect || !els.filtroSubCascadaSelect || !els.filtroTaqCascadaSelect) return;
+    const admins = usuarios.filter((u) => u.tipo === "ADMINISTRATIVO");
+    const prevAdmin = els.filtroAdminCascadaSelect.value || "TODOS";
+    els.filtroAdminCascadaSelect.innerHTML = '<option value="TODOS">Todos</option>';
+    admins.forEach((a) => {
+      const opt = document.createElement("option");
+      opt.value = a.codigo;
+      opt.textContent = `${a.codigo} - ${a.nombre}`;
+      els.filtroAdminCascadaSelect.appendChild(opt);
+    });
+    els.filtroAdminCascadaSelect.value = admins.some((a) => a.codigo === prevAdmin) ? prevAdmin : "TODOS";
 
-    els.lblFiltroAdminCascada.classList.toggle("hidden", !esSuper);
-    els.lblFiltroSubCascada.classList.toggle("hidden", !(esSuper || esAdmin));
-    els.lblFiltroTaqCascada.classList.toggle("hidden", !(esSuper || esAdmin || esSub));
-
-    if (esSuper) {
-      const admins = usuarios.filter((u) => u.tipo === "ADMINISTRATIVO");
-      const prevAdmin = els.filtroAdminCascadaSelect.value || "TODOS";
-      els.filtroAdminCascadaSelect.innerHTML = '<option value="TODOS">Todos</option>';
-      admins.forEach((a) => {
-        const opt = document.createElement("option");
-        opt.value = a.codigo;
-        opt.textContent = `${a.codigo} - ${a.nombre}`;
-        els.filtroAdminCascadaSelect.appendChild(opt);
-      });
-      els.filtroAdminCascadaSelect.value = admins.some((a) => a.codigo === prevAdmin) ? prevAdmin : "TODOS";
-    }
-
-    const adminFiltro = esSuper ? els.filtroAdminCascadaSelect.value : (esAdmin ? perfilActual.codigo : "TODOS");
-    let subsCandidatos = usuarios.filter((u) => u.tipo === "SUBADMINISTRATIVO");
-    if (adminFiltro && adminFiltro !== "TODOS") {
-      const descAdmin = new Set(descendientesDe(adminFiltro, usuarios).map((d) => d.codigo));
-      subsCandidatos = subsCandidatos.filter((s) => descAdmin.has(s.codigo));
-    } else if (!esSuper && !esAdmin) {
-      subsCandidatos = [];
-    }
-
+    const subs = usuarios.filter((u) => {
+      if (u.tipo !== "SUBADMINISTRATIVO") return false;
+      if (els.filtroAdminCascadaSelect.value !== "TODOS" && u.superior !== els.filtroAdminCascadaSelect.value) return false;
+      return true;
+    });
     const prevSub = els.filtroSubCascadaSelect.value || "TODOS";
     els.filtroSubCascadaSelect.innerHTML = '<option value="TODOS">Todos</option>';
-    subsCandidatos.forEach((s) => {
+    subs.forEach((s) => {
       const opt = document.createElement("option");
       opt.value = s.codigo;
       opt.textContent = `${s.codigo} - ${s.nombre}`;
       els.filtroSubCascadaSelect.appendChild(opt);
     });
-    els.filtroSubCascadaSelect.value = subsCandidatos.some((s) => s.codigo === prevSub) ? prevSub : "TODOS";
+    els.filtroSubCascadaSelect.value = subs.some((s) => s.codigo === prevSub) ? prevSub : "TODOS";
 
-    const subFiltro = esSub ? perfilActual.codigo : els.filtroSubCascadaSelect.value;
-    let taqsCandidatas = usuarios.filter((u) => u.tipo === "TAQUILLA");
-    if (subFiltro && subFiltro !== "TODOS") {
-      const descSub = new Set(descendientesDe(subFiltro, usuarios).map((d) => d.codigo));
-      taqsCandidatas = taqsCandidatas.filter((t) => descSub.has(t.codigo));
-    } else if (adminFiltro && adminFiltro !== "TODOS") {
-      const descAdmin = new Set(descendientesDe(adminFiltro, usuarios).map((d) => d.codigo));
-      taqsCandidatas = taqsCandidatas.filter((t) => descAdmin.has(t.codigo));
-    } else if (!esSuper && !esAdmin && !esSub) {
-      taqsCandidatas = listaBase.filter((u) => u.tipo === "TAQUILLA");
-    }
-
+    const taqs = usuarios.filter((u) => {
+      if (u.tipo !== "TAQUILLA") return false;
+      if (els.filtroSubCascadaSelect.value !== "TODOS") return u.superior === els.filtroSubCascadaSelect.value;
+      if (els.filtroAdminCascadaSelect.value !== "TODOS") {
+        const subCods = subs.map((x) => x.codigo);
+        return u.superior === els.filtroAdminCascadaSelect.value || subCods.includes(u.superior);
+      }
+      return true;
+    });
     const prevTaq = els.filtroTaqCascadaSelect.value || "TODOS";
     els.filtroTaqCascadaSelect.innerHTML = '<option value="TODOS">Todas</option>';
-    taqsCandidatas.forEach((t) => {
+    taqs.forEach((t) => {
       const opt = document.createElement("option");
       opt.value = t.codigo;
       opt.textContent = `${t.codigo} - ${t.nombre}`;
       els.filtroTaqCascadaSelect.appendChild(opt);
     });
-    els.filtroTaqCascadaSelect.value = taqsCandidatas.some((t) => t.codigo === prevTaq) ? prevTaq : "TODOS";
+    els.filtroTaqCascadaSelect.value = taqs.some((t) => t.codigo === prevTaq) ? prevTaq : "TODOS";
   }
 
   function renderUsuariosYTopes() {
@@ -1862,583 +2243,163 @@
     els.cardTopesGlobales.classList.toggle("hidden", !esSuper);
 
     if (esSuper) {
-      els.nombreBancaInput.value = topes.nombreBanca;
-      els.maxComisionInput.value = topes.maxComision;
-      els.maxParticipaInput.value = topes.maxParticipa;
-      els.maxLimiteApuestaInput.value = topes.maxLimiteApuesta;
-      els.cupoMinAnimalInput.value = topes.cupoMinAnimal;
-      els.cupoMaxAnimalInput.value = topes.cupoMaxAnimal;
-      els.minutosAnularInput.value = topes.minutosAnular;
-      els.multiplicadorGlobalInput.value = topes.multiplicadorGlobal;
+      els.nombreBancaInput.value = topes.nombreBanca || "APUESTA VZLA";
+      els.maxComisionInput.value = String(topes.comisionSuperadmin ?? topes.maxComision ?? 16);
+      els.maxParticipaInput.value = String(topes.maxParticipa ?? 100);
+      els.maxLimiteApuestaInput.value = String(topes.maxLimiteApuesta ?? 10000);
+      els.cupoMinAnimalInput.value = String(topes.cupoMinAnimal ?? 50);
+      els.cupoMaxAnimalInput.value = String(topes.cupoMaxAnimal ?? 10000);
+      els.minutosAnularInput.value = String(topes.minutosAnular ?? 5);
+      els.multiplicadorGlobalInput.value = String(topes.multiplicadorGlobal ?? 30);
     }
+    sincronizarCamposPieTicket();
+    poblarFiltrosCascadaUsuarios(usuarios);
 
-    const roles = rolesPermitidosParaCrear(perfilActual);
-    const rolPrev = els.nuevoRol.value;
-    els.nuevoRol.innerHTML = "";
-    roles.forEach((r) => {
-      const opt = document.createElement("option");
-      opt.value = r;
-      opt.textContent = rolLabel(r);
-      els.nuevoRol.appendChild(opt);
+    const taqsAlcanceCods = new Set(obtenerTaquillasBajoUsuario(perfilActual, usuarios).map((t) => t.codigo));
+    const listaVisible = usuarios.filter((u) => {
+      if (u.codigo === perfilActual.codigo) return true;
+      if (esSuper) {
+        if (els.filtroTaqCascadaSelect && els.filtroTaqCascadaSelect.value !== "TODOS") {
+          return u.codigo === els.filtroTaqCascadaSelect.value;
+        }
+        if (els.filtroSubCascadaSelect && els.filtroSubCascadaSelect.value !== "TODOS") {
+          return u.codigo === els.filtroSubCascadaSelect.value || u.superior === els.filtroSubCascadaSelect.value;
+        }
+        if (els.filtroAdminCascadaSelect && els.filtroAdminCascadaSelect.value !== "TODOS") {
+          const adm = els.filtroAdminCascadaSelect.value;
+          const subCods = usuarios.filter((x) => x.tipo === "SUBADMINISTRATIVO" && x.superior === adm).map((x) => x.codigo);
+          return u.codigo === adm || u.superior === adm || subCods.includes(u.superior);
+        }
+        return true;
+      }
+      return u.superior === perfilActual.codigo || taqsAlcanceCods.has(u.codigo);
     });
-    if (roles.includes(rolPrev)) els.nuevoRol.value = rolPrev;
-    actualizarFormularioUsuarioSegunRol();
-
-    let listaVisible = [];
-    if (esSuper) listaVisible = usuarios.filter((u) => u.codigo !== perfilActual.codigo);
-    else if (esAdminNivel(perfilActual.tipo)) listaVisible = descendientesDe(perfilActual.codigo, usuarios);
-    else listaVisible = [perfilActual];
-
-    sincronizarFiltrosCascadaUsuarios(listaVisible, usuarios);
-
-    const selAdmin = esSuper ? (els.filtroAdminCascadaSelect.value || "TODOS") : "TODOS";
-    const selSub = (esSuper || perfilActual.tipo === "ADMINISTRATIVO") ? (els.filtroSubCascadaSelect.value || "TODOS") : "TODOS";
-    const selTaq = els.filtroTaqCascadaSelect.value || "TODOS";
-
-    if (selTaq !== "TODOS") {
-      const cadenaTaq = new Set([selTaq, ...ascendientesDe(selTaq, usuarios).map((a) => a.codigo)]);
-      listaVisible = listaVisible.filter((u) => cadenaTaq.has(u.codigo) && u.codigo !== perfilActual.codigo);
-    } else if (selSub !== "TODOS") {
-      const ramaSub = new Set([selSub, ...descendientesDe(selSub, usuarios).map((d) => d.codigo)]);
-      listaVisible = listaVisible.filter((u) => ramaSub.has(u.codigo));
-    } else if (selAdmin !== "TODOS") {
-      const ramaAdmin = new Set([selAdmin, ...descendientesDe(selAdmin, usuarios).map((d) => d.codigo)]);
-      listaVisible = listaVisible.filter((u) => ramaAdmin.has(u.codigo));
-    }
 
     els.tbodyUsuarios.innerHTML = "";
-    if (!listaVisible.length) {
-      els.tbodyUsuarios.innerHTML = '<tr><td colspan="9" style="color:var(--muted);">No hay usuarios subordinados en tu alcance.</td></tr>';
-      return;
-    }
-
     listaVisible.forEach((u) => {
       const tr = document.createElement("tr");
-      const puedeEditar = esSuper || (esAdminNivel(perfilActual.tipo) && u.codigo !== perfilActual.codigo);
+      const puedeEditar = esSuper || u.superior === perfilActual.codigo;
       tr.innerHTML = `
         <td><strong>${u.codigo}</strong></td>
         <td>${u.nombre}</td>
         <td>${rolLabel(u.tipo)}</td>
         <td>${u.superior || "-"}</td>
-        <td>${Number(u.comision || 0).toFixed(2)}%</td>
-        <td>${u.tipo === "TAQUILLA" ? "0.00%" : `${Number(u.participa || 0).toFixed(2)}%`}</td>
+        <td>${Number(u.comision || 0).toFixed(1)}%</td>
+        <td>${Number(u.participa || 0).toFixed(1)}%</td>
         <td>${Number(u.limite || 0).toFixed(2)}</td>
-        <td><span class="${u.estado === "ACTIVO" ? "pill-abierto" : "pill-cerrado"}">${u.estado}</span></td>
-        <td>${puedeEditar ? `<button class="btn-link" type="button" data-edit-user="${u.codigo}">Editar</button>` : "-"}</td>
+        <td>${u.estado || "ACTIVO"}</td>
+        <td>
+          ${puedeEditar ? `<button class="btn-link" type="button" data-edit-user="${u.codigo}">Editar</button>` : "-"}
+          ${puedeEditar && u.codigo !== perfilActual.codigo ? `<button class="btn-secondary btn-small" style="margin-top:0; padding:4px 8px; font-size:0.76rem;" type="button" data-toggle-user="${u.codigo}">${(u.estado || "ACTIVO") === "ACTIVO" ? "Suspender" : "Activar"}</button>` : ""}
+        </td>
       `;
       els.tbodyUsuarios.appendChild(tr);
     });
 
     els.tbodyUsuarios.querySelectorAll("[data-edit-user]").forEach((btn) => {
-      btn.addEventListener("click", () => iniciarEdicionUsuario(btn.getAttribute("data-edit-user")));
-    });
-  }
-
-  function calcularFinancieroJugada(j, usuariosMap, topes, entidadRef = null) {
-    const monto = Number(j.monto || 0);
-    const premio = j.anulada ? 0 : Number(j.premio || 0);
-    const taq = usuariosMap[j.taquilla];
-    const comTaqPct = taq ? Number(taq.comision || 0) : 0;
-    const comisionTaquilla = j.anulada ? 0 : (monto * comTaqPct) / 100;
-
-    let pctNivel = comTaqPct;
-    if (entidadRef) {
-      pctNivel = Number(entidadRef.comision || 0);
-    } else if (perfilActual && perfilActual.tipo !== "SUPERADMINISTRATIVO") {
-      pctNivel = Number(perfilActual.comision || 0);
-    }
-
-    const comisionNivel = j.anulada ? 0 : (monto * pctNivel) / 100;
-    const balanceNivel = j.anulada ? 0 : (monto - comisionNivel - premio);
-
-    return {
-      monto,
-      premio,
-      comisionTaquilla,
-      comisionNivel,
-      utilidadNetaBase: balanceNivel,
-      netoBanca: balanceNivel,
-      multiplicadorUsado: Number(j.multiplicador || topes.multiplicadorGlobal || 30)
-    };
-  }
-
-  function jugadaCumpleRangoFecha(j) {
-    const fechaJ = String(j.fechaSorteo || (j.fechaHora ? String(j.fechaHora).slice(0, 10) : "")).trim();
-    if (!fechaJ) return true;
-    if (filtroFechaEstado.desde && fechaJ < filtroFechaEstado.desde) return false;
-    if (filtroFechaEstado.hasta && fechaJ > filtroFechaEstado.hasta) return false;
-    return true;
-  }
-
-  function agruparTickets(jugadas, usuariosMap, topes, entidadRef = null) {
-    const mapa = new Map();
-    jugadas.forEach((j) => {
-      if (!jugadaCumpleRangoFecha(j)) return;
-      const tid = j.ticketId || j.id;
-      const fin = calcularFinancieroJugada(j, usuariosMap, topes, entidadRef);
-      if (!mapa.has(tid)) {
-        mapa.set(tid, {
-          ticketId: tid,
-          taquilla: j.taquilla,
-          fechaHora: j.fechaHora,
-          fechaSorteo: j.fechaSorteo || (j.fechaHora ? String(j.fechaHora).slice(0, 10) : hoyIso()),
-          anulada: Boolean(j.anulada),
-          anuladaEn: j.anuladaEn || null,
-          monto: 0,
-          premio: 0,
-          comisionTaquilla: 0,
-          comisionNivel: 0,
-          utilidadNetaBase: 0,
-          netoBanca: 0,
-          jugadas: []
-        });
-      }
-      const t = mapa.get(tid);
-      if (j.anulada) {
-        t.anulada = true;
-        if (j.anuladaEn) t.anuladaEn = j.anuladaEn;
-      }
-      t.monto += fin.monto;
-      t.premio += fin.premio;
-      t.comisionTaquilla += fin.comisionTaquilla;
-      t.comisionNivel += fin.comisionNivel;
-      t.utilidadNetaBase += fin.utilidadNetaBase;
-      t.netoBanca += fin.netoBanca;
-      t.jugadas.push(j);
-    });
-    return Array.from(mapa.values()).sort((a, b) => String(b.fechaHora || "").localeCompare(String(a.fechaHora || "")));
-  }
-
-  function resumirMetricas(jugadas, usuariosMap, topes, entidadRef = null) {
-    let ventaBruta = 0;
-    let comisiones = 0;
-    let premios = 0;
-    let utilidadNeta = 0;
-    let totalJugadas = 0;
-    const ticketsSet = new Set();
-
-    jugadas.forEach((j) => {
-      if (!jugadaCumpleRangoFecha(j)) return;
-      totalJugadas += 1;
-      if (j.ticketId) ticketsSet.add(j.ticketId);
-      const fin = calcularFinancieroJugada(j, usuariosMap, topes, entidadRef);
-      if (!j.anulada) {
-        ventaBruta += fin.monto;
-        comisiones += fin.comisionNivel;
-        premios += fin.premio;
-        utilidadNeta += fin.netoBanca;
-      }
+      btn.addEventListener("click", () => cargarUsuarioParaEditar(btn.getAttribute("data-edit-user")));
     });
 
-    return {
-      ventaBruta,
-      comisiones,
-      premios,
-      utilidadNeta,
-      totalJugadas,
-      totalTickets: ticketsSet.size
-    };
-  }
-
-  function renderTarjetasResumen(m, esVistaTaquillaFinal = false) {
-    const labelCuarto = esVistaTaquillaFinal ? "Balance Taquilla (Venta - Com. - Prem.)" : "Utilidad Neta";
-    const valorCuarto = esVistaTaquillaFinal ? (m.ventaBruta - m.comisiones - m.premios) : m.utilidadNeta;
-    els.resumenNivelGrid.innerHTML = `
-      <div class="card saldo-card-venta" style="margin-bottom:0;">
-        <div class="sub" style="margin:0 0 4px;">Venta Bruta</div>
-        <div class="saldo-val-venta" style="font-size:1.3rem; font-weight:800;">${m.ventaBruta.toFixed(2)}</div>
-        <div class="sub" style="margin:4px 0 0; font-size:0.76rem;">Tickets: ${m.totalTickets} · Jugadas: ${m.totalJugadas}</div>
-      </div>
-      <div class="card saldo-card-com" style="margin-bottom:0;">
-        <div class="sub" style="margin:0 0 4px;">Comisiones</div>
-        <div class="saldo-val-com" style="font-size:1.3rem; font-weight:800;">${m.comisiones.toFixed(2)}</div>
-      </div>
-      <div class="card saldo-card-prem" style="margin-bottom:0;">
-        <div class="sub" style="margin:0 0 4px;">Premios Pagados</div>
-        <div class="saldo-val-prem" style="font-size:1.3rem; font-weight:800;">${m.premios.toFixed(2)}</div>
-      </div>
-      <div class="card saldo-card-final" style="margin-bottom:0;">
-        <div class="sub" style="margin:0 0 4px;">${labelCuarto}</div>
-        <div class="saldo-val-final" style="font-size:1.3rem; font-weight:800;">${valorCuarto.toFixed(2)}</div>
-      </div>
-    `;
-  }
-
-  function puedeAnularTicket(ticket, topes) {
-    if (!ticket || ticket.anulada) return { ok: false, motivo: "El ticket ya está anulado." };
-    const tienePremio = (ticket.jugadas || []).some((j) => Number(j.premio || 0) > 0);
-    if (tienePremio) return { ok: false, motivo: "No se puede anular un ticket con jugada premiada." };
-    const minutosLimite = Number(topes.minutosAnular || 5);
-    const creada = new Date(ticket.fechaHora).getTime();
-    if (!Number.isFinite(creada)) return { ok: true, motivo: "" };
-    const transcurridosMin = (Date.now() - creada) / 60000;
-    if (transcurridosMin > minutosLimite) {
-      return { ok: false, motivo: `Superó el límite de ${minutosLimite} min para anular.` };
-    }
-    return { ok: true, motivo: "" };
-  }
-
-  function anularTicketPorId(ticketId) {
-    if (!perfilActual || !ticketId) return;
-    const topes = cargarTopes();
-    const jugadas = cargarJugadas();
-    const delTicket = jugadas.filter((j) => (j.ticketId || j.id) === ticketId);
-    if (!delTicket.length) return;
-    const first = delTicket[0];
-    const ticketResumen = {
-      ticketId,
-      fechaHora: first.fechaHora,
-      anulada: delTicket.some((x) => x.anulada),
-      jugadas: delTicket
-    };
-    const check = puedeAnularTicket(ticketResumen, topes);
-    if (!check.ok) {
-      alert(check.motivo);
-      return;
-    }
-    if (!confirm(`¿Seguro que deseas anular el ticket ${ticketId}?`)) return;
-    const ahoraIso = new Date().toISOString();
-    const actualizadas = jugadas.map((j) => {
-      if ((j.ticketId || j.id) === ticketId) {
-        return { ...j, anulada: true, anuladaEn: ahoraIso, anuladaPor: perfilActual.codigo };
-      }
-      return j;
-    });
-    guardarJugadas(actualizadas);
-    cerrarModalDetalleTicket();
-    renderJerarquia();
-    if (perfilActual.tipo === "TAQUILLA") {
-      renderPosMeta();
-    }
-  }
-
-  function abrirModalDetalleTicket(ticketId) {
-    const jugadas = cargarJugadas().filter((j) => (j.ticketId || j.id) === ticketId);
-    if (!jugadas.length) return;
-    const topes = cargarTopes();
-    const first = jugadas[0];
-    const anulada = jugadas.some((j) => j.anulada);
-    els.tituloDetalleTicket.textContent = `Ticket ${ticketId} · Taquilla ${first.taquilla} · ${formatoFechaHora(first.fechaHora)}`;
-
-    const checkAnular = puedeAnularTicket({ ticketId, fechaHora: first.fechaHora, anulada, jugadas }, topes);
-    if (anulada) {
-      els.accionesModalTicket.innerHTML = '<span class="pill-anulado">ANULADO</span>';
-    } else if (checkAnular.ok) {
-      els.accionesModalTicket.innerHTML = `<button id="btnAnularTicketModal" class="btn-danger" type="button">Anular Ticket</button>`;
-      const btnA = document.getElementById("btnAnularTicketModal");
-      if (btnA) btnA.addEventListener("click", () => anularTicketPorId(ticketId));
-    } else {
-      els.accionesModalTicket.innerHTML = `<span class="sub" style="margin:0; font-size:0.76rem;">${checkAnular.motivo}</span>`;
-    }
-
-    els.tbodyDetalleTicket.innerHTML = "";
-    jugadas.forEach((j) => {
-      const esGan = !j.anulada && Number(j.premio || 0) > 0;
-      const tr = document.createElement("tr");
-      if (esGan) tr.classList.add("jugada-ganadora-fila");
-      const labelJug = j.modalidad === "TRIPLETA"
-        ? `Tripleta ${j.tripletaDisplay || j.animalCodigo}`
-        : etiquetaFigura(j.animalCodigo);
-      tr.innerHTML = `
-        <td>${j.modalidad || "ANIMALITO"}</td>
-        <td>${j.sorteoNombre} (${formatoHoraCorta12(j.sorteoHora)})</td>
-        <td class="${esGan ? "jugada-ganadora-texto" : ""}">${labelJug}</td>
-        <td>${Number(j.monto || 0).toFixed(2)}</td>
-        <td class="${esGan ? "jugada-ganadora-texto" : ""}">${j.anulada ? "0.00 (Anulado)" : Number(j.premio || 0).toFixed(2)}</td>
-      `;
-      els.tbodyDetalleTicket.appendChild(tr);
-    });
-
-    els.cardDetalleTicket.classList.remove("hidden");
-  }
-
-  function cerrarModalDetalleTicket() {
-    els.cardDetalleTicket.classList.add("hidden");
-  }
-
-  function renderJerarquia() {
-    if (!perfilActual) return;
-    const usuarios = cargarUsuarios();
-    const usuariosMap = Object.fromEntries(usuarios.map((u) => [u.codigo, u]));
-    const jugadas = cargarJugadas();
-    const topes = cargarTopes();
-    const tipo = perfilActual.tipo;
-
-    if (tipo === "ADMINISTRATIVO" && !drillEstado.adminSel) drillEstado.adminSel = perfilActual.codigo;
-    if (tipo === "SUBADMINISTRATIVO") {
-      const sup = usuarioPorCodigo(perfilActual.superior, usuarios);
-      if (sup && sup.tipo === "ADMINISTRATIVO") drillEstado.adminSel = sup.codigo;
-      drillEstado.subSel = perfilActual.codigo;
-    }
-    if (tipo === "TAQUILLA") {
-      const asc = ascendientesDe(perfilActual.codigo, usuarios);
-      const sub = asc.find((x) => x.tipo === "SUBADMINISTRATIVO");
-      const adm = asc.find((x) => x.tipo === "ADMINISTRATIVO");
-      if (adm) drillEstado.adminSel = adm.codigo;
-      if (sub) drillEstado.subSel = sub.codigo;
-      drillEstado.taqSel = perfilActual.codigo;
-    }
-
-    const rutaPartes = [];
-    if (tipo === "SUPERADMINISTRATIVO") {
-      rutaPartes.push(`<button class="btn-link" type="button" data-drill-reset="ALL">Banca (${topes.nombreBanca})</button>`);
-      if (drillEstado.adminSel) {
-        rutaPartes.push(`<span>/</span><button class="btn-link" type="button" data-drill-reset="ADMIN">${drillEstado.adminSel}</button>`);
-      }
-      if (drillEstado.subSel) {
-        rutaPartes.push(`<span>/</span><button class="btn-link" type="button" data-drill-reset="SUB">${drillEstado.subSel}</button>`);
-      }
-      if (drillEstado.taqSel) {
-        rutaPartes.push(`<span>/</span><strong>${drillEstado.taqSel}</strong>`);
-      }
-    } else if (tipo === "ADMINISTRATIVO") {
-      rutaPartes.push(`<button class="btn-link" type="button" data-drill-reset="ADMIN">${perfilActual.codigo}</button>`);
-      if (drillEstado.subSel) {
-        rutaPartes.push(`<span>/</span><button class="btn-link" type="button" data-drill-reset="SUB">${drillEstado.subSel}</button>`);
-      }
-      if (drillEstado.taqSel) {
-        rutaPartes.push(`<span>/</span><strong>${drillEstado.taqSel}</strong>`);
-      }
-    } else if (tipo === "SUBADMINISTRATIVO") {
-      rutaPartes.push(`<button class="btn-link" type="button" data-drill-reset="SUB">${perfilActual.codigo}</button>`);
-      if (drillEstado.taqSel) {
-        rutaPartes.push(`<span>/</span><strong>${drillEstado.taqSel}</strong>`);
-      }
-    } else {
-      rutaPartes.push(`<strong>Taquilla ${perfilActual.codigo}</strong>`);
-    }
-    els.rutaDrill.innerHTML = rutaPartes.join(" ");
-
-    els.rutaDrill.querySelectorAll("[data-drill-reset]").forEach((btn) => {
+    els.tbodyUsuarios.querySelectorAll("[data-toggle-user]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-drill-reset");
-        if (target === "ALL") {
-          drillEstado = { adminSel: null, subSel: null, taqSel: null, ticketSel: null };
-        } else if (target === "ADMIN") {
-          drillEstado.subSel = null;
-          drillEstado.taqSel = null;
-        } else if (target === "SUB") {
-          drillEstado.taqSel = null;
+        const cod = btn.getAttribute("data-toggle-user");
+        const act = cargarUsuarios().map((x) => (x.codigo === cod ? { ...x, estado: (x.estado || "ACTIVO") === "ACTIVO" ? "INACTIVO" : "ACTIVO" } : x));
+        guardarUsuarios(act);
+        renderUsuariosYTopes();
+      });
+    });
+
+    actualizarFormularioUsuarioSegunRol();
+  }
+
+  function renderEditorFigurasBorrador() {
+    if (!els.editorFigurasLista) return;
+    if (!Array.isArray(figurasBorradorSorteo)) figurasBorradorSorteo = [];
+    if (els.cantidadFigurasSorteoLbl) {
+      els.cantidadFigurasSorteoLbl.textContent = String(figurasBorradorSorteo.length);
+    }
+    if (els.cantidadFigurasObjetivoInput) {
+      els.cantidadFigurasObjetivoInput.value = String(Math.max(1, figurasBorradorSorteo.length));
+    }
+
+    const codigosNorm = figurasBorradorSorteo
+      .map((f) => String(f.codigo || "").trim().toUpperCase())
+      .filter(Boolean);
+    const repetidos = Array.from(new Set(codigosNorm.filter((c, i) => codigosNorm.indexOf(c) !== i)));
+    if (els.avisoRepetidosFiguras) {
+      els.avisoRepetidosFiguras.textContent = repetidos.length
+        ? `Atención: dígitos repetidos detectados (${repetidos.join(", ")}).`
+        : "";
+    }
+
+    els.editorFigurasLista.innerHTML = "";
+    figurasBorradorSorteo.forEach((fig, idx) => {
+      const fila = document.createElement("div");
+      fila.className = "editor-figura-fila";
+      fila.innerHTML = `
+        <input type="text" value="${String(fig.codigo ?? "").replace(/"/g, """)}" placeholder="Dígito" data-fig-cod="${idx}" />
+        <input type="text" value="${String(fig.nombre ?? "").replace(/"/g, """)}" placeholder="Nombre figura" data-fig-nom="${idx}" />
+        <button type="button" class="btn-danger" data-fig-del="${idx}">X</button>
+      `;
+      els.editorFigurasLista.appendChild(fila);
+    });
+
+    els.editorFigurasLista.querySelectorAll("[data-fig-cod]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const idx = Number(inp.getAttribute("data-fig-cod"));
+        if (figurasBorradorSorteo[idx]) {
+          figurasBorradorSorteo[idx].codigo = String(inp.value || "").toUpperCase();
+          const todos = figurasBorradorSorteo.map((f) => String(f.codigo || "").trim().toUpperCase()).filter(Boolean);
+          const rep = Array.from(new Set(todos.filter((c, i) => todos.indexOf(c) !== i)));
+          if (els.avisoRepetidosFiguras) {
+            els.avisoRepetidosFiguras.textContent = rep.length ? `Atención: dígitos repetidos detectados (${rep.join(", ")}).` : "";
+          }
         }
-        renderJerarquia();
       });
     });
 
-    let alcanceTaquillas = [];
-    let nivelVista = "BANCA";
-    let entidadActualRef = null;
-    if (drillEstado.taqSel) {
-      alcanceTaquillas = [drillEstado.taqSel];
-      nivelVista = "TAQUILLA";
-      entidadActualRef = usuarioPorCodigo(drillEstado.taqSel, usuarios);
-    } else if (drillEstado.subSel) {
-      alcanceTaquillas = taquillasEnAlcance(usuarioPorCodigo(drillEstado.subSel, usuarios), usuarios).map((t) => t.codigo);
-      nivelVista = "SUBADMIN";
-      entidadActualRef = usuarioPorCodigo(drillEstado.subSel, usuarios);
-    } else if (drillEstado.adminSel) {
-      alcanceTaquillas = taquillasEnAlcance(usuarioPorCodigo(drillEstado.adminSel, usuarios), usuarios).map((t) => t.codigo);
-      nivelVista = "ADMIN";
-      entidadActualRef = usuarioPorCodigo(drillEstado.adminSel, usuarios);
-    } else {
-      alcanceTaquillas = taquillasEnAlcance(perfilActual, usuarios).map((t) => t.codigo);
-      nivelVista = tipo === "TAQUILLA" ? "TAQUILLA" : "BANCA";
-      entidadActualRef = perfilActual;
-    }
-
-    const setAlcance = new Set(alcanceTaquillas);
-    const jugadasAlcance = jugadas.filter((j) => setAlcance.has(j.taquilla));
-    const resumen = resumirMetricas(jugadasAlcance, usuariosMap, topes, entidadActualRef);
-    els.tituloNivelActual.textContent = nivelVista === "TAQUILLA"
-      ? `Resumen Taquilla ${drillEstado.taqSel}`
-      : nivelVista === "SUBADMIN"
-        ? `Resumen Subadministrador ${drillEstado.subSel}`
-        : nivelVista === "ADMIN"
-          ? `Resumen Administrativo ${drillEstado.adminSel}`
-          : "Resumen General de Banca";
-
-    renderTarjetasResumen(resumen, nivelVista === "TAQUILLA");
-    els.filtroTicketsTaquillaBox.classList.toggle("hidden", nivelVista !== "TAQUILLA");
-
-    els.theadDrill.innerHTML = "";
-    els.tbodyDrill.innerHTML = "";
-
-    if (nivelVista === "TAQUILLA") {
-      els.tituloTablaDrill.textContent = `Tickets de ${drillEstado.taqSel}`;
-      els.theadDrill.innerHTML = `
-        <tr>
-          <th>Ticket</th>
-          <th>Fecha / Hora</th>
-          <th>Jugadas</th>
-          <th>Venta</th>
-          <th>Comisión</th>
-          <th>Premio</th>
-          <th>Estado</th>
-          <th>Detalle</th>
-        </tr>
-      `;
-      const filtroSel = els.filtroTicketsTaquillaSelect.value || "TODOS";
-      let tickets = agruparTickets(jugadasAlcance, usuariosMap, topes, entidadActualRef);
-      if (filtroSel === "GANADORES") tickets = tickets.filter((t) => !t.anulada && t.premio > 0);
-      if (filtroSel === "ANULADOS") tickets = tickets.filter((t) => t.anulada);
-
-      if (!tickets.length) {
-        els.tbodyDrill.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">No hay tickets en el filtro seleccionado.</td></tr>';
-        return;
-      }
-      tickets.forEach((t) => {
-        const tr = document.createElement("tr");
-        const estadoHtml = t.anulada
-          ? '<span class="pill-anulado">ANULADO</span>'
-          : t.premio > 0
-            ? '<span class="pill-abierto">GANADOR</span>'
-            : '<span class="sub" style="margin:0;">Vigente</span>';
-        tr.innerHTML = `
-          <td><strong>${t.ticketId}</strong></td>
-          <td>${formatoFechaHora(t.fechaHora)}</td>
-          <td>${t.jugadas.length}</td>
-          <td>${t.monto.toFixed(2)}</td>
-          <td>${t.comisionNivel.toFixed(2)}</td>
-          <td>${t.premio.toFixed(2)}</td>
-          <td>${estadoHtml}</td>
-          <td><button class="btn-link" type="button" data-ver-ticket="${t.ticketId}">Ver</button></td>
-        `;
-        els.tbodyDrill.appendChild(tr);
+    els.editorFigurasLista.querySelectorAll("[data-fig-nom]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const idx = Number(inp.getAttribute("data-fig-nom"));
+        if (figurasBorradorSorteo[idx]) {
+          figurasBorradorSorteo[idx].nombre = inp.value;
+        }
       });
-      els.tbodyDrill.querySelectorAll("[data-ver-ticket]").forEach((btn) => {
-        btn.addEventListener("click", () => abrirModalDetalleTicket(btn.getAttribute("data-ver-ticket")));
-      });
-      return;
-    }
-
-    let filasEntidades = [];
-    if (nivelVista === "BANCA") {
-      filasEntidades = usuarios.filter((u) => u.tipo === "ADMINISTRATIVO");
-      els.tituloTablaDrill.textContent = "Administrativos";
-    } else if (nivelVista === "ADMIN") {
-      filasEntidades = hijosDirectos(drillEstado.adminSel, usuarios).filter((u) => u.tipo === "SUBADMINISTRATIVO" || u.tipo === "TAQUILLA");
-      els.tituloTablaDrill.textContent = `Subordinados de ${drillEstado.adminSel}`;
-    } else if (nivelVista === "SUBADMIN") {
-      filasEntidades = hijosDirectos(drillEstado.subSel, usuarios).filter((u) => u.tipo === "TAQUILLA");
-      els.tituloTablaDrill.textContent = `Taquillas de ${drillEstado.subSel}`;
-    }
-
-    els.theadDrill.innerHTML = `
-      <tr>
-        <th>Código</th>
-        <th>Nombre</th>
-        <th>Rol</th>
-        <th>Venta Bruta</th>
-        <th>Comisiones</th>
-        <th>Premios</th>
-        <th>Utilidad / Balance</th>
-        <th>Acción</th>
-      </tr>
-    `;
-
-    if (!filasEntidades.length) {
-      els.tbodyDrill.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">No hay entidades en este nivel.</td></tr>';
-      return;
-    }
-
-    filasEntidades.forEach((ent) => {
-      const taqs = ent.tipo === "TAQUILLA" ? [ent.codigo] : taquillasEnAlcance(ent, usuarios).map((x) => x.codigo);
-      const setT = new Set(taqs);
-      const m = resumirMetricas(jugadas.filter((j) => setT.has(j.taquilla)), usuariosMap, topes, ent);
-      const utilDisplay = ent.tipo === "TAQUILLA" ? (m.ventaBruta - m.comisiones - m.premios) : m.utilidadNeta;
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><strong>${ent.codigo}</strong></td>
-        <td>${ent.nombre}</td>
-        <td>${rolLabel(ent.tipo)}</td>
-        <td>${m.ventaBruta.toFixed(2)}</td>
-        <td>${m.comisiones.toFixed(2)}</td>
-        <td>${m.premios.toFixed(2)}</td>
-        <td>${utilDisplay.toFixed(2)}</td>
-        <td><button class="btn-link" type="button" data-drill-ent="${ent.codigo}" data-drill-tipo="${ent.tipo}">Abrir</button></td>
-      `;
-      els.tbodyDrill.appendChild(tr);
     });
 
-    els.tbodyDrill.querySelectorAll("[data-drill-ent]").forEach((btn) => {
+    els.editorFigurasLista.querySelectorAll("[data-fig-del]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const cod = btn.getAttribute("data-drill-ent");
-        const rTipo = btn.getAttribute("data-drill-tipo");
-        if (rTipo === "ADMINISTRATIVO") {
-          drillEstado.adminSel = cod;
-          drillEstado.subSel = null;
-          drillEstado.taqSel = null;
-        } else if (rTipo === "SUBADMINISTRATIVO") {
-          drillEstado.subSel = cod;
-          drillEstado.taqSel = null;
-        } else {
-          drillEstado.taqSel = cod;
-        }
-        renderJerarquia();
+        const idx = Number(btn.getAttribute("data-fig-del"));
+        figurasBorradorSorteo.splice(idx, 1);
+        renderEditorFigurasBorrador();
       });
     });
   }
 
-  function poblarSelectorGanadores(sorteoObj = null) {
-    const tipoPano = sorteoObj && sorteoObj.tipoPano ? sorteoObj.tipoPano : "ESTANDAR_36";
-    const comodinesExtra = sorteoObj ? Number(sorteoObj.comodinesExtra || 0) : 0;
-    const codigos = construirFigurasPorTipoPano(tipoPano, comodinesExtra);
-    const prev = els.animalGanadorSelect.value;
-    els.animalGanadorSelect.innerHTML = "";
-    codigos.forEach((cod) => {
-      const opt = document.createElement("option");
-      opt.value = cod;
-      opt.textContent = etiquetaFigura(cod, sorteoObj);
-      els.animalGanadorSelect.appendChild(opt);
-    });
-    if (prev && codigos.includes(prev)) {
-      els.animalGanadorSelect.value = prev;
-    }
-  }
-
-  function poblarFiltroNombresSorteoPremio(sorteos) {
-    const nombres = Array.from(new Set(sorteos.map((s) => String(s.nombre || "").trim()).filter(Boolean)));
-    const prev = els.filtroNombreSorteoPremioSelect.value || "TODOS";
-    els.filtroNombreSorteoPremioSelect.innerHTML = '<option value="TODOS">Todos los sorteos</option>';
-    nombres.forEach((nom) => {
-      const opt = document.createElement("option");
-      opt.value = nom;
-      opt.textContent = nom;
-      els.filtroNombreSorteoPremioSelect.appendChild(opt);
-    });
-    if (prev === "TODOS" || nombres.includes(prev)) {
-      els.filtroNombreSorteoPremioSelect.value = prev;
-    } else {
-      els.filtroNombreSorteoPremioSelect.value = "TODOS";
-    }
-  }
-
-  function poblarFiltroNombresTablaSorteos(sorteos) {
-    const nombres = Array.from(new Set(sorteos.map((s) => String(s.nombre || "").trim()).filter(Boolean)));
-    const prev = els.filtroNombreTablaSorteosSelect.value || "TODOS";
-    els.filtroNombreTablaSorteosSelect.innerHTML = '<option value="TODOS">Todos</option>';
-    nombres.forEach((nom) => {
-      const opt = document.createElement("option");
-      opt.value = nom;
-      opt.textContent = nom;
-      els.filtroNombreTablaSorteosSelect.appendChild(opt);
-    });
-    if (prev === "TODOS" || nombres.includes(prev)) {
-      els.filtroNombreTablaSorteosSelect.value = prev;
-    } else {
-      els.filtroNombreTablaSorteosSelect.value = "TODOS";
-    }
+  function cargarPlantillaEnEditorSorteo(sorteoObj = null) {
+    const tipo = els.nuevoSorteoPano ? els.nuevoSorteoPano.value : "ESTANDAR_36";
+    const coms = els.nuevoSorteoComodines ? Number(els.nuevoSorteoComodines.value || 0) : 0;
+    figurasBorradorSorteo = construirListaFigurasDetallada(tipo, coms, sorteoObj);
+    renderEditorFigurasBorrador();
   }
 
   let sorteoEditandoId = null;
 
-  function cargarSorteoEnFormulario(sorteoId) {
-    const s = cargarSorteos().find((x) => x.id === sorteoId);
+  function limpiarEdicionSorteoFormulario() {
+    sorteoEditandoId = null;
+    els.btnAgregarSorteo.textContent = "Agregar Sorteo";
+    els.btnCancelarEdicionSorteo.classList.add("hidden");
+    cargarPlantillaEnEditorSorteo(null);
+  }
+
+  function cargarSorteoEnFormulario(id) {
+    const s = cargarSorteos().find((x) => x.id === id);
     if (!s) return;
     sorteoEditandoId = s.id;
     els.nuevoSorteoNombre.value = s.nombre || "";
     els.nuevoSorteoOrden.value = String(obtenerOrdenSorteo(s));
     els.nuevoSorteoHora.value = s.hora || "08:00";
-    els.nuevoSorteoPago.value = String(obtenerPagoSorteo(s, cargarTopes()));
+    els.nuevoSorteoPago.value = String(obtenerPagoSorteo(s));
     els.nuevoSorteoPano.value = s.tipoPano || "ESTANDAR_36";
     els.nuevoSorteoNombrePano.value = s.nombrePano || "";
     els.nuevoSorteoComodines.value = String(s.comodinesExtra ?? 0);
@@ -2447,55 +2408,78 @@
     els.nuevoSorteoTripletaActiva.checked = s.tripletaActiva !== false;
     els.nuevoSorteoPagoTripleta.value = String(obtenerPagoTripletaEnSorteo(s));
     els.nuevoSorteoCantTripleta.value = String(obtenerCantidadSorteosTripleta(s));
-    els.btnAgregarSorteo.textContent = "Guardar Cambios de Sorteo";
-    els.msgSorteo.innerHTML = `<span class="warn">Editando "${s.nombre}" (${formatoHora12(s.hora)}).</span>`;
-    els.nuevoSorteoNombre.focus();
+    cargarPlantillaEnEditorSorteo(s);
+    els.btnAgregarSorteo.textContent = "Guardar Cambios del Sorteo";
+    els.btnCancelarEdicionSorteo.classList.remove("hidden");
   }
 
-  function limpiarEdicionSorteoFormulario() {
-    sorteoEditandoId = null;
-    els.btnAgregarSorteo.textContent = "Agregar Sorteo";
+  function poblarSelectorGanadores(sorteoObj) {
+    if (!els.animalGanadorSelect) return;
+    const codigos = obtenerCodigosDeSorteo(sorteoObj);
+    const prev = els.animalGanadorSelect.value;
+    els.animalGanadorSelect.innerHTML = "";
+    codigos.forEach((cod) => {
+      const opt = document.createElement("option");
+      opt.value = cod;
+      opt.textContent = etiquetaFigura(cod, sorteoObj);
+      els.animalGanadorSelect.appendChild(opt);
+    });
+    if (codigos.includes(prev)) els.animalGanadorSelect.value = prev;
   }
 
   function renderSorteosYPremiar() {
     if (!perfilActual || perfilActual.tipo !== "SUPERADMINISTRATIVO") return;
-    const sorteos = cargarSorteos();
-    const jugadas = cargarJugadas();
+    const sorteos = ordenarSorteosAgrupados(cargarSorteos());
     const topes = cargarTopes();
+    const jugadas = cargarJugadas();
 
     if (!els.fechaPremioInput.value) els.fechaPremioInput.value = hoyIso();
     if (!els.fechaTablaSorteosInput.value) els.fechaTablaSorteosInput.value = hoyIso();
 
-    poblarFiltroNombresSorteoPremio(sorteos);
-    poblarFiltroNombresTablaSorteos(sorteos);
+    const nombresUnicos = Array.from(new Set(sorteos.map((s) => String(s.nombre || "").trim()).filter(Boolean)));
+    const prevPremioNom = els.filtroNombreSorteoPremioSelect.value || "TODOS";
+    els.filtroNombreSorteoPremioSelect.innerHTML = '<option value="TODOS">Todos los sorteos</option>';
+    nombresUnicos.forEach((nom) => {
+      const opt = document.createElement("option");
+      opt.value = nom;
+      opt.textContent = nom;
+      els.filtroNombreSorteoPremioSelect.appendChild(opt);
+    });
+    els.filtroNombreSorteoPremioSelect.value = nombresUnicos.includes(prevPremioNom) ? prevPremioNom : "TODOS";
 
-    const filtroNombrePremio = els.filtroNombreSorteoPremioSelect.value || "TODOS";
-    const candidatosPremio = filtroNombrePremio === "TODOS"
-      ? sorteos
-      : sorteos.filter((s) => String(s.nombre || "").trim() === filtroNombrePremio);
-
-    const prevSorteoSel = els.sorteoPremioSelect.value;
+    const sorteosParaPremiar = sorteos.filter((s) => {
+      if (els.filtroNombreSorteoPremioSelect.value === "TODOS") return true;
+      return String(s.nombre || "").trim() === els.filtroNombreSorteoPremioSelect.value;
+    });
+    const prevSorId = els.sorteoPremioSelect.value;
     els.sorteoPremioSelect.innerHTML = "";
-    candidatosPremio.forEach((s) => {
+    sorteosParaPremiar.forEach((s) => {
       const opt = document.createElement("option");
       opt.value = s.id;
-      opt.textContent = `${s.nombre} · ${formatoHora12(s.hora)} (${s.activo ? "Activo" : "Inactivo"})`;
+      opt.textContent = `${s.nombre} · ${formatoHora12(s.hora)}`;
       els.sorteoPremioSelect.appendChild(opt);
     });
-    if (prevSorteoSel && candidatosPremio.some((s) => s.id === prevSorteoSel)) {
-      els.sorteoPremioSelect.value = prevSorteoSel;
-    } else if (candidatosPremio.length) {
-      els.sorteoPremioSelect.value = candidatosPremio[0].id;
+    if (sorteosParaPremiar.some((s) => s.id === prevSorId)) {
+      els.sorteoPremioSelect.value = prevSorId;
     }
+    const sorteoSeleccionadoPremio = sorteos.find((s) => s.id === els.sorteoPremioSelect.value) || sorteosParaPremiar[0] || null;
+    poblarSelectorGanadores(sorteoSeleccionadoPremio);
 
-    const sorteoActual = sorteos.find((s) => s.id === els.sorteoPremioSelect.value) || candidatosPremio[0] || null;
-    poblarSelectorGanadores(sorteoActual);
+    const prevTablaNom = els.filtroNombreTablaSorteosSelect.value || "TODOS";
+    els.filtroNombreTablaSorteosSelect.innerHTML = '<option value="TODOS">Todos</option>';
+    nombresUnicos.forEach((nom) => {
+      const opt = document.createElement("option");
+      opt.value = nom;
+      opt.textContent = nom;
+      els.filtroNombreTablaSorteosSelect.appendChild(opt);
+    });
+    els.filtroNombreTablaSorteosSelect.value = nombresUnicos.includes(prevTablaNom) ? prevTablaNom : "TODOS";
 
     const fechaTabla = els.fechaTablaSorteosInput.value || hoyIso();
-    const filtroNombreTabla = els.filtroNombreTablaSorteosSelect.value || "TODOS";
-    const sorteosTabla = filtroNombreTabla === "TODOS"
-      ? sorteos
-      : sorteos.filter((s) => String(s.nombre || "").trim() === filtroNombreTabla);
+    const sorteosTabla = sorteos.filter((s) => {
+      if (els.filtroNombreTablaSorteosSelect.value === "TODOS") return true;
+      return String(s.nombre || "").trim() === els.filtroNombreTablaSorteosSelect.value;
+    });
 
     els.tbodySorteos.innerHTML = "";
     sorteosTabla.forEach((s) => {
@@ -2554,6 +2538,12 @@
         renderSorteosYPremiar();
       });
     });
+
+    if (!sorteoEditandoId && (!Array.isArray(figurasBorradorSorteo) || figurasBorradorSorteo.length === 0)) {
+      cargarPlantillaEnEditorSorteo(sorteoSeleccionadoPremio);
+    } else {
+      renderEditorFigurasBorrador();
+    }
   }
 
   function evaluarYPremiarSorteo(anular = false) {
@@ -2705,7 +2695,16 @@
     }
   }
 
+  function limpiarEntradasYSeleccionesPos() {
+    seleccionFiguras.clear();
+    if (els.numeroInput) els.numeroInput.value = "";
+    if (els.tripletaSlot1) els.tripletaSlot1.value = "";
+    if (els.tripletaSlot2) els.tripletaSlot2.value = "";
+    if (els.tripletaSlot3) els.tripletaSlot3.value = "";
+  }
+
   function sincronizarControlesModalidadPos() {
+    limpiarEntradasYSeleccionesPos();
     const esTripleta = esTripletaActivaEnPos();
     if (els.labelJugadaPos) {
       els.labelJugadaPos.textContent = esTripleta ? "Tripleta (3 números / figuras)" : "Número / Animalito";
@@ -2729,9 +2728,17 @@
     }
     const setCodigos = new Set();
     sorteosSel.forEach((s) => {
-      construirFigurasPorTipoPano(s.tipoPano, s.comodinesExtra).forEach((c) => setCodigos.add(c));
+      obtenerCodigosDeSorteo(s).forEach((c) => setCodigos.add(c));
     });
     return Array.from(setCodigos);
+  }
+
+  function ajustarTamanoGridPanoSegunCantidad(cantFiguras) {
+    if (!els.gridAnimales) return;
+    let cols = 3;
+    if (cantFiguras >= 90) cols = 4;
+    else if (cantFiguras <= 12) cols = 2;
+    els.gridAnimales.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
   }
 
   function renderGridAnimales() {
@@ -2746,6 +2753,7 @@
       ? descripcionPanoSorteo(primerSorteo).toUpperCase()
       : "PAÑO DE FIGURAS";
     els.contadorAnimales.textContent = String(codigos.length);
+    ajustarTamanoGridPanoSegunCantidad(codigos.length);
     els.gridAnimales.innerHTML = "";
 
     codigos.forEach((cod) => {
@@ -2860,6 +2868,7 @@
     els.posTaquillaCodigo.textContent = perfilActual.codigo;
     els.posFechaHoy.textContent = hoyIso();
     els.posHoraActual.textContent = formatoHora12(horaActualHhmm());
+    sincronizarCamposPieTicket();
     if (!String(els.montoInput.value || "").trim()) {
       resetearMontoPosPorDefecto();
     }
@@ -2867,34 +2876,59 @@
     actualizarResumenCarrito();
   }
 
+  function consolidarCarritoParaVista(items = []) {
+    const mapa = new Map();
+    items.forEach((item, idx) => {
+      const clave = `${item.modalidad}|${item.sorteoId}|${item.jugadaDisplay}`;
+      if (!mapa.has(clave)) {
+        mapa.set(clave, {
+          ...item,
+          monto: Number(item.monto || 0),
+          premioPotencial: Number(item.premioPotencial || 0),
+          indicesOriginales: [idx]
+        });
+      } else {
+        const prev = mapa.get(clave);
+        prev.monto += Number(item.monto || 0);
+        prev.premioPotencial += Number(item.premioPotencial || 0);
+        prev.indicesOriginales.push(idx);
+      }
+    });
+    return Array.from(mapa.values());
+  }
+
   function actualizarResumenCarrito() {
-    let totalMonto = 0;
+    const totalMonto = carritoTicket.reduce((acc, item) => acc + Number(item.monto || 0), 0);
+    const consolidados = consolidarCarritoParaVista(carritoTicket);
     els.tbodyCarrito.innerHTML = "";
 
-    carritoTicket.forEach((item, idx) => {
-      totalMonto += item.monto;
+    consolidados.forEach((item) => {
       const tr = document.createElement("tr");
+      const indicesJson = encodeURIComponent(JSON.stringify(item.indicesOriginales));
       tr.innerHTML = `
         <td>${item.modalidad}</td>
         <td>${item.sorteoLabel}</td>
-        <td><strong>${item.jugadaDisplay}</strong></td>
-        <td>${item.monto.toFixed(2)}</td>
-        <td><button class="btn-danger" type="button" data-del-cart="${idx}">X</button></td>
+        <td><strong>${item.jugadaDisplay} x ${Number(item.monto).toFixed(0)}</strong></td>
+        <td>${Number(item.monto).toFixed(2)}</td>
+        <td><button class="btn-danger" type="button" data-del-cart-group="${indicesJson}">X</button></td>
       `;
       els.tbodyCarrito.appendChild(tr);
     });
 
-    els.tbodyCarrito.querySelectorAll("[data-del-cart]").forEach((btn) => {
+    els.tbodyCarrito.querySelectorAll("[data-del-cart-group]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const idx = Number(btn.getAttribute("data-del-cart"));
-        carritoTicket.splice(idx, 1);
-        actualizarResumenCarrito();
+        try {
+          const idxs = JSON.parse(decodeURIComponent(btn.getAttribute("data-del-cart-group") || "[]"));
+          const setRem = new Set(idxs.map(Number));
+          carritoTicket = carritoTicket.filter((_, i) => !setRem.has(i));
+          actualizarResumenCarrito();
+        } catch {}
       });
     });
 
     els.posTotalTicket.textContent = totalMonto.toFixed(2);
-    els.resumenCarrito.textContent = carritoTicket.length
-      ? `${carritoTicket.length} jugada(s) · Total: ${totalMonto.toFixed(2)}`
+    els.resumenCarrito.textContent = consolidados.length
+      ? `${consolidados.length} jugada(s) · Total: ${totalMonto.toFixed(2)}`
       : "Ticket vacío.";
   }
 
@@ -3004,8 +3038,65 @@
     enfocarEntradaJugadaPos();
   }
 
+  function construirGruposImpresionTicket(jugadas = []) {
+    const porSorteo = new Map();
+    jugadas.forEach((j) => {
+      const claveSorteo = `${j.modalidad}|${j.sorteoId}|${j.sorteoLabel}`;
+      if (!porSorteo.has(claveSorteo)) {
+        porSorteo.set(claveSorteo, {
+          sorteoId: j.sorteoId,
+          sorteoLabel: j.sorteoLabel,
+          sorteoHora: j.sorteoHora,
+          rangoDesde: j.rangoDesde || j.sorteoHora,
+          rangoHasta: j.rangoHasta || j.sorteoHora,
+          jugadasMap: new Map()
+        });
+      }
+      const grupoS = porSorteo.get(claveSorteo);
+      const codKey = j.jugadaDisplay;
+      if (!grupoS.jugadasMap.has(codKey)) {
+        grupoS.jugadasMap.set(codKey, {
+          jugadaDisplay: codKey,
+          montoTotal: Number(j.monto || 0)
+        });
+      } else {
+        grupoS.jugadasMap.get(codKey).montoTotal += Number(j.monto || 0);
+      }
+    });
+
+    const firmaPorSorteo = new Map();
+    porSorteo.forEach((gs, claveSorteo) => {
+      const jugadasOrdenadas = Array.from(gs.jugadasMap.values())
+        .sort((a, b) => a.jugadaDisplay.localeCompare(b.jugadaDisplay, "es"))
+        .map((p) => ({
+          jugadaDisplay: p.jugadaDisplay,
+          montoTotal: p.montoTotal,
+          texto: `${p.jugadaDisplay} x ${p.montoTotal.toFixed(0)}`
+        }));
+      const firma = jugadasOrdenadas.map((x) => x.texto).join(" | ");
+      if (!firmaPorSorteo.has(firma)) {
+        firmaPorSorteo.set(firma, {
+          sorteos: [],
+          plays: jugadasOrdenadas,
+          montoGrupo: 0
+        });
+      }
+      const destino = firmaPorSorteo.get(firma);
+      destino.sorteos.push({ claveSorteo, label: gs.sorteoLabel, hora: gs.sorteoHora });
+      destino.montoGrupo += jugadasOrdenadas.reduce((acc, x) => acc + x.montoTotal, 0);
+    });
+
+    return Array.from(firmaPorSorteo.values()).map((entry) => ({
+      titulo: entry.sorteos.map((s) => s.label).join(" · "),
+      playsTexto: entry.plays.map((p) => p.texto),
+      montoGrupo: entry.montoGrupo
+    }));
+  }
+
   function construirTextoTicket(ticketObj) {
     const banca = obtenerNombreBanca();
+    const pie = obtenerConfigPieTicket();
+    const grupos = construirGruposImpresionTicket(ticketObj.jugadas || []);
     const lineas = [
       `*${banca}*`,
       `Ticket: ${ticketObj.ticketId}`,
@@ -3013,82 +3104,23 @@
       `Fecha: ${ticketObj.fechaSorteo} ${formatoHora12(horaActualHhmm())}`,
       "------------------------------"
     ];
-    ticketObj.jugadas.forEach((j) => {
-      lineas.push(`${j.sorteoLabel}: ${j.jugadaDisplay} x ${Number(j.monto).toFixed(0)}`);
+    grupos.forEach((g) => {
+      lineas.push(`${g.titulo}:`);
+      lineas.push(g.playsTexto.join(" · "));
     });
     lineas.push("------------------------------");
     lineas.push(`Total: ${Number(ticketObj.totalMonto).toFixed(2)}`);
+    if (pie.activo) {
+      if (pie.texto) lineas.push(pie.texto);
+      if (pie.extra) lineas.push(pie.extra);
+    }
     return lineas.join("\n");
-  }
-
-  function construirGruposImpresionTicket(jugadas = []) {
-    const porHora = new Map();
-    jugadas.forEach((j) => {
-      const horaKey = j.modalidad === "TRIPLETA"
-        ? `${j.rangoDesde || j.sorteoHora}-${j.rangoHasta || j.sorteoHora}`
-        : String(j.sorteoHora || "00:00");
-      if (!porHora.has(horaKey)) porHora.set(horaKey, []);
-      porHora.get(horaKey).push(j);
-    });
-
-    const gruposFinales = [];
-    porHora.forEach((itemsHora) => {
-      const porFirma = new Map();
-      itemsHora.forEach((it) => {
-        const firma = `${it.modalidad}|${it.jugadaDisplay}|${Number(it.monto)}`;
-        if (!porFirma.has(firma)) {
-          porFirma.set(firma, {
-            item: it,
-            sorteos: []
-          });
-        }
-        const entry = porFirma.get(firma);
-        if (!entry.sorteos.some((s) => s.sorteoId === it.sorteoId && s.sorteoLabel === it.sorteoLabel)) {
-          entry.sorteos.push(it);
-        }
-      });
-
-      const porConjunto = new Map();
-      porFirma.forEach((entry) => {
-        const claveSorteos = entry.sorteos.map((s) => s.sorteoLabel).sort().join(" || ");
-        if (!porConjunto.has(claveSorteos)) {
-          porConjunto.set(claveSorteos, {
-            titulos: entry.sorteos.map((s) => s.sorteoLabel),
-            jugadasMap: new Map()
-          });
-        }
-        const grupo = porConjunto.get(claveSorteos);
-        const codKey = entry.item.jugadaDisplay;
-        if (!grupo.jugadasMap.has(codKey)) {
-          grupo.jugadasMap.set(codKey, {
-            jugadaDisplay: entry.item.jugadaDisplay,
-            monto: Number(entry.item.monto || 0),
-            premioUnit: Number(entry.item.premioPotencial || 0),
-            cantSorteos: entry.sorteos.length
-          });
-        } else {
-          const prevJ = grupo.jugadasMap.get(codKey);
-          prevJ.premioUnit += Number(entry.item.premioPotencial || 0);
-        }
-      });
-
-      porConjunto.forEach((grupo) => {
-        const plays = Array.from(grupo.jugadasMap.values());
-        const premioGrupo = plays.reduce((acc, p) => acc + p.premioUnit, 0);
-        gruposFinales.push({
-          titulo: grupo.titulos.join(" · "),
-          playsTexto: plays.map((p) => `${p.jugadaDisplay} x ${p.monto.toFixed(0)}`),
-          premioGrupo
-        });
-      });
-    });
-
-    return gruposFinales;
   }
 
   function renderizarSlipImpresion(ticketObj) {
     if (!els.printTicketSlip || !ticketObj) return;
     const banca = obtenerNombreBanca();
+    const pie = obtenerConfigPieTicket();
     const grupos = construirGruposImpresionTicket(ticketObj.jugadas || []);
 
     let gruposHtml = "";
@@ -3097,10 +3129,19 @@
         <div class="slip-group">
           <div class="slip-draw-title">${g.titulo}</div>
           <div class="slip-plays">${g.playsTexto.map((p) => `<span class="slip-play-item">${p}</span>`).join(" · ")}</div>
-          <div class="slip-meta">Prem. Pot.: ${Number(g.premioGrupo || 0).toFixed(2)}</div>
         </div>
       `;
     });
+
+    let pieHtml = "";
+    if (pie.activo) {
+      const partesPie = [];
+      if (pie.texto) partesPie.push(`<div>${pie.texto}</div>`);
+      if (pie.extra) partesPie.push(`<div>${pie.extra}</div>`);
+      if (partesPie.length) {
+        pieHtml = `<div class="slip-footer">${partesPie.join("")}</div>`;
+      }
+    }
 
     els.printTicketSlip.innerHTML = `
       <div class="slip-brand">${banca}</div>
@@ -3110,7 +3151,7 @@
       ${gruposHtml}
       <div class="slip-sep"></div>
       <div class="slip-total">TOTAL: ${Number(ticketObj.totalMonto).toFixed(2)}</div>
-      <div class="slip-footer">Revise su ticket al recibirlo.</div>
+      ${pieHtml}
     `;
   }
 
@@ -3191,12 +3232,7 @@
 
     renderizarSlipImpresion(ultimoTicketEmitido);
     carritoTicket = [];
-    seleccionFiguras.clear();
-    seleccionHorasMulti.clear();
-    if (els.numeroInput) els.numeroInput.value = "";
-    if (els.tripletaSlot1) els.tripletaSlot1.value = "";
-    if (els.tripletaSlot2) els.tripletaSlot2.value = "";
-    if (els.tripletaSlot3) els.tripletaSlot3.value = "";
+    limpiarEntradasYSeleccionesPos();
     resetearMontoPosPorDefecto();
     renderListaHorasSorteos();
     actualizarResumenCarrito();
@@ -3403,6 +3439,7 @@
     }
 
     els.nuevoRol.addEventListener("change", actualizarFormularioUsuarioSegunRol);
+    els.nuevoSuperior.addEventListener("change", actualizarFormularioUsuarioSegunRol);
     els.btnCancelarEdicionUsuario.addEventListener("click", resetearFormularioUsuario);
 
     els.btnCrearUsuario.addEventListener("click", () => {
@@ -3417,13 +3454,14 @@
       const comision = Number(els.nuevaComision.value || 0);
       const participa = tipo === "TAQUILLA" ? 0 : Number(els.nuevaParticipa.value || 0);
       const limite = Number(els.nuevoLimite.value || 0);
+      const topeJerarquico = obtenerTopeComisionJerarquica(superior, tipo, topes);
 
       if (!codigo || !nombre || !clave) {
         els.msgUsuario.textContent = "Completa código, nombre y clave.";
         return;
       }
-      if (comision < 0 || comision > Number(topes.maxComision || 100)) {
-        els.msgUsuario.textContent = `La comisión debe estar entre 0% y ${topes.maxComision}%.`;
+      if (comision < 0 || comision > topeJerarquico) {
+        els.msgUsuario.textContent = `La comisión no puede superar el tope jerárquico (${topeJerarquico}%).`;
         return;
       }
       if (participa < 0 || participa > Number(topes.maxParticipa || 100)) {
@@ -3446,7 +3484,7 @@
           participa,
           limite
         } : u);
-        guardarUsuarios(actualizada);
+        guardarUsuarios(aplicarTopeJerarquicoEnCascada(actualizada, topes));
         resetearFormularioUsuario();
         renderUsuariosYTopes();
         els.msgUsuario.innerHTML = '<span class="ok">Usuario actualizado correctamente.</span>';
@@ -3469,7 +3507,7 @@
         limite,
         estado: "ACTIVO"
       });
-      guardarUsuarios(usuarios);
+      guardarUsuarios(aplicarTopeJerarquicoEnCascada(usuarios, topes));
       resetearFormularioUsuario();
       renderUsuariosYTopes();
       els.msgUsuario.innerHTML = '<span class="ok">Usuario creado correctamente.</span>';
@@ -3478,23 +3516,42 @@
     els.btnGuardarTopes.addEventListener("click", () => {
       const topesActuales = cargarTopes();
       const cupoMinVal = Number(els.cupoMinAnimalInput.value || 50);
-      guardarTopes({
+      const comSuperVal = Math.min(100, Math.max(0, Number(els.maxComisionInput.value ?? 16)));
+      const pieActivo = Boolean(els.pieActivoSuperInput && els.pieActivoSuperInput.checked);
+      const pieTexto = String((els.pieTextoSuperInput && els.pieTextoSuperInput.value) || "").trim();
+      const pieExtra = String((els.pieExtraSuperInput && els.pieExtraSuperInput.value) || "").trim();
+
+      const nuevosTopes = {
         ...topesActuales,
         nombreBanca: String(els.nombreBancaInput.value || "APUESTA VZLA").trim() || "APUESTA VZLA",
-        maxComision: Number(els.maxComisionInput.value || 16),
+        comisionSuperadmin: comSuperVal,
+        maxComision: comSuperVal,
         maxParticipa: Number(els.maxParticipaInput.value || 100),
         maxLimiteApuesta: Number(els.maxLimiteApuestaInput.value || 10000),
         cupoMinAnimal: cupoMinVal,
         cupoMaxAnimal: Number(els.cupoMaxAnimalInput.value || 10000),
         minutosAnular: Number(els.minutosAnularInput.value || 5),
         multiplicadorGlobal: Number(els.multiplicadorGlobalInput.value || 30),
-        montoDefectoPos: Number.isFinite(cupoMinVal) && cupoMinVal > 0 ? cupoMinVal : 50
-      });
-      els.msgTopes.innerHTML = '<span class="ok">Topes globales guardados.</span>';
+        montoDefectoPos: Number.isFinite(cupoMinVal) && cupoMinVal > 0 ? cupoMinVal : 50,
+        pieActivo,
+        pieTexto,
+        pieExtra
+      };
+      guardarTopes(nuevosTopes);
+
+      const usuariosAjustados = aplicarTopeJerarquicoEnCascada(cargarUsuarios(), nuevosTopes);
+      guardarUsuarios(usuariosAjustados);
+      sincronizarCamposPieTicket();
+      renderUsuariosYTopes();
+      els.msgTopes.innerHTML = '<span class="ok">Topes globales y límites jerárquicos guardados.</span>';
       if (perfilActual) {
         els.alcanceTexto.textContent = `${obtenerNombreBanca()} · Usuario: ${perfilActual.codigo} (${perfilActual.nombre})`;
       }
     });
+
+    if (els.btnGuardarPiePos) {
+      els.btnGuardarPiePos.addEventListener("click", () => guardarConfigPieTicket(true));
+    }
 
     els.filtroNombreSorteoPremioSelect.addEventListener("change", renderSorteosYPremiar);
     els.sorteoPremioSelect.addEventListener("change", () => {
@@ -3513,6 +3570,57 @@
           els.nuevoSorteoNombrePano.value = "SelvaPlus Millonario";
         }
       }
+      cargarPlantillaEnEditorSorteo(null);
+    });
+
+    els.nuevoSorteoComodines.addEventListener("change", () => {
+      cargarPlantillaEnEditorSorteo(null);
+    });
+
+    if (els.btnCargarPlantillaFiguras) {
+      els.btnCargarPlantillaFiguras.addEventListener("click", () => {
+        cargarPlantillaEnEditorSorteo(null);
+      });
+    }
+
+    if (els.btnAgregarFiguraFila) {
+      els.btnAgregarFiguraFila.addEventListener("click", () => {
+        if (!Array.isArray(figurasBorradorSorteo)) figurasBorradorSorteo = [];
+        const siguienteNum = figurasBorradorSorteo.length + 1;
+        figurasBorradorSorteo.push({
+          codigo: String(siguienteNum).padStart(2, "0"),
+          nombre: `Figura ${siguienteNum}`
+        });
+        renderEditorFigurasBorrador();
+      });
+    }
+
+    if (els.btnAplicarCantidadFiguras) {
+      els.btnAplicarCantidadFiguras.addEventListener("click", () => {
+        const meta = Math.max(1, Math.min(300, Number(els.cantidadFigurasObjetivoInput.value || 1)));
+        if (!Array.isArray(figurasBorradorSorteo)) figurasBorradorSorteo = [];
+        if (figurasBorradorSorteo.length > meta) {
+          figurasBorradorSorteo = figurasBorradorSorteo.slice(0, meta);
+        } else if (figurasBorradorSorteo.length < meta) {
+          const plantilla = construirListaFigurasDetallada(els.nuevoSorteoPano.value, Number(els.nuevoSorteoComodines.value || 0));
+          const usados = new Set(figurasBorradorSorteo.map((f) => String(f.codigo || "").trim().toUpperCase()));
+          for (let i = figurasBorradorSorteo.length; i < meta; i++) {
+            const cand = plantilla[i] && !usados.has(String(plantilla[i].codigo).toUpperCase())
+              ? { ...plantilla[i] }
+              : { codigo: String(i).padStart(2, "0"), nombre: `Figura ${i}` };
+            usados.add(String(cand.codigo).toUpperCase());
+            figurasBorradorSorteo.push(cand);
+          }
+        }
+        renderEditorFigurasBorrador();
+      });
+    }
+
+    els.btnCancelarEdicionSorteo.addEventListener("click", () => {
+      limpiarEdicionSorteoFormulario();
+      els.nuevoSorteoNombre.value = "";
+      els.nuevoSorteoNombrePano.value = "";
+      els.msgSorteo.textContent = "Edición de sorteo cancelada.";
     });
 
     els.btnAgregarSorteo.addEventListener("click", () => {
@@ -3534,7 +3642,22 @@
         return;
       }
 
+      const figurasLimpias = (Array.isArray(figurasBorradorSorteo) ? figurasBorradorSorteo : [])
+        .map((f, idx) => ({
+          codigo: String(f.codigo ?? "").trim().toUpperCase(),
+          nombre: String(f.nombre ?? "").trim() || `Figura ${idx + 1}`
+        }))
+        .filter((f) => f.codigo !== "");
+
+      const codsSet = new Set(figurasLimpias.map((f) => f.codigo));
+      if (codsSet.size !== figurasLimpias.length) {
+        els.msgSorteo.textContent = "Corrige los dígitos repetidos antes de guardar el sorteo.";
+        return;
+      }
+
+      const figurasGuardar = figurasLimpias.length ? figurasLimpias : null;
       const lista = cargarSorteos();
+
       if (sorteoEditandoId) {
         const actualizada = lista.map((x) => x.id === sorteoEditandoId ? {
           ...x,
@@ -3549,7 +3672,8 @@
           pagoComodinB,
           tripletaActiva,
           pagoTripleta,
-          cantidadTripleta
+          cantidadTripleta,
+          figurasPersonalizadas: figurasGuardar
         } : x);
         guardarSorteos(actualizada);
         limpiarEdicionSorteoFormulario();
@@ -3578,9 +3702,11 @@
         tripletaActiva,
         pagoTripleta,
         cantidadTripleta,
+        figurasPersonalizadas: figurasGuardar,
         activo: true
       });
       guardarSorteos(lista);
+      limpiarEdicionSorteoFormulario();
       els.nuevoSorteoNombre.value = "";
       els.nuevoSorteoNombrePano.value = "";
       els.msgSorteo.innerHTML = `<span class="ok">Sorteo "${nombre}" (${formatoHora12(hora)}) agregado.</span>`;
@@ -3671,11 +3797,7 @@
     });
 
     els.btnLimpiarSeleccion.addEventListener("click", () => {
-      seleccionFiguras.clear();
-      els.numeroInput.value = "";
-      els.tripletaSlot1.value = "";
-      els.tripletaSlot2.value = "";
-      els.tripletaSlot3.value = "";
+      limpiarEntradasYSeleccionesPos();
       resetearMontoPosPorDefecto();
       els.avisoPos.textContent = "";
       renderGridAnimales();
@@ -3713,6 +3835,8 @@
     cargarSorteos();
     cargarJugadas();
     aplicarTema(cargarTema());
+    sincronizarCamposPieTicket();
+    cargarPlantillaEnEditorSorteo(null);
     registrarEventos();
     sincronizarControlesModalidadPos();
     setInterval(() => {
