@@ -2482,7 +2482,7 @@ function cargarTopes() {
     });
 
     els.tbodySorteos.innerHTML = "";
-  sorteosTabla.forEach((s) => {
+ sorteosTabla.forEach((s) => {
       const cierre = obtenerHoraCierreSorteo(s.hora, MINUTOS_CIERRE_DEFAULT);
       const cerrado = estaCerradoPorHora(s.hora, fechaTabla);
       const jugadasDia = jugadas.filter((j) => !j.anulada && j.fechaSorteo === fechaTabla && j.sorteoId === s.id);
