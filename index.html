@@ -2337,8 +2337,8 @@ figurasBorradorSorteo.forEach((fig, idx) => {
         const fila = document.createElement("div");
         fila.className = "editor-figura-fila";
         fila.innerHTML = `
-          <input type="text" value="${String(fig.codigo ?? "").replace(/"/g, """)}" placeholder="Dígito" data-fig-cod="${idx}" />
-          <input type="text" value="${String(fig.nombre ?? "").replace(/"/g, """)}" placeholder="Nombre figura" data-fig-nom="${idx}" />
+<input type="text" value="${String(fig.codigo ?? "").replace(/"/g, """)}" placeholder="Dígito" data-fig-cod="${idx}" />
+        <input type="text" value="${String(fig.nombre ?? "").replace(/"/g, """)}" placeholder="Nombre figura" data-fig-nom="${idx}" />
           <button type="button" class="btn-danger" data-fig-del="${idx}">X</button>
         `;
         els.editorFigurasLista.appendChild(fila);
