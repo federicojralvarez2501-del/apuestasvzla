@@ -3272,8 +3272,9 @@ figurasBorradorSorteo.forEach((fig, idx) => {
       });
     }
 
-    renderizarSlipImpresion(ultimoTicketEmitido);
+   renderizarSlipImpresion(ultimoTicketEmitido);
     carritoTicket = [];
+    seleccionHorasMulti.clear();
     limpiarEntradasYSeleccionesPos();
     resetearMontoPosPorDefecto();
     renderListaHorasSorteos();
