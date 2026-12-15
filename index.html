@@ -3184,8 +3184,8 @@ figurasBorradorSorteo.forEach((fig, idx) => {
       }
     }
 
-    els.printTicketSlip.innerHTML = `
-      <div class="slip-brand">${banca}</div>
+   els.printTicketSlip.innerHTML = `
+      <div class="slip-brand" style="white-space:nowrap;">${banca}</div>
       <div class="slip-meta">TKT: <strong>${ticketObj.ticketId}</strong> | TAQ: ${ticketObj.taquilla}</div>
       <div class="slip-meta">${ticketObj.fechaSorteo} ${formatoHora12(horaActualHhmm())}</div>
       <div class="slip-sep"></div>
