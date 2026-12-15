@@ -2627,7 +2627,7 @@ figurasBorradorSorteo.forEach((fig, idx) => {
   }
 </script>
 <script>
-  function obtenerSorteosActivosEnTaquilla() {
+ function obtenerSorteosActivosEnTaquilla() {
     const filtroNombre = els.filtroNombreSorteoTaquillaSelect ? (els.filtroNombreSorteoTaquillaSelect.value || "TODOS") : "TODOS";
     return cargarSorteos().filter((s) => {
       if (!s.activo) return false;
@@ -2932,6 +2932,11 @@ figurasBorradorSorteo.forEach((fig, idx) => {
       : "Ticket vacío.";
   }
 
+  function obtenerFirmaCatalogoSorteo(sorteoObj) {
+    if (!sorteoObj) return "DEFAULT";
+    return obtenerCodigosDeSorteo(sorteoObj).join(",");
+  }
+
   function agregarJugadaAlCarrito() {
     if (!perfilActual) return;
     els.avisoPos.textContent = "";
@@ -2965,10 +2970,13 @@ figurasBorradorSorteo.forEach((fig, idx) => {
       const partes = [p1, p2, p3];
       const display = partes.join(" - ");
       const codCompacto = partes.join("-");
+      let agregadas = 0;
 
       horasSel.forEach((sid) => {
         const sObj = sorteos.find((x) => x.id === sid);
         if (!sObj) return;
+        const codsSorteo = new Set(obtenerCodigosDeSorteo(sObj));
+        if (!partes.every((p) => codsSorteo.has(p))) return;
         const rango = calcularRangoTripletaParaSorteo(sObj, sorteos);
         const mult = obtenerPagoTripletaEnSorteo(sObj);
         carritoTicket.push({
@@ -2977,6 +2985,7 @@ figurasBorradorSorteo.forEach((fig, idx) => {
           sorteoNombre: sObj.nombre,
           sorteoHora: rango.desde,
           sorteoLabel: `${sObj.nombre} (${formatoHoraCorta12(rango.desde)} a ${formatoHoraCorta12(rango.hasta)})`,
+          firmaCatalogo: obtenerFirmaCatalogoSorteo(sObj),
           rangoDesde: rango.desde,
           rangoHasta: rango.hasta,
           sorteosCubiertos: rango.ids,
@@ -2988,7 +2997,13 @@ figurasBorradorSorteo.forEach((fig, idx) => {
           multiplicador: mult,
           premioPotencial: monto * mult
         });
+        agregadas += 1;
       });
+
+      if (!agregadas) {
+        els.avisoPos.textContent = "Alguna de las figuras de la tripleta no existe en los sorteos seleccionados.";
+        return;
+      }
 
       els.tripletaSlot1.value = "";
       els.tripletaSlot2.value = "";
@@ -3010,10 +3025,19 @@ figurasBorradorSorteo.forEach((fig, idx) => {
       return;
     }
 
+    let agregadas = 0;
+    const omitidas = new Set();
+
     horasSel.forEach((sid) => {
       const sObj = sorteos.find((x) => x.id === sid);
       if (!sObj) return;
+      const codsSorteo = new Set(obtenerCodigosDeSorteo(sObj));
+      const firmaCat = obtenerFirmaCatalogoSorteo(sObj);
       codigos.forEach((cod) => {
+        if (!codsSorteo.has(cod)) {
+          omitidas.add(`${cod} en ${sObj.nombre}`);
+          return;
+        }
         const mult = obtenerMultiplicadorFiguraEnSorteo(sObj, cod, topes);
         const abrev = abreviatura3Letras(cod, sObj);
         carritoTicket.push({
@@ -3022,14 +3046,24 @@ figurasBorradorSorteo.forEach((fig, idx) => {
           sorteoNombre: sObj.nombre,
           sorteoHora: sObj.hora,
           sorteoLabel: `${sObj.nombre} (${formatoHoraCorta12(sObj.hora)})`,
+          firmaCatalogo: firmaCat,
           animalCodigo: cod,
           jugadaDisplay: `${cod} ${abrev}`,
           monto,
           multiplicador: mult,
           premioPotencial: monto * mult
         });
+        agregadas += 1;
       });
     });
+
+    if (!agregadas) {
+      els.avisoPos.textContent = "La figura ingresada no pertenece a los sorteos seleccionados.";
+      return;
+    }
+    if (omitidas.size) {
+      els.avisoPos.innerHTML = `<span class="warn">Omitido por no existir en el paño: ${Array.from(omitidas).join(", ")}.</span>`;
+    }
 
     seleccionFiguras.clear();
     els.numeroInput.value = "";
@@ -3039,11 +3073,18 @@ figurasBorradorSorteo.forEach((fig, idx) => {
   }
 
   function construirGruposImpresionTicket(jugadas = []) {
+    const todosSorteos = cargarSorteos();
+    const mapaSorteos = new Map(todosSorteos.map((s) => [s.id, s]));
     const porSorteo = new Map();
+
     jugadas.forEach((j) => {
-      const claveSorteo = `${j.modalidad}|${j.sorteoId}|${j.sorteoLabel}`;
+      const sObj = mapaSorteos.get(j.sorteoId) || null;
+      const firmaCat = j.firmaCatalogo || obtenerFirmaCatalogoSorteo(sObj);
+      const claveSorteo = `${j.modalidad}|${firmaCat}|${j.sorteoId}|${j.sorteoLabel}`;
       if (!porSorteo.has(claveSorteo)) {
         porSorteo.set(claveSorteo, {
+          modalidad: j.modalidad,
+          firmaCatalogo: firmaCat,
           sorteoId: j.sorteoId,
           sorteoLabel: j.sorteoLabel,
           sorteoHora: j.sorteoHora,
@@ -3073,7 +3114,7 @@ figurasBorradorSorteo.forEach((fig, idx) => {
           montoTotal: p.montoTotal,
           texto: `${p.jugadaDisplay} x ${p.montoTotal.toFixed(0)}`
         }));
-      const firma = jugadasOrdenadas.map((x) => x.texto).join(" | ");
+      const firma = `${gs.modalidad}||${gs.firmaCatalogo}||${jugadasOrdenadas.map((x) => x.texto).join(" | ")}`;
       if (!firmaPorSorteo.has(firma)) {
         firmaPorSorteo.set(firma, {
           sorteos: [],
@@ -3177,6 +3218,7 @@ figurasBorradorSorteo.forEach((fig, idx) => {
       sorteoNombre: item.sorteoNombre,
       sorteoHora: item.sorteoHora,
       sorteoLabel: item.sorteoLabel,
+      firmaCatalogo: item.firmaCatalogo || "",
       rangoDesde: item.rangoDesde || item.sorteoHora,
       rangoHasta: item.rangoHasta || item.sorteoHora,
       sorteosCubiertos: item.sorteosCubiertos || [item.sorteoId],
