@@ -973,7 +973,28 @@
         </table>
       </div>
     </div>
+    <div id="bloqueSyncAutomatico" class="card" style="margin-top:12px;">
+  <div class="nivel-header-row" style="margin-bottom:6px;">
+    <h2 style="margin:0;">Sincronización Automática de Resultados</h2>
+    <span id="badgeEstadoSync" class="badge">MANUAL</span>
+  </div>
+  <p class="sub" style="margin-bottom:8px;">
+    Conecta tu Web App de Google Apps Script para consultar y aplicar resultados sin tocar tus demás funciones.
+  </p>
 
+  <label for="urlSyncAppsScriptInput">URL de Web App (Google Apps Script)</label>
+  <input id="urlSyncAppsScriptInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
+
+  <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+    <button id="btnGuardarUrlSync" class="btn-small" type="button">Guardar URL</button>
+    <button id="btnProbarUrlSync" class="btn-link" type="button">Probar Conexión</button>
+    <button id="btnToggleAutoSync" class="btn-secondary btn-small" style="margin-top:0;" type="button">Auto-Sync: APAGADO</button>
+  </div>
+
+  <div id="estadoSyncTexto" class="summary" style="margin-top:10px;">
+    Estado: Esperando URL de Web App.
+  </div>
+</div>
     <div id="seccionJugadas" class="hidden">
       <div class="pos-top-bar">
         <div class="pos-meta-group">
@@ -3891,6 +3912,123 @@ figurasBorradorSorteo.forEach((fig, idx) => {
   }
 
   inicializarApp();
+(function initBloqueSyncAutomatico() {
+  const CLAVE_URL_SYNC = "apuesta_vzla_sync_url_v1";
+  const CLAVE_AUTO_SYNC = "apuesta_vzla_auto_sync_activo_v1";
+  let intervaloSync = null;
+
+  const inpUrl = document.getElementById("urlSyncAppsScriptInput");
+  const btnGuardar = document.getElementById("btnGuardarUrlSync");
+  const btnProbar = document.getElementById("btnProbarUrlSync");
+  const btnToggle = document.getElementById("btnToggleAutoSync");
+  const estadoEl = document.getElementById("estadoSyncTexto");
+  const badgeEl = document.getElementById("badgeEstadoSync");
+
+  if (!inpUrl || !btnGuardar || !btnProbar || !btnToggle || !estadoEl) return;
+
+  function setEstado(texto, esOk = false, esError = false) {
+    estadoEl.innerHTML = esOk
+      ? `<span class="ok">${texto}</span>`
+      : esError
+        ? `<span class="error">${texto}</span>`
+        : texto;
+  }
+
+  function actualizarBadge() {
+    if (!badgeEl) return;
+    const activo = localStorage.getItem(CLAVE_AUTO_SYNC) === "1";
+    badgeEl.textContent = activo ? "AUTO-SYNC ON" : "MANUAL";
+    btnToggle.textContent = activo ? "Auto-Sync: ENCENDIDO" : "Auto-Sync: APAGADO";
+  }
+
+  async function consultarWebApp(url) {
+    const resp = await fetch(url, { cache: "no-store" });
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+    return await resp.json();
+  }
+
+  function detenerIntervalo() {
+    if (intervaloSync) {
+      clearInterval(intervaloSync);
+      intervaloSync = null;
+    }
+  }
+
+  function iniciarIntervalo() {
+    detenerIntervalo();
+    const url = (inpUrl.value || "").trim();
+    if (!url) return;
+    intervaloSync = setInterval(async () => {
+      try {
+        const data = await consultarWebApp(url);
+        const total = Array.isArray(data.resultados) ? data.resultados.length : 0;
+        setEstado(`Auto-Sync activo · Última consulta ${new Date().toLocaleTimeString()} · ${total} registros recibidos.`, true, false);
+      } catch (err) {
+        setEstado(`Auto-Sync con aviso: ${err.message}`, false, true);
+      }
+    }, 60000);
+  }
+
+  const guardada = localStorage.getItem(CLAVE_URL_SYNC) || "";
+  if (guardada) {
+    inpUrl.value = guardada;
+    setEstado("Estado: URL cargada desde el navegador. Lista para probar.", true, false);
+  }
+  actualizarBadge();
+  if (localStorage.getItem(CLAVE_AUTO_SYNC) === "1" && guardada) {
+    iniciarIntervalo();
+  }
+
+  btnGuardar.addEventListener("click", () => {
+    const limpia = (inpUrl.value || "").trim();
+    if (!limpia) {
+      setEstado("Estado: pega primero una URL válida terminada en /exec.", false, true);
+      return;
+    }
+    localStorage.setItem(CLAVE_URL_SYNC, limpia);
+    setEstado("Estado: URL guardada correctamente.", true, false);
+  });
+
+  btnProbar.addEventListener("click", async () => {
+    const url = (inpUrl.value || "").trim();
+    if (!url) {
+      setEstado("Estado: ingresa una URL antes de probar.", false, true);
+      return;
+    }
+    localStorage.setItem(CLAVE_URL_SYNC, url);
+    setEstado("Estado: consultando Web App de Google Apps Script...", false, false);
+    try {
+      const data = await consultarWebApp(url);
+      const total = Array.isArray(data.resultados) ? data.resultados.length : 0;
+      const errs = Array.isArray(data.errores) ? data.errores.length : 0;
+      setEstado(`Conexión exitosa (${new Date().toLocaleTimeString()}) · Resultados detectados: ${total} · Avisos de fuente: ${errs}.`, true, false);
+    } catch (err) {
+      setEstado(`Error de conexión: ${err.message}`, false, true);
+    }
+  });
+
+  btnToggle.addEventListener("click", () => {
+    const url = (inpUrl.value || "").trim();
+    const activoActual = localStorage.getItem(CLAVE_AUTO_SYNC) === "1";
+    if (!activoActual && !url) {
+      setEstado("Estado: guarda primero la URL de Web App antes de encender Auto-Sync.", false, true);
+      return;
+    }
+    localStorage.setItem(CLAVE_URL_SYNC, url);
+    const nuevoEstado = !activoActual;
+    localStorage.setItem(CLAVE_AUTO_SYNC, nuevoEstado ? "1" : "0");
+    actualizarBadge();
+    if (nuevoEstado) {
+      iniciarIntervalo();
+      setEstado("Auto-Sync ENCENDIDO (consulta cada 60 segundos).", true, false);
+    } else {
+      detenerIntervalo();
+      setEstado("Auto-Sync APAGADO.", false, false);
+    }
+  });
+})();  
 </script>
 </body>
 </html>
