@@ -994,7 +994,25 @@
   <div id="estadoSyncTexto" class="summary" style="margin-top:10px;">
     Estado: Esperando URL de Web App.
   </div>
-</div>
+<div id="contenedorResultadosSync" style="margin-top:10px; overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:6px;">Sorteo</th>
+          <th style="text-align:left; padding:6px;">Hora</th>
+          <th style="text-align:left; padding:6px;">Código</th>
+          <th style="text-align:left; padding:6px;">Figura</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyResultadosSync">
+        <tr>
+          <td colspan="4" style="padding:6px;">Sin resultados cargados aún.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div id="avisosFuenteSync" class="sub" style="margin-top:6px;"></div>
+  </div>
+</div> 
     <div id="seccionJugadas" class="hidden">
       <div class="pos-top-bar">
         <div class="pos-meta-group">
@@ -4027,7 +4045,45 @@ figurasBorradorSorteo.forEach((fig, idx) => {
       detenerIntervalo();
       setEstado("Auto-Sync APAGADO.", false, false);
     }
-  });
+  const tbodyResultadosSync = document.getElementById("tbodyResultadosSync");
+  const avisosFuenteSync = document.getElementById("avisosFuenteSync");
+
+  function renderizarResultadosSync(data) {
+    if (!tbodyResultadosSync) return;
+    const lista = Array.isArray(data && data.resultados) ? data.resultados : [];
+    const avisos = Array.isArray(data && data.errores) ? data.errores : [];
+
+    if (!lista.length) {
+      tbodyResultadosSync.innerHTML =
+        '<tr><td colspan="4" style="padding:6px;">Sin resultados devueltos en esta consulta.</td></tr>';
+    } else {
+      tbodyResultadosSync.innerHTML = lista.map((item) => {
+        const sorteo = item.sorteoNombre || item.sorteo || "-";
+        const hora = item.hora || "-";
+        const codigo = item.codigo || "-";
+        const figura = item.nombreFigura || item.figura || "-";
+        return `<tr>
+          <td style="padding:6px;">${sorteo}</td>
+          <td style="padding:6px;">${hora}</td>
+          <td style="padding:6px;">${codigo}</td>
+          <td style="padding:6px;">${figura}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    if (avisosFuenteSync) {
+      avisosFuenteSync.textContent = avisos.length
+        ? `Avisos de fuente: ${avisos.join(" | ")}`
+        : "";
+    }
+  }
+
+  const _origConsultarWebApp = consultarWebApp;
+  consultarWebApp = async function(url) {
+    const data = await _origConsultarWebApp(url);
+    renderizarResultadosSync(data);
+    return data;
+  }; 
 })();  
 </script>
 </body>
