@@ -4078,13 +4078,14 @@ figurasBorradorSorteo.forEach((fig, idx) => {
     }
   }
 
-  const _origConsultarWebApp = consultarWebApp;
+ const _origConsultarWebApp = consultarWebApp;
+if (typeof _origConsultarWebApp === "function") {
   consultarWebApp = async function(url) {
     const data = await _origConsultarWebApp(url);
     renderizarResultadosSync(data);
     return data;
-  }; 
-})();  
+  };
+}
 </script>
 </body>
 </html>
