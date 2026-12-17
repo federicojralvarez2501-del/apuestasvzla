@@ -3941,6 +3941,8 @@ figurasBorradorSorteo.forEach((fig, idx) => {
   const btnToggle = document.getElementById("btnToggleAutoSync");
   const estadoEl = document.getElementById("estadoSyncTexto");
   const badgeEl = document.getElementById("badgeEstadoSync");
+  const tbodyResultadosSync = document.getElementById("tbodyResultadosSync");
+  const avisosFuenteSync = document.getElementById("avisosFuenteSync");
 
   if (!inpUrl || !btnGuardar || !btnProbar || !btnToggle || !estadoEl) return;
 
@@ -3959,12 +3961,44 @@ figurasBorradorSorteo.forEach((fig, idx) => {
     btnToggle.textContent = activo ? "Auto-Sync: ENCENDIDO" : "Auto-Sync: APAGADO";
   }
 
+  function renderizarResultadosSync(data) {
+    if (!tbodyResultadosSync) return;
+    const lista = Array.isArray(data && data.resultados) ? data.resultados : [];
+    const avisos = Array.isArray(data && data.errores) ? data.errores : [];
+
+    if (!lista.length) {
+      tbodyResultadosSync.innerHTML =
+        '<tr><td colspan="4" style="padding:6px;">Sin resultados devueltos en esta consulta.</td></tr>';
+    } else {
+      tbodyResultadosSync.innerHTML = lista.map((item) => {
+        const sorteo = item.sorteoNombre || item.sorteo || "-";
+        const hora = item.hora || "-";
+        const codigo = item.codigo || "-";
+        const figura = item.nombreFigura || item.figura || "-";
+        return `<tr>
+          <td style="padding:6px;">${sorteo}</td>
+          <td style="padding:6px;">${hora}</td>
+          <td style="padding:6px;">${codigo}</td>
+          <td style="padding:6px;">${figura}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    if (avisosFuenteSync) {
+      avisosFuenteSync.textContent = avisos.length
+        ? `Avisos de fuente: ${avisos.join(" | ")}`
+        : "";
+    }
+  }
+
   async function consultarWebApp(url) {
     const resp = await fetch(url, { cache: "no-store" });
     if (!resp.ok) {
       throw new Error(`HTTP ${resp.status}`);
     }
-    return await resp.json();
+    const data = await resp.json();
+    renderizarResultadosSync(data);
+    return data;
   }
 
   function detenerIntervalo() {
@@ -4045,47 +4079,8 @@ figurasBorradorSorteo.forEach((fig, idx) => {
       detenerIntervalo();
       setEstado("Auto-Sync APAGADO.", false, false);
     }
-  const tbodyResultadosSync = document.getElementById("tbodyResultadosSync");
-  const avisosFuenteSync = document.getElementById("avisosFuenteSync");
-
-  function renderizarResultadosSync(data) {
-    if (!tbodyResultadosSync) return;
-    const lista = Array.isArray(data && data.resultados) ? data.resultados : [];
-    const avisos = Array.isArray(data && data.errores) ? data.errores : [];
-
-    if (!lista.length) {
-      tbodyResultadosSync.innerHTML =
-        '<tr><td colspan="4" style="padding:6px;">Sin resultados devueltos en esta consulta.</td></tr>';
-    } else {
-      tbodyResultadosSync.innerHTML = lista.map((item) => {
-        const sorteo = item.sorteoNombre || item.sorteo || "-";
-        const hora = item.hora || "-";
-        const codigo = item.codigo || "-";
-        const figura = item.nombreFigura || item.figura || "-";
-        return `<tr>
-          <td style="padding:6px;">${sorteo}</td>
-          <td style="padding:6px;">${hora}</td>
-          <td style="padding:6px;">${codigo}</td>
-          <td style="padding:6px;">${figura}</td>
-        </tr>`;
-      }).join("");
-    }
-
-    if (avisosFuenteSync) {
-      avisosFuenteSync.textContent = avisos.length
-        ? `Avisos de fuente: ${avisos.join(" | ")}`
-        : "";
-    }
-  }
-
- const _origConsultarWebApp = consultarWebApp;
-if (typeof _origConsultarWebApp === "function") {
-  consultarWebApp = async function(url) {
-    const data = await _origConsultarWebApp(url);
-    renderizarResultadosSync(data);
-    return data;
-  };
-}
+  });
+})();
 </script>
 </body>
 </html>
